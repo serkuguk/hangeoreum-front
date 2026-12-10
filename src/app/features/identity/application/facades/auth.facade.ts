@@ -1,7 +1,7 @@
 import {HttpErrorResponse} from '@angular/common/http';
 import {computed, Injectable, inject, signal} from '@angular/core';
 import {Router} from '@angular/router';
-import {AuthService} from '@core/auth/auth.service';
+import {AuthService, SessionNotice} from '@core/auth/auth.service';
 import {ME_REPOSITORY} from '../me-repository.token';
 import {OnboardingData, User} from '@features/identity/domain/user.entity';
 import {TranslateService} from '@ngx-translate/core';
@@ -18,6 +18,10 @@ export class AuthFacade {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly user = this.authService.currentUser;
+  readonly sessionNotice = this.authService.sessionNotice;
+  readonly canRetrySession = computed(() => this.sessionNotice() === SessionNotice.RefreshFailed);
+  readonly canRetryLogout = computed(() => this.sessionNotice() === SessionNotice.LogoutFailed);
+  readonly recoveringSession = signal(false);
   readonly passwordResetRequested = signal(false);
   /** Email, на который отправлено письмо с подтверждением и который ещё не подтверждён. */
   readonly pendingVerificationEmail = signal<string | null>(null);
@@ -59,6 +63,7 @@ export class AuthFacade {
    */
   login(email: string, password: string, firstLogin = false): void {
     if (this.loading()) return;
+    this.cancelLogin();
     const scope = this.loginScope;
     const request = new Subscription();
     this.loginSubscription = request;
@@ -123,7 +128,31 @@ export class AuthFacade {
   }
 
   logout(): void {
-    this.authService.logout().subscribe(() => this.router.navigate(['/']));
+    this.cancelLogin();
+    this.loading.set(false);
+    this.authService.logout().subscribe();
+    this.router.navigate(['/auth/login']);
+  }
+
+  retrySession(): void {
+    if (this.loading() || this.recoveringSession() || !this.canRetrySession()) return;
+    const scope = this.loginScope;
+    const request = new Subscription();
+    this.loginSubscription = request;
+    this.recoveringSession.set(true);
+    request.add(this.authService.refreshAccessToken(true).subscribe({
+      next: () => {
+        if (scope !== this.loginScope) return;
+        this.loginSubscription = null;
+        this.recoveringSession.set(false);
+        this.router.navigate(['/dashboard']);
+      },
+      error: () => {
+        if (scope !== this.loginScope) return;
+        this.loginSubscription = null;
+        this.recoveringSession.set(false);
+      },
+    }));
   }
 
   requestPasswordReset(email: string): void {
@@ -182,6 +211,7 @@ export class AuthFacade {
     this.loginSubscription?.unsubscribe();
     this.loginSubscription = null;
     this.loginScope++;
+    this.recoveringSession.set(false);
   }
 }
 

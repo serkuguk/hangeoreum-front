@@ -1,0 +1,100 @@
+diff --git a/dist/commonjs/walker.js b/dist/commonjs/walker.js
+index cb15946d9a852cf8147b2c53f4021c796df36ef9..772531486e2e64507259fac41a8e8d9cf75e6855 100644
+--- a/dist/commonjs/walker.js
++++ b/dist/commonjs/walker.js
+@@ -77,8 +77,7 @@ class GlobUtil {
+         }
+     }
+     onResume(fn) {
+-        if (this.signal?.aborted)
+-            return;
++        // Backport GHSA-3g3m-2fjr-6pw4: isaacs/node-glob@4682e8c.
+         /* c8 ignore start */
+         if (!this.paused) {
+             fn();
+@@ -185,7 +184,7 @@ class GlobUtil {
+     walkCB(target, patterns, cb) {
+         /* c8 ignore start */
+         if (this.signal?.aborted)
+-            cb();
++            return cb();
+         /* c8 ignore stop */
+         this.walkCB2(target, patterns, new processor_js_1.Processor(this.opts), cb);
+     }
+@@ -193,7 +192,7 @@ class GlobUtil {
+         if (this.#childrenIgnored(target))
+             return cb();
+         if (this.signal?.aborted)
+-            cb();
++            return cb();
+         if (this.paused) {
+             this.onResume(() => this.walkCB2(target, patterns, processor, cb));
+             return;
+@@ -249,7 +248,7 @@ class GlobUtil {
+     walkCBSync(target, patterns, cb) {
+         /* c8 ignore start */
+         if (this.signal?.aborted)
+-            cb();
++            return cb();
+         /* c8 ignore stop */
+         this.walkCB2Sync(target, patterns, new processor_js_1.Processor(this.opts), cb);
+     }
+@@ -257,7 +256,7 @@ class GlobUtil {
+         if (this.#childrenIgnored(target))
+             return cb();
+         if (this.signal?.aborted)
+-            cb();
++            return cb();
+         if (this.paused) {
+             this.onResume(() => this.walkCB2Sync(target, patterns, processor, cb));
+             return;
+diff --git a/dist/esm/walker.js b/dist/esm/walker.js
+index 3d68196c4f175f6b314b444e409f9b8a77164963..0be506b735a8e86ffb1c4e096a41a9ab748b4fdc 100644
+--- a/dist/esm/walker.js
++++ b/dist/esm/walker.js
+@@ -74,8 +74,7 @@ export class GlobUtil {
+         }
+     }
+     onResume(fn) {
+-        if (this.signal?.aborted)
+-            return;
++        // Backport GHSA-3g3m-2fjr-6pw4: isaacs/node-glob@4682e8c.
+         /* c8 ignore start */
+         if (!this.paused) {
+             fn();
+@@ -182,7 +181,7 @@ export class GlobUtil {
+     walkCB(target, patterns, cb) {
+         /* c8 ignore start */
+         if (this.signal?.aborted)
+-            cb();
++            return cb();
+         /* c8 ignore stop */
+         this.walkCB2(target, patterns, new Processor(this.opts), cb);
+     }
+@@ -190,7 +189,7 @@ export class GlobUtil {
+         if (this.#childrenIgnored(target))
+             return cb();
+         if (this.signal?.aborted)
+-            cb();
++            return cb();
+         if (this.paused) {
+             this.onResume(() => this.walkCB2(target, patterns, processor, cb));
+             return;
+@@ -246,7 +245,7 @@ export class GlobUtil {
+     walkCBSync(target, patterns, cb) {
+         /* c8 ignore start */
+         if (this.signal?.aborted)
+-            cb();
++            return cb();
+         /* c8 ignore stop */
+         this.walkCB2Sync(target, patterns, new Processor(this.opts), cb);
+     }
+@@ -254,7 +253,7 @@ export class GlobUtil {
+         if (this.#childrenIgnored(target))
+             return cb();
+         if (this.signal?.aborted)
+-            cb();
++            return cb();
+         if (this.paused) {
+             this.onResume(() => this.walkCB2Sync(target, patterns, processor, cb));
+             return;

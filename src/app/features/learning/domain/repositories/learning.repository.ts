@@ -33,6 +33,12 @@ export interface CompleteRequest {
   attemptId: string;
   score: number;
   accuracy: number;
+  answers?: LessonAnswer[];
+}
+
+export interface LessonAnswer {
+  exerciseId: string;
+  values: string[];
 }
 
 export interface LessonSessionStartRequest {

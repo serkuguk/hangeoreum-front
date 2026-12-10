@@ -1,3 +1,4 @@
+import {signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {Router, provideRouter} from '@angular/router';
 import {jest} from '@jest/globals';
@@ -8,7 +9,7 @@ describe('LessonPageComponent exit', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   function setup(inProgress: boolean) {
-    const facade = {start: jest.fn(), inProgress};
+    const facade = {start: jest.fn(), inProgress, saveError: signal(false), restartRequired: signal(false)};
     TestBed.configureTestingModule({
       imports: [LessonPageComponent],
       providers: [provideRouter([]), {provide: LessonFacade, useValue: facade}],
@@ -17,7 +18,7 @@ describe('LessonPageComponent exit', () => {
     const confirmSpy = jest.spyOn(window, 'confirm');
     const fixture = TestBed.createComponent(LessonPageComponent);
     fixture.componentRef.setInput('id', 'lesson-1');
-    return {component: fixture.componentInstance, navigate, confirmSpy};
+    return {component: fixture.componentInstance, facade, navigate, confirmSpy};
   }
 
   it('opens the dialog instead of navigating while a lesson is in progress', () => {
@@ -41,5 +42,19 @@ describe('LessonPageComponent exit', () => {
     component.exit();
     expect(component.exitConfirmOpen()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/learn']);
+  });
+
+  it('keeps the completion message and action in sync with the required recovery', () => {
+    const {component, facade} = setup(false);
+    expect(component.saveErrorView()).toBeNull();
+
+    facade.saveError.set(true);
+    expect(component.saveErrorView()).toEqual({messageKey: 'learning.lesson.saveError', actionKey: 'common.retry'});
+
+    facade.restartRequired.set(true);
+    expect(component.saveErrorView()).toEqual({messageKey: 'learning.lesson.answersUnavailable', actionKey: 'learning.lesson.restart'});
+
+    facade.saveError.set(false);
+    expect(component.saveErrorView()).toBeNull();
   });
 });

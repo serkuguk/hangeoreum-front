@@ -155,14 +155,6 @@
 }
 
 
-.hg-sheen {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  animation: hg-sheen 3.4s ease-in-out infinite;
-}
-
 // ---------- Путь курса ----------
 .hg-course {
   // Змейка шире внутренностей карточки — выпускаем её в поля, иначе появляется скролл.
@@ -233,29 +225,6 @@
       span { font-weight: 700; color: var(--hg-route-text); }
     }
   }
-
-  &__stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    margin-top: 22px;
-    padding-top: 20px;
-    border-top: 1px solid var(--hg-border);
-    text-align: center;
-
-    b {
-      display: block;
-      font-size: var(--hg-fs-2xl);
-      font-weight: 700;
-
-      &.is-success { color: var(--hg-success); }
-      &.is-reward { color: var(--hg-reward-deep); }
-      &.is-route { color: var(--hg-route-text); }
-      &.is-danger { color: var(--hg-danger); }
-    }
-
-    span { font-size: 11.5px; color: var(--hg-text-muted); }
-  }
 }
 
 // ---------- Сайдбар ----------
@@ -278,8 +247,6 @@
       justify-content: space-between;
       font-size: var(--hg-fs-sm);
       padding: 7px 0;
-
-      &:first-child { border-bottom: 1px solid var(--hg-border); }
     }
 
     span { color: var(--hg-text-muted); }
@@ -368,39 +335,9 @@
   }
 }
 
-.hg-review {
-  p {
-    font-size: 14px;
-    color: var(--hg-text-muted);
-    margin: 0 0 var(--hg-space-4);
-
-    b { font-size: 20px; color: var(--hg-reward-deep); }
-  }
-
-  &__cta {
-    display: block;
-    text-align: center;
-    padding: 14px;
-    border-radius: calc(var(--hg-radius-control) * 14 / 8);
-    background: var(--hg-route);
-    color: var(--hg-on-route);
-    font-weight: 700;
-    font-size: 14px;
-    text-decoration: none;
-    transition: filter var(--hg-motion-feedback);
-
-    &:hover { filter: brightness(.96); }
-  }
-}
-
 @keyframes hg-drift {
   0%, 100% { transform: translate(0, 0); }
   50% { transform: translate(6px, -10px); }
-}
-
-@keyframes hg-sheen {
-  0% { transform: translateX(-120%) skewX(-18deg); }
-  55%, 100% { transform: translateX(320%) skewX(-18deg); }
 }
 
 // Одна колонка, как только сайдбар перестаёт помещаться рядом с путём курса.
@@ -411,7 +348,6 @@
 }
 
 @media (max-width: 880px) {
-  .hg-week__stats { grid-template-columns: repeat(2, 1fr); }
   .hg-hero { padding: 28px 22px; }
   .hg-hero__copy h1 { font-size: 30px; }
   .hg-card { padding: 22px 20px 28px; }

@@ -1,6 +1,7 @@
 import {TestBed} from '@angular/core/testing';
 import {jest} from '@jest/globals';
 import {KoreanTtsService} from '@core/services/korean-tts.service';
+import {MatchSide} from '@features/learning/domain/entities/exercise.entity';
 import {ExerciseChoiceComponent} from './exercise-choice.component';
 import {ExerciseTypeComponent} from './exercise-type.component';
 import {ExerciseMatchComponent} from './exercise-match.component';
@@ -8,7 +9,10 @@ import {ExerciseMatchComponent} from './exercise-match.component';
 describe('springest exercise controls', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('reports actual match mistakes once after all pairs are solved', () => {
+  it.each([
+    [MatchSide.Right, ['1:B', '1:B']],
+    [MatchSide.Left, []],
+  ] as const)('reports a wrong %s selection once after all pairs are solved', (wrongSide, values) => {
     jest.useFakeTimers();
     try {
       TestBed.configureTestingModule({imports: [ExerciseMatchComponent]});
@@ -18,19 +22,34 @@ describe('springest exercise controls', () => {
       const result = jest.fn();
       component.result.subscribe(result);
       const cells = component.cells();
-      const a = cells.find(cell => cell.pairIndex === 0 && cell.side === 'left')!;
-      const b = cells.find(cell => cell.pairIndex === 1 && cell.side === 'right')!;
-      component.pick(a);
-      component.pick(b);
+      const a = cells.find(cell => cell.pairIndex === 0 && cell.side === MatchSide.Left)!;
+      const b = cells.find(cell => cell.pairIndex === 1 && cell.side === wrongSide)!;
+      fixture.detectChanges();
+      const root: HTMLElement = fixture.nativeElement;
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('button.mcell'));
+      const left = buttons.find(button => button.textContent?.trim() === a.text)!;
+      const wrong = buttons.find(button => button.textContent?.trim() === b.text)!;
+      expect(left.classList.contains('kr')).toBe(true);
+      left.click();
+      fixture.detectChanges();
+      expect(left.getAttribute('aria-pressed')).toBe('true');
+      expect(left.classList.contains('sel')).toBe(true);
+      wrong.click();
+      fixture.detectChanges();
+      expect(left.getAttribute('aria-pressed')).toBe('false');
+      expect(left.classList.contains('miss')).toBe(true);
+      expect(wrong.classList.contains('miss')).toBe(true);
       expect(result).not.toHaveBeenCalled();
       for (const index of [0, 1]) {
-        component.pick(cells.find(cell => cell.pairIndex === index && cell.side === 'left')!);
-        component.pick(cells.find(cell => cell.pairIndex === index && cell.side === 'right')!);
+        component.pick(cells.find(cell => cell.pairIndex === index && cell.side === MatchSide.Left)!);
+        component.pick(cells.find(cell => cell.pairIndex === index && cell.side === MatchSide.Right)!);
       }
-      component.pick(a);
-      component.pick(b);
+      fixture.detectChanges();
+      expect(buttons.every(button => button.disabled && button.classList.contains('hit'))).toBe(true);
+      left.click();
+      wrong.click();
       expect(result).toHaveBeenCalledTimes(1);
-      expect(result).toHaveBeenCalledWith({correct: false, mistakes: 1});
+      expect(result).toHaveBeenCalledWith({correct: false, mistakes: 1, values});
       jest.runOnlyPendingTimers();
     } finally {
       jest.useRealTimers();

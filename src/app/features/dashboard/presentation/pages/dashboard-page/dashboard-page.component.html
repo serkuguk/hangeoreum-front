@@ -16,7 +16,7 @@
   <div class="hg-main">
     <section class="hg-hero">
       <span class="hg-hero__watermark" aria-hidden="true">한</span>
-      <span class="hg-hero__glyph" aria-hidden="true">歩</span>
+      <span class="hg-hero__glyph" aria-hidden="true">步</span>
 
       <div class="hg-hero__inner">
         <div class="hg-hero__copy">
@@ -53,7 +53,6 @@
               >
                 <span>{{ node.title }}</span>
                 <span aria-hidden="true">→</span>
-                <i class="hg-sheen"></i>
               </app-button>
             } @else {
               <a class="hg-btn hg-btn--light" routerLink="/learn">
@@ -136,24 +135,6 @@
           </div>
         }
       </div>
-      <div class="hg-week__stats">
-        <div>
-          <b class="is-success">{{ dash.wordsLearned }}</b
-          ><span>{{ "dashboard.wordsLearned" | translate }}</span>
-        </div>
-        <div>
-          <b class="is-reward">{{ dash.streak }}</b
-          ><span>{{ "dashboard.streakLabel" | translate }}</span>
-        </div>
-        <div>
-          <b class="is-route">{{ dash.lessonsCompleted }}</b
-          ><span>{{ "dashboard.lessonsCompletedLabel" | translate }}</span>
-        </div>
-        <div>
-          <b class="is-danger">{{ dash.totalXp }}</b
-          ><span>{{ "dashboard.totalXp" | translate }}</span>
-        </div>
-      </div>
     </section>
   </div>
 
@@ -174,10 +155,6 @@
         <div>
           <span>{{ "dashboard.xpToday" | translate }}</span
           ><b>{{ dash.goal.earnedXp }} / {{ dash.goal.goalXp }}</b>
-        </div>
-        <div>
-          <span>{{ "dashboard.totalXp" | translate }}</span
-          ><b>{{ dash.totalXp }}</b>
         </div>
       </div>
     </div>
@@ -222,19 +199,5 @@
         }}</span>
       </div>
     }
-
-    <div class="hg-card hg-review">
-      <div class="hg-eyebrow">{{ "dashboard.review" | translate }}</div>
-      @if (hasDueWords()) {
-        <p>
-          {{ "dashboard.reviewWaiting" | translate: { count: dash.dueWords } }}
-        </p>
-        <a class="hg-review__cta" routerLink="/review">{{
-          "dashboard.startReview" | translate
-        }}</a>
-      } @else {
-        <p>{{ "dashboard.noReviewNeeded" | translate }}</p>
-      }
-    </div>
   </aside>
 }

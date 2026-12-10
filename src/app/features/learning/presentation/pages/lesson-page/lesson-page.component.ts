@@ -6,9 +6,11 @@ import {LessonFacade} from '@features/learning/application/facades/lesson.facade
 import {
   ChoicePayload,
   FillBlankPayload,
+  LessonExerciseKind,
   ListenChoicePayload,
   MatchPairsPayload,
   TypeWordPayload,
+  WORD_HEADER_EXERCISE_KINDS,
   WordOrderPayload,
 } from '@features/learning/domain/entities/exercise.entity';
 import {ExerciseChoiceComponent} from '@features/learning/presentation/components/exercises/exercise-choice.component';
@@ -18,7 +20,6 @@ import {ExerciseFillBlankComponent} from '@features/learning/presentation/compon
 import {ExerciseMatchComponent} from '@features/learning/presentation/components/exercises/exercise-match.component';
 import {ExerciseTypeComponent} from '@features/learning/presentation/components/exercises/exercise-type.component';
 import {CompleteResult} from '@features/learning/domain/repositories/learning.repository';
-import {WORD_HEADER_EXERCISE_KINDS} from '@features/learning/domain/entities/exercise.entity';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {Mascot3dComponent, MascotAnimation} from '@shared/components/hg/mascot3d/mascot3d.component';
 
@@ -43,6 +44,7 @@ import {Mascot3dComponent, MascotAnimation} from '@shared/components/hg/mascot3d
 })
 export class LessonPageComponent implements OnInit {
   readonly id = input.required<string>();
+  protected readonly exerciseKind = LessonExerciseKind;
 
   readonly facade = inject(LessonFacade);
   private router = inject(Router);
@@ -52,13 +54,24 @@ export class LessonPageComponent implements OnInit {
     const feedback = this.facade.feedback();
     if (!feedback) return null;
     return {
+      correct: feedback.correct,
       icon: feedback.correct ? '✅' : '❌',
       titleKey: feedback.correct ? 'learning.lesson.correct' : 'learning.lesson.incorrect',
       buttonClass: feedback.correct ? 'hg-button hg-button--primary' : 'hg-button hg-button--danger',
-      showExpected: !feedback.correct && !!feedback.expected,
-      showRetryOnly: !feedback.correct && !feedback.expected,
       expected: feedback.expected,
     };
+  });
+
+  protected readonly progressItems = computed(() => {
+    const solved = this.facade.solved();
+    return this.facade.progressSegments().map((done, index) => ({done, current: !done && index === solved}));
+  });
+
+  readonly saveErrorView = computed(() => {
+    if (!this.facade.saveError()) return null;
+    return this.facade.restartRequired()
+      ? {messageKey: 'learning.lesson.answersUnavailable', actionKey: 'learning.lesson.restart'}
+      : {messageKey: 'learning.lesson.saveError', actionKey: 'common.retry'};
   });
 
   /** Тот же порядок веток, что и в шаблоне: loading → error → result → упражнение. */
@@ -134,7 +147,7 @@ export class LessonPageComponent implements OnInit {
 
   resultStats(result: CompleteResult): readonly HgSessionStat[] {
     return [
-      {label: 'XP', value: `+${result.xp}`, tone: 'reward'},
+      {label: this.translate.instant('learning.lesson.xp'), value: `+${result.xp}`, tone: 'reward'},
       {label: this.translate.instant('learning.lesson.newWords'), value: `+${result.newWords.length}`, tone: 'info'},
       {label: this.translate.instant('learning.lesson.streakDays'), value: `🔥 ${result.streak}`, tone: 'danger'},
       {label: this.translate.instant('learning.lesson.dailyGoal'), value: result.goalReached ? '✓' : '…', tone: 'success'},

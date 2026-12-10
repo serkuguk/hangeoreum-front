@@ -13,6 +13,9 @@ describe('LoginPageComponent', () => {
   it('starts a fresh login attempt scope and reads the ephemeral reset notice', () => {
     const facade = {
       loading: signal(false),
+      canRetrySession: signal(false),
+      canRetryLogout: signal(false),
+      recoveringSession: signal(false),
       error: signal<string | null>(null),
       showPasswordRecovery: signal(false),
       pendingVerificationEmail: signal<string | null>(null),
@@ -41,6 +44,9 @@ describe('LoginPageComponent', () => {
     const showPasswordRecovery = signal(false);
     const facade = {
       loading: signal(false),
+      canRetrySession: signal(false),
+      canRetryLogout: signal(false),
+      recoveringSession: signal(false),
       error: signal<string | null>(null),
       showPasswordRecovery,
       pendingVerificationEmail: signal<string | null>(null),
@@ -76,6 +82,9 @@ describe('LoginPageComponent', () => {
   it('renders the password-changed notice from navigation state', () => {
     const facade = {
       loading: signal(false),
+      canRetrySession: signal(false),
+      canRetryLogout: signal(false),
+      recoveringSession: signal(false),
       error: signal<string | null>(null),
       showPasswordRecovery: signal(false),
       pendingVerificationEmail: signal<string | null>(null),
@@ -101,5 +110,35 @@ describe('LoginPageComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.success[role="status"]')).not.toBeNull();
+  });
+
+  it('shows persistent session feedback and invokes the explicit recovery actions', () => {
+    const canRetrySession = signal(true);
+    const canRetryLogout = signal(false);
+    const facade = {
+      loading: signal(false), error: signal(null), showPasswordRecovery: signal(false),
+      pendingVerificationEmail: signal(null), verificationResent: signal(false),
+      canRetrySession, canRetryLogout, recoveringSession: signal(false),
+      beginLogin: jest.fn(), endLogin: jest.fn(), login: jest.fn(),
+      retrySession: jest.fn(), logout: jest.fn(),
+    };
+    TestBed.configureTestingModule({
+      imports: [LoginPageComponent],
+      providers: [
+        provideRouter([]),
+        provideTranslateService({lang: 'ru', fallbackLang: 'ru'}),
+        {provide: AuthFacade, useValue: facade},
+      ],
+    });
+    const fixture = TestBed.createComponent(LoginPageComponent);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.apierr[role="alert"] app-button').click();
+    expect(facade.retrySession).toHaveBeenCalledTimes(1);
+
+    canRetrySession.set(false);
+    canRetryLogout.set(true);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.apierr[role="alert"] app-button').click();
+    expect(facade.logout).toHaveBeenCalledTimes(1);
   });
 });

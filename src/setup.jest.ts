@@ -2,7 +2,7 @@ import {setupZonelessTestEnv} from 'jest-preset-angular/setup-env/zoneless/index
 import {TestBed} from '@angular/core/testing';
 import {provideTranslateService, TranslateLoader} from '@ngx-translate/core';
 import {of} from 'rxjs';
-import ru from './assets/i18n/ru.json';
+import ru from './assets/i18n/ru.json' with {type: 'json'};
 
 setupZonelessTestEnv();
 

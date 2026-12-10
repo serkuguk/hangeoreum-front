@@ -1,0 +1,47 @@
+:host ::ng-deep {
+  .match {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--hg-space-3);
+  }
+
+  button.hg-native-button.hg-native-button.hg-native-button.mcell {
+    background: var(--hg-surface);
+    border: 2px solid var(--hg-border);
+    border-radius: var(--hg-radius-block);
+    padding: var(--hg-space-5);
+    min-height: var(--hg-touch-min);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--hg-motion-feedback);
+    font-size: var(--hg-fs-md);
+    color: var(--hg-text);
+
+    &.kr {
+      font-family: 'Gowun Batang', var(--hg-font-kr);
+      font-weight: 700;
+      font-size: 26px;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--hg-route);
+    }
+
+    &.hit {
+      border-color: var(--hg-success);
+      background: var(--hg-success-soft);
+      opacity: .55;
+      cursor: default;
+    }
+
+    &.sel {
+      border-color: var(--hg-route);
+    }
+
+    &.miss {
+      border-color: var(--hg-danger);
+      background: var(--hg-danger-soft);
+      animation: shake .3s;
+    }
+  }
+}

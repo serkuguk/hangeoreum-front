@@ -1,4 +1,7 @@
-:host { display: block; }
+// Hero, demo и шаги маршрута — две колонки на десктопе, одна на телефоне.
+:host {
+  display: block;
+}
 
 .cta,
 .ghostbtn {
@@ -7,25 +10,32 @@
 
 .land-hero {
   min-height: 78vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  align-items: center;
+  gap: 56px;
   position: relative;
-  overflow: hidden;
+  // clip, not hidden: a hidden box is still scrollable, and focusing a demo button scrolled the overflowing watermark into view
+  overflow: clip;
   max-width: 1100px;
   margin: 0 auto;
   padding: 40px 24px 0;
 
-  .ghost { right: -60px; top: -40px; font-size: 420px; }
-  .eyebrow { color: var(--hg-yellow); }
+  .ghost {
+    right: -60px;
+    top: -40px;
+    font-size: 420px;
+  }
+
+  .eyebrow {
+    color: var(--hg-reward-deep);
+  }
 
   h1 {
-    font-size: clamp(38px, 6vw, 64px);
+    font-size: clamp(38px, 5.4vw, 60px);
     font-weight: 600;
     line-height: 1.12;
-    max-width: 720px;
-
-    .kr { font-family: var(--hg-font-display); color: var(--hg-yellow); font-weight: 400; }
+    max-width: 640px;
   }
 
   p {
@@ -36,11 +46,20 @@
     line-height: 1.6;
   }
 
-  .btns { display: flex; gap: 14px; flex-wrap: wrap; }
-  .cta, .ghostbtn { display: inline-block; text-align: center; color: #fff; }
-  .ghostbtn { color: var(--hg-txt); }
+  .btns {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .cta,
+  .ghostbtn {
+    display: inline-block;
+    text-align: center;
+  }
 
   .cta {
+    color: var(--hg-on-route);
     transition: none;
 
     &:hover {
@@ -50,6 +69,14 @@
       box-shadow: none;
     }
   }
+
+  .ghostbtn {
+    color: var(--hg-txt);
+  }
+}
+
+.land-hero__copy {
+  position: relative;
 }
 
 .proverb {
@@ -66,45 +93,151 @@
   }
 }
 
-.secttl { font-size: 26px; font-weight: 600; margin: 50px 0 8px; }
-.secsub { color: var(--hg-muted); font-size: 14px; margin-bottom: 24px; }
-
-.feat3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin: 40px 0;
-}
-
-.feat {
+.demo {
+  position: relative;
+  background: var(--hg-surface);
+  border: 1px solid var(--hg-border);
+  border-radius: var(--hg-radius-scene);
   padding: 28px;
 
-  .ghost { right: -14px; bottom: -30px; font-size: 130px; }
-
-  .ic {
-    width: 50px;
-    height: 50px;
-    border-radius: 15px;
-    display: grid;
-    place-items: center;
-    font-size: 24px;
-    margin-bottom: 18px;
-
-    &.c-blue { background: rgba(59, 107, 255, .15); }
-    &.c-yellow { background: rgba(255, 194, 60, .15); }
-    &.c-red { background: rgba(255, 77, 94, .15); }
+  .eyebrow {
+    color: var(--hg-route-text);
+    margin-bottom: 20px;
   }
 
-  h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
-  p { font-size: 14px; color: var(--hg-muted); line-height: 1.6; }
+  .demo__question {
+    font-size: var(--hg-fs-base);
+    color: var(--hg-text);
+    margin: 22px 0 12px;
+  }
+}
 
-  .src {
-    margin-top: 16px;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+.demo__word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.demo__hangul {
+  font-size: var(--hg-fs-display-sm);
+  line-height: 1.1;
+  color: var(--hg-text);
+}
+
+.demo__roman {
+  margin-top: 6px;
+  font-size: var(--hg-fs-sm);
+  color: var(--hg-text-muted);
+  letter-spacing: 0.5px;
+}
+
+.demo__options {
+  display: grid;
+  gap: 10px;
+}
+
+.demo__option {
+  min-height: var(--hg-touch-min);
+  padding: 12px 16px;
+  text-align: left;
+  font-size: var(--hg-fs-base);
+  color: var(--hg-text);
+  background: var(--hg-surface-muted);
+  border: 1px solid var(--hg-border);
+  border-radius: var(--hg-radius-control);
+  cursor: pointer;
+  transition: border-color var(--hg-motion-feedback) ease-out, background-color var(--hg-motion-feedback) ease-out;
+
+  &:hover:not(:disabled) {
+    border-color: var(--hg-route);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.is-right {
+    background: var(--hg-success-soft);
+    border-color: var(--hg-success);
+    color: var(--hg-success-deep);
+    font-weight: 600;
+  }
+
+  &.is-wrong {
+    background: var(--hg-danger-soft);
+    border-color: var(--hg-danger);
+    color: var(--hg-danger);
+  }
+}
+
+.demo__feedback {
+  min-height: 24px;
+
+  p {
+    margin: 16px 0 12px;
+    font-size: var(--hg-fs-sm);
+    line-height: 1.5;
+    color: var(--hg-text-muted);
+
+    &.is-right {
+      color: var(--hg-success-deep);
+    }
+  }
+}
+
+.demo__next {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hg-touch-min);
+  font-weight: 600;
+  color: var(--hg-route-text);
+}
+
+.secttl {
+  font-size: 26px;
+  font-weight: 600;
+  margin: 50px 0 8px;
+}
+
+.secsub {
+  color: var(--hg-muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+// Шаги урока — маршрут, а не сетка карточек: номер-слог, заголовок, текст, тонкая линия пути сверху.
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin: 40px 0 56px;
+  padding-top: 28px;
+  border-top: 2px dashed var(--hg-border);
+}
+
+.step {
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 14px;
     color: var(--hg-muted);
+    line-height: 1.6;
+    max-width: 34ch;
   }
+}
+
+.step__glyph {
+  display: block;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--hg-route-text);
+  margin-bottom: 16px;
 }
 
 .plans {
@@ -172,6 +305,9 @@
   gap: 16px;
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hg-touch-min);
     color: inherit;
   }
 
@@ -181,7 +317,16 @@
 }
 
 @media (max-width: 880px) {
-  .feat3, .plans { grid-template-columns: 1fr; }
+  .land-hero,
+  .steps,
+  .plans {
+    grid-template-columns: 1fr;
+  }
+
+  .land-hero {
+    gap: 40px;
+    padding-bottom: 24px;
+  }
 
   // stacked full-width hero actions, like a native app
   .land-hero .btns {

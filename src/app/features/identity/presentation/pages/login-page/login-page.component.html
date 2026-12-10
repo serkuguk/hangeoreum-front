@@ -27,7 +27,32 @@
     </div>
   }
 
-  <form novalidate (submit)="$event.preventDefault(); submit()">
+  @if (facade.canRetrySession()) {
+    <div class="apierr" role="alert">
+      <p>{{ 'identity.session.refreshFailed' | translate }}</p>
+      <app-button
+        type="button"
+        [label]="'identity.session.retryRefresh' | translate"
+        [loading]="facade.recoveringSession()"
+        (click)="facade.retrySession()"
+      />
+    </div>
+  }
+
+  @if (facade.canRetryLogout()) {
+    <div class="apierr" role="alert">
+      <p>{{ 'identity.session.logoutFailed' | translate }}</p>
+      <app-button
+        type="button"
+        [label]="'identity.session.retryLogout' | translate"
+        (click)="facade.logout()"
+      />
+    </div>
+  }
+
+  @let emailValidationMessage = 'identity.validation.email' | translate;
+
+  <form novalidate (submit)="submit($event)">
     <app-form-field
       class="hg-auth-field"
       [field]="form.email"
@@ -35,14 +60,14 @@
       [submitted]="submitted()"
       [showLabel]="true"
       [errorMessages]="{
-        required: ('identity.validation.email' | translate),
-        email: ('identity.validation.email' | translate),
+        required: emailValidationMessage,
+        email: emailValidationMessage,
       }"
     >
       <app-basic-input
         type="email"
         [formField]="form.email"
-        placeholder="you@email.com"
+        [placeholder]="'identity.login.emailPlaceholder' | translate"
         autocomplete="email"
         autocapitalize="off"
       />
@@ -61,7 +86,7 @@
       <app-password-input
         [toggleMask]="false"
         [formField]="form.password"
-        placeholder="{{ 'identity.login.password' | translate }}"
+        [placeholder]="'identity.login.password' | translate"
         autocomplete="current-password"
       />
     </app-form-field>

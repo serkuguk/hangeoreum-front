@@ -11,4 +11,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - springest@0.2.0 || 0.2.1
 patchedDependencies:
+  glob@10.5.0: scripts/dependency-patches/glob@10.5.0.patch
+  minimatch@10.2.6: scripts/dependency-patches/minimatch@10.2.6.patch
+  minimatch@9.0.9: scripts/dependency-patches/minimatch@9.0.9.patch
   springest@0.2.1: patches/springest@0.2.1.patch
