@@ -87,6 +87,13 @@
       }
 
       <span class="pill p-b">{{ facade.solved() }} / {{ facade.total() }}</span>
+      <app-button
+        styleClass="hg-button hg-button--ghost hg-button--sm"
+        class="report"
+        (click)="openReport()"
+        [aria]="{ 'aria-label': 'learning.lesson.report.open' | translate }"
+        ><i class="pi pi-flag" aria-hidden="true"></i></app-button
+      >
     </div>
 
     <!-- Один экземпляр на все упражнения: ветка не пересоздаётся при смене упражнения -->
@@ -178,6 +185,49 @@
       {{ "learning.lesson.saving" | translate }}
     </div>
   }
+
+  <app-dialog
+    [closeAriaLabel]="'common.closeDialog' | translate"
+    [header]="'learning.lesson.report.title' | translate"
+    [visible]="reportOpen()"
+    [closable]="!reportSending()"
+    (visibleChange)="$event || closeReport()"
+  >
+
+    @if (reportSent()) {
+      <p role="status">{{ "learning.lesson.report.sent" | translate }}</p>
+    } @else {
+      <p>{{ "learning.lesson.report.hint" | translate }}</p>
+      <app-textarea [label]="'learning.lesson.report.label' | translate" [formField]="reportField" />
+
+      @if (reportError()) {
+        <p class="report-error" role="alert">{{ "learning.lesson.report.error" | translate }}</p>
+      }
+
+    }
+
+    <div dialogActions>
+
+      @if (reportSent()) {
+        <app-button styleClass="hg-button" [label]="'common.close' | translate" (click)="closeReport()" />
+      } @else {
+        <app-button
+          styleClass="hg-button"
+          [label]="'learning.lesson.report.send' | translate"
+          [loading]="reportSending()"
+          [disabled]="!canSendReport()"
+          (click)="sendReport()"
+        />
+        <app-button
+          styleClass="hg-button hg-button--ghost"
+          [label]="'common.cancel' | translate"
+          [disabled]="reportSending()"
+          (click)="closeReport()"
+        />
+      }
+
+    </div>
+  </app-dialog>
 
   <app-dialog
     [closeAriaLabel]="'common.closeDialog' | translate"

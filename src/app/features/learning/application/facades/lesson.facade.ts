@@ -2,7 +2,7 @@ import {HttpStatusCode} from '@angular/common/http';
 import {DestroyRef, Injectable, computed, inject, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TranslateService} from '@ngx-translate/core';
-import {Subject, Subscription, filter, map, exhaustMap, take, takeUntil, timer} from 'rxjs';
+import {EMPTY, Observable, Subject, Subscription, filter, map, exhaustMap, take, takeUntil, timer} from 'rxjs';
 import {Exercise, Lesson, LessonExerciseKind, Tip} from '@features/learning/domain/entities/exercise.entity';
 import {LessonSession} from '@features/learning/domain/services/lesson-session';
 import {
@@ -355,5 +355,12 @@ export class LessonFacade {
 
   private pendingStorageKey(): string {
     return `${PENDING_COMPLETION_KEY}.${this.pendingOwnerId}`;
+  }
+
+  /** Learner flags broken content; the current exercise (if any) is attached so editors can find it. */
+  reportProblem(message: string): Observable<void> {
+    const lesson = this.lesson();
+    if (!lesson) return EMPTY;
+    return this.repository.reportProblem(lesson.id, {exerciseId: this.current()?.id ?? null, message});
   }
 }

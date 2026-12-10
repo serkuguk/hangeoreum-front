@@ -94,7 +94,7 @@ describe('admin springest controls', () => {
     words.detectChanges();
     expect(words.componentInstance.page()).toBe(2);
     expect(pagination.first()).toBe(40);
-    expect(api['words']).toHaveBeenLastCalledWith('', 2);
+    expect(api['words']).toHaveBeenLastCalledWith({search: '', topicId: null, missingAudio: false, missingImage: false}, 2);
     words.componentInstance.onSearch('가');
     expect(words.componentInstance.page()).toBe(0);
   });

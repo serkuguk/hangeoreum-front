@@ -23,7 +23,9 @@ export class AdminLayoutComponent {
     {link: '/admin/grammar', label: 'admin.navigation.grammar', icon: 'pi-lightbulb', exact: false},
     {link: '/admin/media', label: 'admin.navigation.media', icon: 'pi-play-circle', exact: false},
     {link: '/admin/users', label: 'admin.navigation.users', icon: 'pi-users', exact: false, adminOnly: true},
-    {link: '/admin/notifications', label: 'admin.navigation.notifications', icon: 'pi-bell', exact: false},
+    {link: '/admin/reports', label: 'admin.navigation.reports', icon: 'pi-flag', exact: false},
+    {link: '/admin/notifications', label: 'admin.navigation.notifications', icon: 'pi-bell', exact: false, adminOnly: true},
+    {link: '/admin/audit', label: 'admin.navigation.audit', icon: 'pi-history', exact: false, adminOnly: true},
   ];
   private readonly labels = toSignal(inject(TranslateService).stream(this.nav.map(item => item.label)));
   readonly sidebarItems = computed(() => this.nav

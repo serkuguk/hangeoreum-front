@@ -1,14 +1,19 @@
 import {Router} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {DatePipe} from '@angular/common';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {EMPTY, Observable, Subject, catchError, debounceTime, distinctUntilChanged, switchMap} from 'rxjs';
 import {HttpErrorResponse} from '@angular/common/http';
 import {AuthService, UserRole} from '@core/auth/auth.service';
 import {ButtonComponent, DialogComponent, BasicInputComponent, PaginationComponent, BasicSelectComponent} from 'springest';
-import {ADMIN_PAGE_SIZE, AdminApi, AdminUser} from '@features/admin/infrastructure/admin.api';
+import {ADMIN_PAGE_SIZE, AdminApi, AdminUser, AdminUserFilter} from '@features/admin/infrastructure/admin.api';
 
 const UserActionKind = {Role: 'role', Status: 'status', Delete: 'delete'} as const;
+/** Select values for the tri-state filters; ANY maps to "no filter". */
+const FilterChoice = {Any: 'ANY', Yes: 'YES', No: 'NO'} as const;
+type FilterChoice = typeof FilterChoice[keyof typeof FilterChoice];
+const ROLE_KEYS = Object.values(UserRole).map(role => `admin.users.roles.${role}`);
 type DialogActionKind = typeof UserActionKind.Status | typeof UserActionKind.Delete;
 
 type EditableRole = typeof UserRole.User | typeof UserRole.Editor;
@@ -18,7 +23,7 @@ type UserAction =
 
 @Component({
   selector: 'hg-admin-users-page',
-  imports: [TranslatePipe, ButtonComponent, DialogComponent, BasicInputComponent, PaginationComponent, BasicSelectComponent],
+  imports: [TranslatePipe, DatePipe, ButtonComponent, DialogComponent, BasicInputComponent, PaginationComponent, BasicSelectComponent],
   templateUrl: './admin-users-page.component.html',
   styleUrls: ['../_admin.scss', './admin-users-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,14 +40,36 @@ export class AdminUsersPageComponent {
   readonly users = signal<AdminUser[]>([]);
   readonly total = signal(0);
   readonly page = signal(0);
-  readonly search = signal('');
+  readonly filter = signal<AdminUserFilter>({search: '', role: null, active: null, pro: null});
   readonly error = signal<string | null>(null);
   readonly action = signal<UserAction | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly saving = signal(false);
   readonly selectedRoles = signal<Record<string, EditableRole>>({});
   readonly isAdmin = computed(() => this.auth.currentUser()?.role === UserRole.Admin);
-  readonly roleOptions = [{label: UserRole.User, value: UserRole.User}, {label: UserRole.Editor, value: UserRole.Editor}];
+  private readonly labels = toSignal(this.translate.stream([
+    ...ROLE_KEYS, 'admin.users.filters.anyRole', 'admin.users.filters.anyStatus', 'admin.users.filters.active',
+    'admin.users.filters.blocked', 'admin.users.filters.anyPlan', 'admin.users.filters.pro', 'admin.users.filters.free',
+  ]), {initialValue: {} as Record<string, string>});
+  readonly roleOptions = computed(() => [UserRole.User, UserRole.Editor]
+    .map(role => ({label: this.roleLabel(role), value: role})));
+  readonly roleFilterOptions = computed(() => [
+    {label: this.labels()['admin.users.filters.anyRole'], value: FilterChoice.Any},
+    ...Object.values(UserRole).map(role => ({label: this.roleLabel(role), value: role})),
+  ]);
+  readonly statusFilterOptions = computed(() => [
+    {label: this.labels()['admin.users.filters.anyStatus'], value: FilterChoice.Any},
+    {label: this.labels()['admin.users.filters.active'], value: FilterChoice.Yes},
+    {label: this.labels()['admin.users.filters.blocked'], value: FilterChoice.No},
+  ]);
+  readonly planFilterOptions = computed(() => [
+    {label: this.labels()['admin.users.filters.anyPlan'], value: FilterChoice.Any},
+    {label: this.labels()['admin.users.filters.pro'], value: FilterChoice.Yes},
+    {label: this.labels()['admin.users.filters.free'], value: FilterChoice.No},
+  ]);
+  readonly roleFilterValue = computed(() => this.filter().role ?? FilterChoice.Any);
+  readonly statusFilterValue = computed(() => this.toChoice(this.filter().active));
+  readonly planFilterValue = computed(() => this.toChoice(this.filter().pro));
   readonly dialogOpen = computed(() => this.action() !== null);
   readonly isDeleteAction = computed(() => this.action()?.kind === UserActionKind.Delete);
   readonly confirmLabelKey = computed(() => this.isDeleteAction() ? 'admin.users.delete' : 'admin.users.confirm');
@@ -60,7 +87,7 @@ export class AdminUsersPageComponent {
     if (!action) return '';
     if (action.kind === UserActionKind.Delete) return this.translate.instant('admin.users.deleteMessage', {email: action.user.email});
     if (action.kind === UserActionKind.Role) {
-      return this.translate.instant('admin.users.roleMessage', {email: action.user.email, role: action.role});
+      return this.translate.instant('admin.users.roleMessage', {email: action.user.email, role: this.roleLabel(action.role)});
     }
     return this.translate.instant(action.user.isActive ? 'admin.users.blockMessage' : 'admin.users.unblockMessage', {email: action.user.email});
   });
@@ -73,7 +100,7 @@ export class AdminUsersPageComponent {
     this.search$.pipe(
       debounceTime(300),
       distinctUntilChanged(),
-      switchMap(search => this.api.users(search, 0).pipe(
+      switchMap(() => this.api.users(this.filter(), 0).pipe(
         catchError(() => {
           this.error.set(this.translate.instant('admin.users.loadError'));
           return EMPTY;
@@ -93,7 +120,7 @@ export class AdminUsersPageComponent {
   }
 
   load(): void {
-    this.api.users(this.search(), this.page()).subscribe({
+    this.api.users(this.filter(), this.page()).subscribe({
       next: result => {
         this.users.set(result.content);
         this.total.set(result.totalElements);
@@ -103,9 +130,25 @@ export class AdminUsersPageComponent {
   }
 
   onSearch(value: string): void {
-    this.search.set(value);
+    this.filter.update(filter => ({...filter, search: value}));
     this.page.set(0);
     this.search$.next(value);
+  }
+
+  onRoleFilter(value: unknown): void {
+    this.applyFilter({role: value === FilterChoice.Any ? null : String(value)});
+  }
+
+  onStatusFilter(value: unknown): void {
+    this.applyFilter({active: this.fromChoice(value)});
+  }
+
+  onPlanFilter(value: unknown): void {
+    this.applyFilter({pro: this.fromChoice(value)});
+  }
+
+  roleLabel(role: string): string {
+    return this.labels()[`admin.users.roles.${role}`] ?? role;
   }
 
   goToPage(page: number): void {
@@ -127,8 +170,12 @@ export class AdminUsersPageComponent {
     return user.isActive ? 'admin.users.block' : 'admin.users.unblock';
   }
 
-  statusButtonClass(user: AdminUser): string {
-    return `hg-button hg-button--sm hg-button--${user.isActive ? 'danger' : 'secondary'}`;
+  statusPillKey(user: AdminUser): string {
+    return user.isActive ? 'admin.users.filters.active' : 'admin.users.filters.blocked';
+  }
+
+  planPillKey(user: AdminUser): string {
+    return user.isPro ? 'admin.users.filters.pro' : 'admin.users.filters.free';
   }
 
   openRoleAction(user: AdminUser, role: unknown): void {
@@ -180,7 +227,8 @@ export class AdminUsersPageComponent {
           this.page.set(Math.min(this.page(), Math.max(0, Math.ceil(newTotal / this.pageSize) - 1)));
           this.load();
         } else if (result) {
-          this.users.update(users => users.map(user => user.id === action.user.id ? result : user));
+          // PATCH returns the bare user; keep the list-only fields (isPro, lastSeenAt)
+          this.users.update(users => users.map(user => user.id === action.user.id ? {...user, ...result} : user));
         }
         this.saving.set(false);
         this.closeAction();
@@ -190,6 +238,22 @@ export class AdminUsersPageComponent {
         this.actionError.set(this.translate.instant(this.actionErrorKey(action, error)));
       },
     });
+  }
+
+  private applyFilter(patch: Partial<AdminUserFilter>): void {
+    this.filter.update(filter => ({...filter, ...patch}));
+    this.page.set(0);
+    this.load();
+  }
+
+  private toChoice(value: boolean | null): FilterChoice {
+    if (value === null) return FilterChoice.Any;
+    return value ? FilterChoice.Yes : FilterChoice.No;
+  }
+
+  private fromChoice(value: unknown): boolean | null {
+    if (value === FilterChoice.Yes) return true;
+    return value === FilterChoice.No ? false : null;
   }
 
   private actionErrorKey(action: UserAction, error: HttpErrorResponse): string {

@@ -25,6 +25,9 @@ describe('AdminLayoutComponent shared navigation', () => {
     const sidebar = fixture.debugElement.query(By.directive(HgSidebarComponent)).componentInstance as HgSidebarComponent;
     expect(sidebar.items().map(item => item.link)).not.toContain('/admin');
     expect(sidebar.items().map(item => item.link)).not.toContain('/admin/users');
+    expect(sidebar.items().map(item => item.link)).not.toContain('/admin/notifications');
+    expect(sidebar.items().map(item => item.link)).not.toContain('/admin/audit');
+    expect(sidebar.items().map(item => item.link)).toContain('/admin/reports');
     expect(sidebar.items()[0].label).toBe('Слова');
     expect(sidebar.footerItem()?.link).toBe('/dashboard');
     currentUser.set({role: 'ADMIN'}); fixture.detectChanges();

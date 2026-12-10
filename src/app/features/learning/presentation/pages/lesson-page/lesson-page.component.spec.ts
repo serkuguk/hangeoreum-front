@@ -2,6 +2,7 @@ import {signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {Router, provideRouter} from '@angular/router';
 import {jest} from '@jest/globals';
+import {of, throwError} from 'rxjs';
 import {LessonFacade} from '@features/learning/application/facades/lesson.facade';
 import {LessonPageComponent} from './lesson-page.component';
 
@@ -9,7 +10,10 @@ describe('LessonPageComponent exit', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   function setup(inProgress: boolean) {
-    const facade = {start: jest.fn(), inProgress, saveError: signal(false), restartRequired: signal(false)};
+    const facade = {
+      start: jest.fn(), inProgress, saveError: signal(false), restartRequired: signal(false),
+      reportProblem: jest.fn(() => of(undefined)),
+    };
     TestBed.configureTestingModule({
       imports: [LessonPageComponent],
       providers: [provideRouter([]), {provide: LessonFacade, useValue: facade}],
@@ -56,5 +60,20 @@ describe('LessonPageComponent exit', () => {
 
     facade.saveError.set(false);
     expect(component.saveErrorView()).toBeNull();
+  });
+
+  it('sends a trimmed problem report, keeps the text on failure and confirms on success', () => {
+    const {component, facade} = setup(true);
+    component.openReport();
+    expect(component.canSendReport()).toBe(false);
+    component.reportText.set('  wrong answer key  ');
+    facade.reportProblem.mockReturnValueOnce(throwError(() => new Error('500')));
+    component.sendReport();
+    expect(component.reportError()).toBe(true);
+    expect(component.reportText()).toBe('  wrong answer key  ');
+    component.sendReport();
+    expect(facade.reportProblem).toHaveBeenLastCalledWith('wrong answer key');
+    expect(component.reportSent()).toBe(true);
+    expect(component.reportSending()).toBe(false);
   });
 });

@@ -3,13 +3,26 @@
 
 <div class="toolbar">
   <app-basic-input class="search" type="search" [label]="'admin.words.search' | translate"
-            [placeholder]="'admin.words.searchPlaceholder' | translate" [value]="search()"
+            [placeholder]="'admin.words.searchPlaceholder' | translate" [value]="filter().search"
             (valueChange)="onSearch($event)" />
+  <app-basic-select class="filter-select" [ariaLabel]="'admin.words.filters.topicAria' | translate"
+                    [items]="topicFilterOptions()" [value]="topicFilterValue()" (valueChange)="onTopicFilter($event)"
+                    optionLabel="label" optionValue="value" placeholder="" />
+  <app-basic-select class="filter-select" [ariaLabel]="'admin.words.filters.mediaAria' | translate"
+                    [items]="mediaFilterOptions()" [value]="mediaFilterValue()" (valueChange)="onMediaFilter($event)"
+                    optionLabel="label" optionValue="value" placeholder="" />
+  <app-file-picker #csvPicker class="csv-picker" [label]="'admin.words.import.button' | translate"
+                   [ariaLabel]="'admin.words.import.button' | translate" accept=".csv,text/csv"
+                   (changed)="onCsvPicked($event); csvPicker.value.set([])" />
   <app-button [label]="'admin.words.create' | translate" (click)="openCreate()" styleClass="hg-button"><span aria-hidden="true">+</span></app-button>
 </div>
 
 @if (error()) {
   <div class="errbar">{{ error() }}</div>
+}
+
+@if (importResult(); as result) {
+  <div class="okbar" role="status">{{ 'admin.words.import.done' | translate: result }}</div>
 }
 
 <div class="panel">
@@ -83,3 +96,52 @@
   </div>
 </app-dialog>
 }
+
+<app-dialog [closeAriaLabel]="'admin.words.close' | translate" [visible]="!!deleteTarget()"
+            (visibleChange)="$event || closeDelete()" [closable]="!deleting()" [closeOnEscape]="!deleting()"
+            [header]="'admin.words.deleteTitle' | translate">
+  <p>{{ deleteMessage() }}</p>
+
+  @if (deleteError()) {
+    <div class="errbar" role="alert">{{ deleteError() }}</div>
+  }
+
+  <div dialogActions>
+    <app-button [label]="'admin.words.delete' | translate" [loading]="deleting()" (click)="confirmDelete()"
+                styleClass="hg-button hg-button--danger"></app-button>
+    <app-button [label]="'admin.words.cancel' | translate" [disabled]="deleting()" (click)="closeDelete()"
+                styleClass="hg-button hg-button--ghost"></app-button>
+  </div>
+</app-dialog>
+
+<app-dialog [closeAriaLabel]="'admin.words.close' | translate" [visible]="!!importPreview()"
+            (visibleChange)="$event || closeImport()" [closable]="!importing()" [closeOnEscape]="!importing()"
+            [header]="'admin.words.import.title' | translate">
+
+  @if (importPreview(); as preview) {
+    <p>{{ 'admin.words.import.summary' | translate: {count: preview.rows.length} }}</p>
+    <p class="hint">{{ 'admin.words.import.hint' | translate: {columns: csvColumns} }}</p>
+
+    @if (importIssues().length) {
+      <ul class="import-issues" role="alert">
+
+        @for (issue of importIssues(); track $index) {
+          <li>{{ issue }}</li>
+        }
+
+      </ul>
+    }
+
+    @if (importError()) {
+      <div class="errbar" role="alert">{{ importError() }}</div>
+    }
+
+  }
+
+  <div dialogActions>
+    <app-button [label]="'admin.words.import.confirm' | translate" [loading]="importing()" [disabled]="!canImport()"
+                (click)="confirmImport()" styleClass="hg-button"></app-button>
+    <app-button [label]="'admin.words.cancel' | translate" [disabled]="importing()" (click)="closeImport()"
+                styleClass="hg-button hg-button--ghost"></app-button>
+  </div>
+</app-dialog>

@@ -1,4 +1,6 @@
-import {ButtonComponent, DialogComponent} from 'springest';
+import {ButtonComponent, DialogComponent, TextareaComponent} from 'springest';
+import {FormField, form} from '@angular/forms/signals';
+import {finalize} from 'rxjs';
 import {ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal} from '@angular/core';
 import {Router} from '@angular/router';
 import {HgSessionResultCardComponent, HgSessionStat} from '@shared/components/hg';
@@ -27,6 +29,8 @@ import {Mascot3dComponent, MascotAnimation} from '@shared/components/hg/mascot3d
   selector: 'hg-lesson-page',
   imports: [
     DialogComponent,
+    TextareaComponent,
+    FormField,
     ExerciseChoiceComponent,
     ExerciseListenComponent,
     ExerciseWordOrderComponent,
@@ -135,6 +139,35 @@ export class LessonPageComponent implements OnInit {
   confirmExit(): void {
     this.exitConfirmOpen.set(false);
     this.router.navigate(['/learn']);
+  }
+
+  readonly reportOpen = signal(false);
+  readonly reportText = signal('');
+  readonly reportField = form(this.reportText);
+  readonly reportSending = signal(false);
+  readonly reportSent = signal(false);
+  readonly reportError = signal(false);
+  readonly canSendReport = computed(() => !this.reportSending() && !!this.reportText().trim());
+
+  openReport(): void {
+    this.reportText.set('');
+    this.reportSent.set(false);
+    this.reportError.set(false);
+    this.reportOpen.set(true);
+  }
+
+  closeReport(): void {
+    if (!this.reportSending()) this.reportOpen.set(false);
+  }
+
+  sendReport(): void {
+    if (!this.canSendReport()) return;
+    this.reportSending.set(true);
+    this.reportError.set(false);
+    this.facade.reportProblem(this.reportText().trim()).pipe(finalize(() => this.reportSending.set(false))).subscribe({
+      next: () => this.reportSent.set(true),
+      error: () => this.reportError.set(true),
+    });
   }
 
   // помощники типизации payload для шаблона

@@ -11,7 +11,10 @@ import {
   PaginationComponent,
   BasicSelectComponent,
 } from 'springest';
-import {ADMIN_PAGE_SIZE, AdminApi, AdminWord, Topic, WordMediaKind, WordRequest} from '@features/admin/infrastructure/admin.api';
+import {
+  ADMIN_PAGE_SIZE, AdminApi, AdminWord, AdminWordFilter, Topic, WordImportResult, WordMediaKind, WordRequest,
+} from '@features/admin/infrastructure/admin.api';
+import {WORD_CSV_COLUMNS, WordCsvResult, parseWordCsv} from './word-csv';
 
 const EMPTY_DRAFT = {
   hangul: '', romanization: '', translation: '',
@@ -19,6 +22,8 @@ const EMPTY_DRAFT = {
 } satisfies WordRequest;
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ANY_TOPIC = 'ANY';
+const MediaFilter = {Any: 'ANY', NoAudio: 'NO_AUDIO', NoImage: 'NO_IMAGE'} as const;
 
 @Component({
   selector: 'hg-admin-words-page',
@@ -44,9 +49,41 @@ export class AdminWordsPageComponent {
   readonly words = signal<AdminWord[]>([]);
   readonly total = signal(0);
   readonly page = signal(0);
-  readonly search = signal('');
+  readonly filter = signal<AdminWordFilter>({search: '', topicId: null, missingAudio: false, missingImage: false});
   readonly error = signal<string | null>(null);
   readonly topics = signal<Topic[]>([]);
+  readonly topicFilterOptions = computed(() => [
+    {label: this.translate.instant('admin.words.filters.anyTopic'), value: ANY_TOPIC},
+    ...this.topics().map(topic => ({label: topic.title, value: topic.id})),
+  ]);
+  readonly topicFilterValue = computed(() => this.filter().topicId ?? ANY_TOPIC);
+  readonly mediaFilterOptions = computed(() => [
+    {label: this.translate.instant('admin.words.filters.anyMedia'), value: MediaFilter.Any},
+    {label: this.translate.instant('admin.words.filters.noAudio'), value: MediaFilter.NoAudio},
+    {label: this.translate.instant('admin.words.filters.noImage'), value: MediaFilter.NoImage},
+  ]);
+  readonly mediaFilterValue = computed(() => {
+    const filter = this.filter();
+    if (filter.missingAudio) return MediaFilter.NoAudio;
+    return filter.missingImage ? MediaFilter.NoImage : MediaFilter.Any;
+  });
+
+  readonly deleteTarget = signal<AdminWord | null>(null);
+  readonly deleteError = signal<string | null>(null);
+  readonly deleting = signal(false);
+  readonly deleteMessage = computed(() => {
+    const word = this.deleteTarget();
+    return word ? this.translate.instant('admin.words.deleteConfirm', {hangul: word.hangul}) : '';
+  });
+
+  readonly csvColumns = WORD_CSV_COLUMNS.join(',');
+  readonly importPreview = signal<WordCsvResult | null>(null);
+  readonly importing = signal(false);
+  readonly importResult = signal<WordImportResult | null>(null);
+  readonly importError = signal<string | null>(null);
+  readonly canImport = computed(() => !this.importing() && !!this.importPreview()?.rows.length);
+  readonly importIssues = computed(() => (this.importPreview()?.issues ?? []).map(issue =>
+    this.translate.instant(`admin.words.import.errors.${issue.error}`, {line: issue.line, value: issue.value ?? ''})));
   readonly topicOptions = computed<{label: string; value: string | null}[]>(() => [
     {label: this.translate.instant('admin.words.noTopic'), value: null},
     ...this.topics().map(topic => ({label: topic.title, value: topic.id})),
@@ -85,7 +122,7 @@ export class AdminWordsPageComponent {
     this.search$.pipe(
       debounceTime(300),
       distinctUntilChanged(),
-      switchMap(search => this.api.words(search, 0).pipe(
+      switchMap(() => this.api.words(this.filter(), 0).pipe(
         catchError(() => {
           this.error.set(this.translate.instant('admin.words.loadError'));
           return EMPTY;
@@ -105,7 +142,7 @@ export class AdminWordsPageComponent {
   }
 
   load(): void {
-    this.api.words(this.search(), this.page()).subscribe({
+    this.api.words(this.filter(), this.page()).subscribe({
       next: result => {
         this.words.set(result.content);
         this.total.set(result.totalElements);
@@ -115,9 +152,47 @@ export class AdminWordsPageComponent {
   }
 
   onSearch(value: string): void {
-    this.search.set(value);
+    this.filter.update(filter => ({...filter, search: value}));
     this.page.set(0);
     this.search$.next(value);
+  }
+
+  onTopicFilter(value: unknown): void {
+    this.applyFilter({topicId: value === ANY_TOPIC ? null : String(value)});
+  }
+
+  onMediaFilter(value: unknown): void {
+    this.applyFilter({missingAudio: value === MediaFilter.NoAudio, missingImage: value === MediaFilter.NoImage});
+  }
+
+  async onCsvPicked(files: File[]): Promise<void> {
+    const file = files[0];
+    if (!file) return;
+    this.importResult.set(null);
+    this.importError.set(null);
+    this.importPreview.set(parseWordCsv(await file.text(), this.topics()));
+  }
+
+  confirmImport(): void {
+    const preview = this.importPreview();
+    if (!preview || !this.canImport()) return;
+    this.importing.set(true);
+    this.importError.set(null);
+    this.api.importWords(preview.rows).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.importing.set(false)),
+    ).subscribe({
+      next: result => {
+        this.importPreview.set(null);
+        this.importResult.set(result);
+        this.load();
+      },
+      error: () => this.importError.set(this.translate.instant('admin.words.import.error')),
+    });
+  }
+
+  closeImport(): void {
+    if (!this.importing()) this.importPreview.set(null);
   }
 
   goToPage(page: number): void {
@@ -236,11 +311,31 @@ export class AdminWordsPageComponent {
   }
 
   remove(word: AdminWord): void {
-    if (!confirm(this.translate.instant('admin.words.deleteConfirm', {hangul: word.hangul}))) return;
-    this.api.deleteWord(word.id).subscribe({
-      next: () => this.load(),
-      error: () => this.error.set(this.translate.instant('admin.words.deleteError')),
+    this.deleteError.set(null);
+    this.deleteTarget.set(word);
+  }
+
+  closeDelete(): void {
+    if (!this.deleting()) this.deleteTarget.set(null);
+  }
+
+  confirmDelete(): void {
+    const word = this.deleteTarget();
+    if (!word || this.deleting()) return;
+    this.deleting.set(true);
+    this.api.deleteWord(word.id).pipe(finalize(() => this.deleting.set(false))).subscribe({
+      next: () => {
+        this.deleteTarget.set(null);
+        this.load();
+      },
+      error: () => this.deleteError.set(this.translate.instant('admin.words.deleteError')),
     });
+  }
+
+  private applyFilter(patch: Partial<AdminWordFilter>): void {
+    this.filter.update(filter => ({...filter, ...patch}));
+    this.page.set(0);
+    this.load();
   }
 
   upload(word: AdminWord, file: File, kind: WordMediaKind): void {

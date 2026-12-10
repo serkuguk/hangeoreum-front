@@ -132,7 +132,7 @@ export class AdminLessonBuilderPageComponent {
         debounceTime(300),
         distinctUntilChanged(),
         switchMap((value) =>
-          this.api.words(value, 0).pipe(
+          this.api.words({search: value}, 0).pipe(
             catchError(() => {
               this.error.set(this.translate.instant('admin.builder.errors.findWords'));
               return of(null);

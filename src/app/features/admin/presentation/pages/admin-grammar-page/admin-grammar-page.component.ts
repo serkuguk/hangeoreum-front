@@ -1,10 +1,11 @@
 import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
 import {AdminApi, AdminTip} from '@features/admin/infrastructure/admin.api';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {RouterLink} from '@angular/router';
 
 @Component({
   selector: 'hg-admin-grammar-page',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RouterLink],
   templateUrl: './admin-grammar-page.component.html',
   styleUrls: ['../_admin.scss', './admin-grammar-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

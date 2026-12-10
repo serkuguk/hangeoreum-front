@@ -64,9 +64,21 @@ export const adminRoutes: Routes = [
           .then(c => c.AdminUsersPageComponent),
       },
       {
+        path: 'reports',
+        loadComponent: () => import('./presentation/pages/admin-reports-page/admin-reports-page.component')
+          .then(c => c.AdminReportsPageComponent),
+      },
+      {
         path: 'notifications',
+        canActivate: [adminOnlyGuard],
         loadComponent: () => import('./presentation/pages/admin-notifications-page/admin-notifications-page.component')
           .then(c => c.AdminNotificationsPageComponent),
+      },
+      {
+        path: 'audit',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () => import('./presentation/pages/admin-audit-page/admin-audit-page.component')
+          .then(c => c.AdminAuditPageComponent),
       },
     ],
   },

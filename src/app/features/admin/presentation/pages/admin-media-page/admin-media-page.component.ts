@@ -279,7 +279,7 @@ export class AdminMediaPageComponent {
       debounceTime(300),
       distinctUntilChanged(),
       switchMap(value => value.trim()
-        ? this.api.words(value, 0).pipe(
+        ? this.api.words({search: value}, 0).pipe(
           catchError(() => {
             this.error.set(this.translate.instant('admin.media.errors.findWords'));
             return of(null);

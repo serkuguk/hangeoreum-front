@@ -7,15 +7,26 @@
 
 <div class="panel">
   <table class="atable">
-    <thead><tr><th>{{ 'admin.grammar.tipTitle' | translate }}</th><th>{{ 'admin.grammar.rule' | translate }}</th></tr></thead>
+    <thead>
+      <tr>
+        <th>{{ 'admin.grammar.tipTitle' | translate }}</th>
+        <th>{{ 'admin.grammar.rule' | translate }}</th>
+        <th></th>
+      </tr>
+    </thead>
     <tbody>
       @for (tip of tips(); track tip.id) {
         <tr>
           <td><b>{{ tip.title }}</b></td>
           <td class="body">{{ tip.bodyMd }}</td>
+          <td class="actions">
+            <a [routerLink]="['/admin/course/lessons', tip.lessonId]">{{ 'admin.course.openConstructor' | translate }}</a>
+          </td>
         </tr>
       } @empty {
-        <tr><td colspan="2" class="empty">{{ 'admin.grammar.empty' | translate }}</td></tr>
+        <tr>
+          <td colspan="3" class="empty">{{ 'admin.grammar.empty' | translate }}</td>
+        </tr>
       }
     </tbody>
   </table>
