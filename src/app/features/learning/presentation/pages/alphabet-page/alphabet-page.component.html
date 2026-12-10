@@ -27,9 +27,9 @@
           <b>{{ progress().learned }} / {{ progress().total }}</b>
           <span>{{ 'learning.alphabet.learned' | translate }}</span>
         </div>
-        <div class="progbar"><i [style.width.%]="percent()"></i></div>
+        <div class="progbar"><i [style.--hg-progress]="percent()"></i></div>
         @if (facade.justCompleted()) {
-          <div class="confetti" aria-hidden="true">🎉</div>
+          <div class="confetti" aria-hidden="true"><i class="pi pi-sparkles"></i></div>
           <div class="congrats">
             {{ 'learning.alphabet.congrats' | translate }}
           </div>

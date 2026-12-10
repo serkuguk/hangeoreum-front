@@ -11,7 +11,7 @@ describe('MascotComponent', () => {
     expect(element.querySelector('svg.hg-mascot__body')?.getAttribute('width')).toBe('216');
     expect(element.querySelector('img')).toBeNull();
     expect(element.querySelector('.hg-mascot__pedestal')).not.toBeNull();
-    expect(element.querySelector('.hg-mascot__speech')?.textContent).toContain('화이팅! 🔥');
+    expect(element.querySelector('.hg-mascot__speech')?.textContent).toContain('화이팅!');
   });
 
   it('switches to an accessible image while preserving size, speech and pedestal inputs', () => {

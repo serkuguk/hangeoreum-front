@@ -1,0 +1,34 @@
+@if (supported) {
+  <!-- Enter/Space не должны всплывать: карточка-родитель переворачивается по этим клавишам -->
+  <div
+    class="voice"
+    (keydown.enter)="$event.stopPropagation()"
+    (keydown.space)="$event.stopPropagation()"
+  >
+    <app-button
+      class="hg-native-host"
+      type="button"
+      [styleClass]="recordClass()"
+      [aria]="{ 'aria-label': recordLabelKey() | translate, 'aria-pressed': recording() }"
+      (click)="toggle($event)"
+    >
+      <i [class]="recordIcon()" aria-hidden="true"></i>
+    </app-button>
+
+    @if (clipUrl()) {
+      <app-button
+        class="hg-native-host"
+        type="button"
+        styleClass="hg-native-button voice__btn"
+        [aria]="{ 'aria-label': 'voice.playMine' | translate }"
+        (click)="play($event)"
+      >
+        <i class="pi pi-play-circle" aria-hidden="true"></i>
+      </app-button>
+    }
+
+    @if (denied()) {
+      <p class="voice__note" role="status">{{ 'voice.denied' | translate }}</p>
+    }
+  </div>
+}

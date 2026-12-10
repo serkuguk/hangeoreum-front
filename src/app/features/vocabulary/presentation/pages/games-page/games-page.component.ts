@@ -29,8 +29,8 @@ export class GamesPageComponent {
   }
 
   readonly games: {mode: GameMode; icon: string; title: string; hint: string}[] = [
-    {mode: ReviewMode.MATCH, icon: '🧩', title: this.translate.instant('vocabulary.games.match.title'), hint: this.translate.instant('vocabulary.games.match.hint')},
-    {mode: ReviewMode.LISTEN, icon: '🎧', title: this.translate.instant('vocabulary.games.listen.title'), hint: this.translate.instant('vocabulary.games.listen.hint')},
+    {mode: ReviewMode.MATCH, icon: 'pi pi-th-large', title: this.translate.instant('vocabulary.games.match.title'), hint: this.translate.instant('vocabulary.games.match.hint')},
+    {mode: ReviewMode.LISTEN, icon: 'pi pi-volume-up', title: this.translate.instant('vocabulary.games.listen.title'), hint: this.translate.instant('vocabulary.games.listen.hint')},
     {mode: ReviewMode.SPELL, icon: '⌨️', title: this.translate.instant('vocabulary.games.spell.title'), hint: this.translate.instant('vocabulary.games.spell.hint')},
   ];
 

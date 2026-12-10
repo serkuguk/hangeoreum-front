@@ -1,4 +1,6 @@
-:host { display: block; }
+:host {
+  display: block;
+}
 
 .lessonbox {
   max-width: var(--hg-content-lesson);
@@ -66,7 +68,9 @@
   padding: 40px;
   color: var(--hg-text-muted);
 
-  p { margin-bottom: 16px; }
+  p {
+    margin-bottom: 16px;
+  }
 }
 
 .l-top {
@@ -79,7 +83,7 @@
     background: none;
     border: none;
     color: var(--hg-text-muted);
-    font-size: 22px;
+    font-size: 1.375rem;
     min-width: var(--hg-touch-min);
     min-height: var(--hg-touch-min);
     cursor: pointer;
@@ -97,8 +101,14 @@
     border-radius: var(--hg-radius-pill-new);
     background: var(--hg-surface-muted);
 
-    &.d { background: var(--hg-success); }
-    &.c { background: var(--hg-route); box-shadow: 0 0 10px var(--hg-route-soft); }
+    &.d {
+      background: var(--hg-success);
+    }
+
+    &.c {
+      background: var(--hg-route);
+      box-shadow: 0 0 10px var(--hg-route-soft);
+    }
   }
 }
 
@@ -112,21 +122,33 @@
   align-items: center;
   gap: var(--hg-space-3);
 
-  b { font-size: var(--hg-fs-md); }
-  small { color: var(--hg-text-muted); display: block; margin-top: 2px; font-size: var(--hg-fs-sm); }
+  b {
+    font-size: var(--hg-fs-md);
+  }
+
+  small {
+    color: var(--hg-text-muted);
+    display: block;
+    margin-top: 2px;
+    font-size: var(--hg-fs-sm);
+  }
 
   &.ok {
     background: var(--hg-success-soft);
     border: 1px solid var(--hg-success);
 
-    b { color: var(--hg-success); }
+    b {
+      color: var(--hg-success);
+    }
   }
 
   &.bad {
     background: var(--hg-danger-soft);
     border: 1px solid var(--hg-danger);
 
-    b { color: var(--hg-danger); }
+    b {
+      color: var(--hg-danger);
+    }
   }
 
   // Раскраска — через variant у hg-button: эти правила попадают на host-элемент,

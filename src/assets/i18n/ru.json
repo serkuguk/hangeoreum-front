@@ -48,7 +48,7 @@
     "title": "Hangeoreum Pro",
     "subtitle": "Весь курс, Story, Immerse и повторение без лимитов.",
     "free": "Free",
-    "pro": "Pro ⭐",
+    "pro": "Pro",
     "freeAlphabet": "Алфавит хангыль полностью",
     "freeUnits": "Первые юниты курса",
     "freeFlashcards": "Карточки-повторение",
@@ -58,11 +58,11 @@
     "proReview": "Повторение без лимитов",
     "proStatistics": "Полная статистика",
     "manage": "Управлять подпиской",
-    "paymentSuccess": "🎉 Оплата прошла! Pro активируется в течение минуты.",
+    "paymentSuccess": "Оплата прошла! Pro активируется в течение минуты.",
     "paymentCancelled": "Оплата отменена — ничего не списано.",
     "subscriptionActive": "Подписка активна · {{planCode}}",
     "activeUntil": "Действует до {{date}}",
-    "secure": "🔒 Оплата через Stripe · карты не хранятся у нас · отмена в один клик",
+    "secure": "Оплата через Stripe · карты не хранятся у нас · отмена в один клик",
     "loadError": "Не получилось загрузить тарифы.",
     "checkoutError": "Оплата временно недоступна. Попробуй позже.",
     "portalError": "Портал управления временно недоступен.",
@@ -201,6 +201,8 @@
       "incorrect": "Не совсем.",
       "correctAnswer": "Правильно",
       "retryAtEnd": "Без штрафа — вопрос вернётся в конце урока.",
+      "practiceMistakes": "Повторить ошибки ({{count}})",
+      "practiceLabel": "Работа над ошибками",
       "saveError": "Не получилось сохранить результат урока.",
       "answersUnavailable": "Сохранённые ответы не удалось проверить. Пройдите урок ещё раз, чтобы получить XP.",
       "restart": "Начать урок заново",
@@ -225,7 +227,7 @@
       "addToVocabulary": "+ в словарь",
       "retrySaving": "Повторить сохранение",
       "complete": "Story пройдена ✓",
-      "completed": "🎉 Story пройдена — прогресс сохранён."
+      "completed": "Story пройдена — прогресс сохранён."
     },
     "batchim": {
       "eyebrow": "Алфавит · патчим",
@@ -239,7 +241,7 @@
         "simple": "Простые · 7 звуков",
         "complex": "Сложные · 11 сочетаний",
         "link": "연음 Связывание",
-        "quiz": "🎮 Проверь себя"
+        "quiz": "Проверь себя"
       },
       "simple": {
         "title": "Простые патчимы — 7 семей звука",
@@ -256,7 +258,7 @@
       "quiz": {
         "title": "Проверь себя",
         "subtitle": "Буква — патчим. Угадай, каким звуком она читается в конце слога.",
-        "streak": "🔥 Серия: {{n}}",
+        "streak": "Серия: {{n}}",
         "score": "Верно: {{correct}} / {{total}}",
         "hint": "Каким звуком читается этот 받침 в конце слога?",
         "right": "Верно! Буквы {{family}} в 받침 читаются как [{{sound}}].",
@@ -313,7 +315,7 @@
       "noVideoYet": "Видео ещё не загружено",
       "youtubeLinkLabel": "Ссылка на YouTube",
       "youtubeLinkPlaceholder": "https://youtu.be/…",
-      "youtubeLinkHint": "Вставьте ссылку вида youtube.com/watch?v=… или youtu.be/… Обложка подтянется сама, свою можно загрузить кнопкой 🖼",
+      "youtubeLinkHint": "Вставьте ссылку вида youtube.com/watch?v=… или youtu.be/… Обложка подтянется сама, свою можно загрузить отдельной кнопкой.",
       "saveYoutubeLink": "Сохранить ссылку",
       "youtubeVideo": "Видео: YouTube · {{id}}",
       "openOnYoutube": "Открыть на YouTube",
@@ -340,7 +342,7 @@
       "saveClip": "Сохранить клип",
       "subtitlesKo": "Корейские субтитры",
       "subtitlesRu": "Русские субтитры",
-      "subtitlesUpload": "📄 Загрузить .srt / .vtt",
+      "subtitlesUpload": "Загрузить .srt / .vtt",
       "subtitlesHint": "Загрузите файл субтитров или вставьте его текст. Файл .srt можно скачать в YouTube Studio (Субтитры → ⋮ → Скачать), CapCut или Subtitle Edit. Пустое поле — дорожки нет.",
       "subtitlesPlaceholder": "1\n00:00:00,000 --> 00:00:02,500\n안녕하세요\n\n2\n00:00:02,500 --> 00:00:05,000\n반갑습니다",
       "subtitlesCount": "Фраз: {{n}}",
@@ -349,9 +351,9 @@
       "newClipKindAria": "Тип нового клипа",
       "newClip": "Новый клип",
       "addClip": "Клип",
-      "videoPresent": "🎬 видео",
+      "videoPresent": "видео",
       "videoAbsent": "без видео",
-      "audioPresent": "🔊 аудио",
+      "audioPresent": "аудио",
       "audioAbsent": "без аудио",
       "summary": "{{speaker}} · {{video}} · {{audio}}",
       "uploading": "Загружаем файл…",
@@ -403,8 +405,8 @@
       "courseTitleLabel": "Название курса",
       "courseTitlePlaceholder": "Например, Корейский с нуля",
       "createCourse": "Создать курс",
-      "published": "👁 Опубликован",
-      "draft": "🚫 Черновик",
+      "published": "Опубликован",
+      "draft": "Черновик",
       "free": "Free",
       "pro": "Pro",
       "moveUnitUp": "Переместить юнит выше",
@@ -544,7 +546,7 @@
       "group": "Группа",
       "position": "Позиция",
       "audio": "Аудио",
-      "replaceAudio": "🔊 Заменить",
+      "replaceAudio": "Заменить",
       "uploadAudio": "⬆ Загрузить",
       "empty": "Букв нет — прогони миграцию/сид БД.",
       "loadError": "Не получилось загрузить алфавит.",
@@ -865,7 +867,7 @@
     "title": "한걸음 · Hangeoreum — корейский, который ты понимаешь",
     "description": "Учи корейский с пониманием: грамматика до практики, визуальные карточки с умным повторением и живая речь носителей.",
     "ogTitle": "한걸음 · Hangeoreum",
-    "ogDescription": "Грамматика, карточки и речь носителей — три сильных подхода в одном приложении."
+    "ogDescription": "Сначала объяснение, потом практика. Карточки с умным повторением и живая речь носителей в одном приложении."
   },
   "identity": {
     "session": {
@@ -953,7 +955,6 @@
       "dailyGoal": "Цель в день",
       "reminders": "Напоминания",
       "reminderTime": "Время напоминания",
-      "soon": "скоро",
       "autoSound": "Автозвук в карточках",
       "romanization": "Романизация в карточках",
       "audioVideo": "Аудио и видео",
@@ -1020,7 +1021,7 @@
       "emailPlaceholder": "you@email.com",
       "eyebrow": "로그인 · Вход",
       "title": "Войти в аккаунт",
-      "subtitle": "Рад снова видеть тебя 👋",
+      "subtitle": "Рад снова видеть тебя",
       "submit": "Войти",
       "password": "Введи пароль",
       "noAccount": "Нет аккаунта?",
@@ -1071,6 +1072,12 @@
       "confirmed": "Email подтверждён, теперь можно войти",
       "invalidToken": "Ссылка недействительна или устарела. Войди в аккаунт, чтобы запросить новую."
     }
+  },
+  "voice": {
+    "record": "Записать себя",
+    "stop": "Остановить запись",
+    "playMine": "Послушать свою запись",
+    "denied": "Нет доступа к микрофону. Разреши его в настройках браузера."
   },
   "landing": {
     "brand": "한걸음",
@@ -1163,7 +1170,7 @@
     "goalReached": "Цель дня закрыта —",
     "goalRemaining": "До цели дня —",
     "koreanWellDone": "잘했어요!",
-    "koreanCheer": "화이팅! 🔥",
+    "koreanCheer": "화이팅!",
     "koreanStepByStep": "한 걸음씩",
     "streakDays": "Серия {{count}} дн. подряд.",
     "oneMoreLesson": "Ещё один урок — и неделя закрыта полностью.",
@@ -1284,7 +1291,7 @@
       "title": "Мини-игры",
       "subtitle": "Пять минут в день. Выбери игру — таймер пойдёт сразу.",
       "loading": "Готовим слова…",
-      "combo": "🔥 Комбо ×{{combo}} · {{score}} очков",
+      "combo": "Комбо ×{{combo}} · {{score}} очков",
       "addSyllable": "Добавить слог {{syllable}}",
       "returnSyllable": "Вернуть слог {{syllable}}",
       "check": "Проверить",

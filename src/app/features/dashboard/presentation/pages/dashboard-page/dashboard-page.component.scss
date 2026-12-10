@@ -23,10 +23,15 @@
   position: sticky;
   top: 88px;
 
-  .hg-card { border-radius: var(--hg-radius-lg); padding: var(--hg-space-5); }
+  .hg-card {
+    border-radius: var(--hg-radius-lg);
+    padding: var(--hg-space-5);
+  }
 }
 
-.hg-fullspan { grid-column: 1 / -1; }
+.hg-fullspan {
+  grid-column: 1 / -1;
+}
 
 .hg-eyebrow {
   font-size: var(--hg-fs-2xs);
@@ -59,8 +64,16 @@
   font-weight: 700;
   text-decoration: none;
 
-  &--success { background: var(--hg-success-soft); color: var(--hg-success-deep); }
-  &--muted { background: var(--hg-surface-muted); color: var(--hg-text-muted); font-weight: 600; }
+  &--success {
+    background: var(--hg-success-soft);
+    color: var(--hg-success-deep);
+  }
+
+  &--muted {
+    background: var(--hg-surface-muted);
+    color: var(--hg-text-muted);
+    font-weight: 600;
+  }
 }
 
 // ---------- Загрузка / ошибка ----------
@@ -72,14 +85,19 @@
 }
 
 @keyframes shimmer {
-  to { background-position: -200% 0; }
+  to {
+    background-position: -200% 0;
+  }
 }
 
 .errpanel {
   text-align: center;
   padding: 40px;
 
-  p { color: var(--hg-text-muted); margin-bottom: 18px; }
+  p {
+    color: var(--hg-text-muted);
+    margin-bottom: 18px;
+  }
 }
 
 // ---------- Герой ----------
@@ -92,13 +110,20 @@
   color: var(--hg-on-route);
   box-shadow: 0 22px 50px -22px color-mix(in oklab, var(--hg-route) 70%, transparent);
 
-  .hg-eyebrow { color: inherit; opacity: 0.75; margin-bottom: 12px; }
-  hg-mascot { max-width: 100%; }
+  .hg-eyebrow {
+    color: inherit;
+    opacity: 0.75;
+    margin-bottom: 12px;
+  }
+
+  hg-mascot {
+    max-width: 100%;
+  }
 
   &__watermark {
     right: -40px;
     bottom: -120px;
-    font-size: 330px;
+    font-size: 20.625rem;
     opacity: 0.09;
   }
 
@@ -106,7 +131,7 @@
     position: absolute;
     left: 38%;
     top: 14px;
-    font-size: 88px;
+    font-size: 5.5rem;
     opacity: 0.1;
     animation: hg-drift 9s ease-in-out infinite;
   }
@@ -124,7 +149,7 @@
     min-width: min(320px, 100%);
 
     h1 {
-      font-size: 38px;
+      font-size: 2.375rem;
       font-weight: 600;
       line-height: 1.14;
       margin: 0 0 14px;
@@ -158,7 +183,10 @@
 // ---------- Путь курса ----------
 .hg-course {
   // Змейка шире внутренностей карточки — выпускаем её в поля, иначе появляется скролл.
-  hg-course-path { display: block; margin-inline: -28px; }
+  hg-course-path {
+    display: block;
+    margin-inline: -28px;
+  }
 
   &__head {
     display: flex;
@@ -167,7 +195,11 @@
     flex-wrap: wrap;
     margin-bottom: 6px;
 
-    h2 { font-size: 26px; font-weight: 600; margin: 0; }
+    h2 {
+      font-size: 1.625rem;
+      font-weight: 600;
+      margin: 0;
+    }
   }
 
   &__badges {
@@ -214,7 +246,10 @@
       background: var(--hg-surface-muted);
     }
 
-    span { font-size: 11.5px; color: var(--hg-text-muted); }
+    span {
+      font-size: 0.71875rem;
+      color: var(--hg-text-muted);
+    }
 
     &.is-today {
       i {
@@ -222,7 +257,10 @@
         box-shadow: 0 5px 0 var(--hg-route-deep);
       }
 
-      span { font-weight: 700; color: var(--hg-route-text); }
+      span {
+        font-weight: 700;
+        color: var(--hg-route-text);
+      }
     }
   }
 }
@@ -234,8 +272,16 @@
   gap: 20px;
 
   &__value {
-    b { display: block; font-size: 20px; font-weight: 700; }
-    span { font-size: 10px; color: var(--hg-text-muted); }
+    b {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    span {
+      font-size: 0.625rem;
+      color: var(--hg-text-muted);
+    }
   }
 
   &__rows {
@@ -249,7 +295,9 @@
       padding: 7px 0;
     }
 
-    span { color: var(--hg-text-muted); }
+    span {
+      color: var(--hg-text-muted);
+    }
   }
 }
 
@@ -280,11 +328,13 @@
 
   p {
     margin: 0;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--hg-text-muted);
     line-height: 1.55;
 
-    b { color: var(--hg-reward-deep); }
+    b {
+      color: var(--hg-reward-deep);
+    }
   }
 }
 
@@ -295,12 +345,16 @@
   background: linear-gradient(150deg, var(--hg-reward), oklch(68% 0.160 55));
   color: var(--hg-on-reward);
 
-  .hg-eyebrow { color: inherit; opacity: 0.7; margin: 0; }
+  .hg-eyebrow {
+    color: inherit;
+    opacity: 0.7;
+    margin: 0;
+  }
 
   &__watermark {
     right: -24px;
     bottom: -70px;
-    font-size: 190px;
+    font-size: 11.875rem;
     opacity: 0.14;
   }
 
@@ -317,12 +371,23 @@
     position: relative;
     font-family: var(--hg-font-display);
     font-weight: 700;
-    font-size: 48px;
+    font-size: 3rem;
     line-height: 1.05;
   }
 
-  &__roman { position: relative; font-size: 13px; opacity: 0.75; margin-top: 4px; }
-  &__ru { position: relative; font-size: 19px; font-weight: 600; margin-top: 8px; }
+  &__roman {
+    position: relative;
+    font-size: 0.8125rem;
+    opacity: 0.75;
+    margin-top: 4px;
+  }
+
+  &__ru {
+    position: relative;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
 
   &__example {
     position: relative;
@@ -331,28 +396,50 @@
     margin-top: var(--hg-space-3);
     line-height: 1.55;
 
-    span { opacity: 0.8; }
+    span {
+      opacity: 0.8;
+    }
   }
 }
 
 @keyframes hg-drift {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(6px, -10px); }
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(6px, -10px);
+  }
 }
 
 // Одна колонка, как только сайдбар перестаёт помещаться рядом с путём курса.
 @media (max-width: 1080px) {
-  :host { grid-template-columns: minmax(0, 1fr); }
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-  .hg-side { position: static; }
+  .hg-side {
+    position: static;
+  }
 }
 
 @media (max-width: 880px) {
-  .hg-hero { padding: 28px 22px; }
-  .hg-hero__copy h1 { font-size: 30px; }
-  .hg-card { padding: 22px 20px 28px; }
+  .hg-hero {
+    padding: 28px 22px;
+  }
+
+  .hg-hero__copy h1 {
+    font-size: 1.875rem;
+  }
+
+  .hg-card {
+    padding: 22px 20px 28px;
+  }
+
   // card padding shrinks to 20px here; the desktop -28px bleed pushed the chapter icons outside the card
-  .hg-course hg-course-path { margin-inline: -8px; }
+  .hg-course hg-course-path {
+    margin-inline: -8px;
+  }
 }
 
 // Phone: next to the side rail the hero is ~220px wide, «С возвращением,» at 30px ran past the card edge.
@@ -371,12 +458,15 @@
     min-width: 0;
 
     h1 {
-      font-size: 24px;
+      font-size: 1.5rem;
       overflow-wrap: break-word;
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :host * { animation: none !important; transition: none !important; }
+  :host * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

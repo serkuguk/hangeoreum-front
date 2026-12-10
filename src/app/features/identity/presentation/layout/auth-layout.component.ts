@@ -47,7 +47,7 @@ import {filter, map, startWith} from 'rxjs/operators';
       padding: 60px 60px 48px;
       text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
 
-      .ghost { right: -40px; bottom: -80px; font-size: 340px; color: currentColor; opacity: .07; }
+      .ghost { right: -40px; bottom: -80px; font-size: 21.25rem; color: currentColor; opacity: .07; }
 
       .serif { font-family: 'Gowun Batang', var(--hg-font-kr); font-weight: 400; }
 
@@ -60,21 +60,21 @@ import {filter, map, startWith} from 'rxjs/operators';
         display: grid;
         place-items: center;
         font-family: 'Gowun Batang', var(--hg-font-kr);
-        font-size: 24px;
+        font-size: 1.5rem;
         margin-bottom: 24px;
       }
 
       h2 { font-size: var(--hg-fs-3xl); font-weight: 600; line-height: 1.2; margin-bottom: 16px; }
-      p { font-size: 15px; opacity: .85; max-width: 340px; line-height: 1.6; }
+      p { font-size: 0.9375rem; opacity: .85; max-width: 340px; line-height: 1.6; }
 
       .quote {
         margin-top: 32px;
         font-family: 'Gowun Batang', var(--hg-font-kr);
         font-weight: 400;
-        font-size: 26px;
+        font-size: 1.625rem;
         letter-spacing: .08em;
 
-        small { display: block; font-family: var(--hg-font-ui); font-size: 14px; opacity: .8; margin-top: 6px; }
+        small { display: block; font-family: var(--hg-font-ui); font-size: 0.875rem; opacity: .8; margin-top: 6px; }
       }
     }
 

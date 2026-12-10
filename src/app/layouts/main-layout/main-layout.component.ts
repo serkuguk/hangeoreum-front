@@ -14,6 +14,7 @@ import {HgSidebarComponent} from '@shared/components/sidebar/hg-sidebar.componen
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'(document:keydown.escape)': 'menuOpen.set(false)'},
 })
 export class MainLayoutComponent {
   readonly facade = inject(AuthFacade);

@@ -49,14 +49,21 @@
           </p>
         </div>
       }
-      <div result-actions>
+      @if (facade.mistakesCount() > 0) {
         <app-button
-          styleClass="hg-button"
-          class="grow"
-          [label]="backToMapLabel"
-          (click)="exit()"
+          result-actions
+          styleClass="hg-button hg-button--ghost"
+          [label]="'learning.lesson.practiceMistakes' | translate: { count: facade.mistakesCount() }"
+          (click)="facade.practiceMistakes()"
         />
-      </div>
+      }
+
+      <app-button
+        result-actions
+        styleClass="hg-button"
+        [label]="backToMapLabel"
+        (click)="exit()"
+      />
     </hg-session-result-card>
   } @else if (facade.current(); as exercise) {
     <div class="l-top">
@@ -75,6 +82,10 @@
           ></i>
         }
       </div>
+      @if (facade.practicing()) {
+        <span class="pill p-y">{{ "learning.lesson.practiceLabel" | translate }}</span>
+      }
+
       <span class="pill p-b">{{ facade.solved() }} / {{ facade.total() }}</span>
     </div>
 
@@ -132,7 +143,7 @@
         [class.bad]="!view.correct"
         role="status"
       >
-        <div>{{ view.icon }}</div>
+        <i [class]="view.icon" aria-hidden="true"></i>
         <div>
           <b>{{ view.titleKey | translate }}</b>
           @if (!view.correct) {

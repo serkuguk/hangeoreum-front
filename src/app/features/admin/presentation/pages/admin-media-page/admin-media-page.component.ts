@@ -53,7 +53,7 @@ type PendingDeletion = {kind: DeletionKind.Speaker; speaker: Speaker}
       margin-top: 20px;
 
       h3 {
-        font-size: 14px;
+        font-size: 0.875rem;
         margin: 0;
       }
     }
@@ -65,12 +65,12 @@ type PendingDeletion = {kind: DeletionKind.Speaker; speaker: Speaker}
       gap: 10px;
       padding: 10px 0;
       border-bottom: 1px solid var(--hg-line);
-      font-size: 13.5px;
+      font-size: 0.84375rem;
 
       &:last-child { border: none; }
 
       .grow { flex: 1; }
-      .muted { color: var(--hg-muted); font-size: 12px; }
+      .muted { color: var(--hg-muted); font-size: 0.75rem; }
     }
 
     .sprow:has(app-basic-input) { align-items: flex-end; }
@@ -118,7 +118,7 @@ type PendingDeletion = {kind: DeletionKind.Speaker; speaker: Speaker}
       .subserr {
         margin: 0;
         color: var(--hg-red);
-        font-size: 12px;
+        font-size: 0.75rem;
       }
 
       app-textarea {
@@ -143,7 +143,7 @@ type PendingDeletion = {kind: DeletionKind.Speaker; speaker: Speaker}
         border-radius: 50%;
         background: var(--hg-jade);
         color: #fff;
-        font-size: 11px;
+        font-size: 0.6875rem;
         line-height: 16px;
         text-align: center;
         pointer-events: none;

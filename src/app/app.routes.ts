@@ -13,7 +13,7 @@ export const routes: Routes = [
     loadComponent: () => import('@features/landing/landing-page.component').then(c => c.LandingPageComponent),
   },
   ...identityRoutes,
-  // public pages must come before the guarded '' layout: its authGuard redirects to login instead of falling through
+  // canActivate, not canMatch: the guard runs only after a child matched, so unknown URLs fall through to the 404 below
   {
     path: 'privacy',
     data: {doc: LegalDoc.Privacy},
@@ -27,7 +27,7 @@ export const routes: Routes = [
   {
     path: '',
     component: MainLayoutComponent,
-    canMatch: [authGuard],
+    canActivate: [authGuard],
     children: [
       {
         path: 'dashboard',

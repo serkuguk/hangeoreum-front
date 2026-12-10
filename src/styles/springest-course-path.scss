@@ -8,7 +8,7 @@ hg-course-path {
     border: none;
     cursor: pointer;
     font-family: var(--hg-font-kr);
-    font-size: 30px;
+    font-size: 1.875rem;
     color: #fff;
     transition: transform var(--hg-motion-feedback), box-shadow var(--hg-motion-feedback);
 
@@ -21,7 +21,7 @@ hg-course-path {
     &.is-current {
       background: var(--hg-route);
       border: 4px solid var(--hg-surface);
-      font-size: 32px;
+      font-size: 2rem;
       box-shadow: 0 9px 0 var(--hg-route-deep);
     }
 
@@ -35,7 +35,7 @@ hg-course-path {
     &.is-locked {
       background: var(--hg-surface-muted);
       color: var(--hg-text-muted);
-      font-size: 28px;
+      font-size: 1.75rem;
       box-shadow: 0 8px 0 var(--hg-border);
       opacity: .85;
       cursor: not-allowed;
@@ -45,14 +45,14 @@ hg-course-path {
       background: var(--hg-reward-soft);
       border: 2px solid var(--hg-reward);
       color: var(--hg-reward-deep);
-      font-size: 28px;
+      font-size: 1.75rem;
       box-shadow: 0 8px 0 var(--hg-reward);
     }
 
     &.is-bonus {
       background: var(--hg-reward);
       color: var(--hg-on-reward);
-      font-size: 28px;
+      font-size: 1.75rem;
       box-shadow: 0 8px 0 var(--hg-reward-deep);
     }
 
@@ -60,16 +60,33 @@ hg-course-path {
       background: transparent;
       border: 2px dashed var(--hg-border);
       color: var(--hg-text-muted);
-      font-size: 26px;
+      font-size: 1.625rem;
       cursor: default;
     }
 
-    &:not(:disabled):hover { transform: translateY(4px); }
-    &.is-done:not(:disabled):hover { box-shadow: 0 4px 0 var(--hg-success-deep); }
-    &.is-current:not(:disabled):hover { box-shadow: 0 5px 0 var(--hg-route-deep); }
-    &.is-open:not(:disabled):hover { box-shadow: 0 4px 0 var(--hg-route-soft); }
-    &.is-pro:not(:disabled):hover { box-shadow: 0 4px 0 var(--hg-reward); }
-    &.is-bonus:not(:disabled):hover { box-shadow: 0 4px 0 var(--hg-reward-deep); }
+    &:not(:disabled):hover {
+      transform: translateY(4px);
+    }
+
+    &.is-done:not(:disabled):hover {
+      box-shadow: 0 4px 0 var(--hg-success-deep);
+    }
+
+    &.is-current:not(:disabled):hover {
+      box-shadow: 0 5px 0 var(--hg-route-deep);
+    }
+
+    &.is-open:not(:disabled):hover {
+      box-shadow: 0 4px 0 var(--hg-route-soft);
+    }
+
+    &.is-pro:not(:disabled):hover {
+      box-shadow: 0 4px 0 var(--hg-reward);
+    }
+
+    &.is-bonus:not(:disabled):hover {
+      box-shadow: 0 4px 0 var(--hg-reward-deep);
+    }
 
     &:focus-visible {
       outline: 3px solid var(--hg-focus);
@@ -102,12 +119,20 @@ hg-course-path {
       box-shadow: 0 4px 0 var(--hg-reward-deep);
     }
   }
+
   .hg-path.is-compact button.hg-native-button.hg-native-button.hg-native-button.hg-native-button.hg-path__btn {
-    font-size: 22px;
-    &.is-current { font-size: 24px; border-width: 3px; }
+    font-size: 1.375rem;
+
+    &.is-current {
+      font-size: 1.5rem;
+      border-width: 3px;
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  hg-course-path button.hg-native-button { animation: none !important; transition: none !important; }
+  hg-course-path button.hg-native-button {
+    animation: none !important;
+    transition: none !important;
+  }
 }

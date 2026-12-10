@@ -42,39 +42,27 @@ $hg-colors: (
   "jade":   $hg-jade,
 );
 
-// ---------- Радиусы ----------
-$hg-radius-sm:   12px;  // мелкие элементы: инпуты, теги
-$hg-radius-md:   16px;  // карточки среднего размера, диалоговые строки
+// ---------- Радиус (база; производные --hg-radius-control/block/scene ниже) ----------
 $hg-radius-lg:   22px;  // основные панели/карты (--radius в прототипах)
-$hg-radius-pill: 99px;  // пилюли, переключатели, круглые кнопки
-
-// ---------- Отступы (шкала 4px) ----------
-$hg-space-xs:   6px;
-$hg-space-sm:   10px;
-$hg-space-md:   16px;
-$hg-space-lg:   24px;
-$hg-space-xl:   32px;
-$hg-space-2xl:  48px;
-$hg-space-3xl:  64px;
 
 // ---------- Типографика ----------
 $hg-font-display: "Gowun Batang", "Noto Sans KR", sans-serif; // крупная хангыль: логотип, слово дня
 $hg-font-kr:      "Noto Sans KR", sans-serif;                    // корейский текст в теле
 $hg-font-ui:      "Space Grotesk", "Noto Sans KR", sans-serif;   // латиница / UI / цифры
 
-$hg-fs-2xs:  11px;  // eyebrow, лейблы
-$hg-fs-xs:   12px;  // подписи, romanization
-$hg-fs-sm:   13.5px;// вторичный текст
-$hg-fs-base: 15px;  // тело
-$hg-fs-md:   16px;  // акцентный текст в карточках
-$hg-fs-lg:   18px;  // заголовки блоков (h3)
-$hg-fs-xl:   22px;  // подзаголовки
-$hg-fs-2xl:  28px;  // заголовки страниц (h2.pagettl)
-$hg-fs-3xl:  38px;  // крупные заголовки (auth brand h2)
-$hg-fs-display-sm: 44px; // флеш-карта "big", крупная хангыль среднего размера
-$hg-fs-display-md: 52px; // слово дня
-$hg-fs-display-lg: 64px; // hero h1 (landing)
-$hg-fs-display-xl: 88px; // флешкарта — самая крупная хангыль
+$hg-fs-2xs:  0.6875rem;  // eyebrow, лейблы
+$hg-fs-xs:   0.75rem;  // подписи, romanization
+$hg-fs-sm:   0.84375rem;// вторичный текст
+$hg-fs-base: 0.9375rem;  // тело
+$hg-fs-md:   1rem;  // акцентный текст в карточках
+$hg-fs-lg:   1.125rem;  // заголовки блоков (h3)
+$hg-fs-xl:   1.375rem;  // подзаголовки
+$hg-fs-2xl:  1.75rem;  // заголовки страниц (h2.pagettl)
+$hg-fs-3xl:  2.375rem;  // крупные заголовки (auth brand h2)
+$hg-fs-display-sm: 2.75rem; // флеш-карта "big", крупная хангыль среднего размера
+$hg-fs-display-md: 3.25rem; // слово дня
+$hg-fs-display-lg: 4rem; // hero h1 (landing)
+$hg-fs-display-xl: 5.5rem; // флешкарта — самая крупная хангыль
 
 // ---------- Тени ----------
 $hg-shadow-cta:  0 10px 28px rgba(59,107,255,.4);
@@ -100,19 +88,8 @@ $hg-shadow-card: 0 8px 22px rgba(59,107,255,.4);
   --hg-jade:    #{$hg-jade};
 
   // радиусы
-  --hg-radius-sm:   #{$hg-radius-sm};
-  --hg-radius-md:   #{$hg-radius-md};
   --hg-radius-lg:   #{$hg-radius-lg};
-  --hg-radius-pill: #{$hg-radius-pill};
 
-  // отступы
-  --hg-space-xs:  #{$hg-space-xs};
-  --hg-space-sm:  #{$hg-space-sm};
-  --hg-space-md:  #{$hg-space-md};
-  --hg-space-lg:  #{$hg-space-lg};
-  --hg-space-xl:  #{$hg-space-xl};
-  --hg-space-2xl: #{$hg-space-2xl};
-  --hg-space-3xl: #{$hg-space-3xl};
 
   // шрифты
   --hg-font-display: #{$hg-font-display};

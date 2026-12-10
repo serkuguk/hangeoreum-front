@@ -287,6 +287,36 @@ describe('LessonFacade', () => {
     expect(repository.startSession).toHaveBeenCalledTimes(1);
   });
 
+  it('replays only first-try mistakes after the result, without tracking or saving again', () => {
+    const second = {...lesson.exercises[0], id: 'exercise-2', position: 2};
+    repository.lesson.mockReturnValue(of({...lesson, exercises: [...lesson.exercises, second]}));
+    facade.start(lesson.id);
+    // exercise-1 wrong (goes to the end), exercise-2 right, exercise-1 right on retry
+    for (const correct of [false, true, true]) {
+      facade.answered({correct, values: [correct ? '0' : '1']});
+      facade.next();
+      jest.advanceTimersByTime(0);
+    }
+    expect(facade.result()).toEqual(result);
+    expect(facade.mistakesCount()).toBe(1);
+    const recorded = repository.recordExerciseResult.mock.calls.length;
+
+    facade.practiceMistakes();
+    expect(facade.practicing()).toBe(true);
+    expect(facade.inProgress).toBe(false);
+    expect(facade.current()?.id).toBe('exercise-1');
+    expect(facade.total()).toBe(1);
+
+    facade.answered({correct: true, values: ['0']});
+    facade.next();
+
+    expect(facade.practicing()).toBe(false);
+    expect(facade.result()).toEqual(result);
+    expect(facade.phase()).toBe('completed');
+    expect(repository.complete).toHaveBeenCalledTimes(1);
+    expect(repository.recordExerciseResult.mock.calls.length).toBe(recorded);
+  });
+
   function finishLesson(): void {
     facade.start(lesson.id);
     facade.answered({correct: true, values: ['0']});

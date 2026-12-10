@@ -55,7 +55,7 @@ export class LessonPageComponent implements OnInit {
     if (!feedback) return null;
     return {
       correct: feedback.correct,
-      icon: feedback.correct ? '✅' : '❌',
+      icon: feedback.correct ? 'pi pi-check-circle' : 'pi pi-times-circle',
       titleKey: feedback.correct ? 'learning.lesson.correct' : 'learning.lesson.incorrect',
       buttonClass: feedback.correct ? 'hg-button hg-button--primary' : 'hg-button hg-button--danger',
       expected: feedback.expected,
@@ -149,7 +149,7 @@ export class LessonPageComponent implements OnInit {
     return [
       {label: this.translate.instant('learning.lesson.xp'), value: `+${result.xp}`, tone: 'reward'},
       {label: this.translate.instant('learning.lesson.newWords'), value: `+${result.newWords.length}`, tone: 'info'},
-      {label: this.translate.instant('learning.lesson.streakDays'), value: `🔥 ${result.streak}`, tone: 'danger'},
+      {label: this.translate.instant('learning.lesson.streakDays'), value: `${result.streak}`, tone: 'danger'},
       {label: this.translate.instant('learning.lesson.dailyGoal'), value: result.goalReached ? '✓' : '…', tone: 'success'},
     ];
   }

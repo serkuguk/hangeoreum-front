@@ -11,7 +11,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 })
 export class MascotComponent {
   /** Реплика в облачке; пустая строка прячет облачко */
-  readonly speech = input('화이팅! 🔥');
+  readonly speech = input('화이팅!');
   readonly size = input(216);
   readonly imageSrc = input('');
   /** Показывать подиум-плиту под маскотом */

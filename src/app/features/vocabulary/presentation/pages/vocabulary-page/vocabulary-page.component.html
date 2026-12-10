@@ -30,7 +30,7 @@
             <div class="card-main">
               <app-button class="hg-native-host" styleClass="hg-native-button rowmain" type="button" (click)="toggleExpand(word)"
                     [aria]="rowAria(word)">
-                <img class="word-image" [src]="imageUrl(word.word.imageUrl)" (error)="onImageError(word.word.imageUrl)"
+                <img class="word-image" loading="lazy" [src]="imageUrl(word.word.imageUrl)" (error)="onImageError(word.word.imageUrl)"
                      alt="" width="80" height="80" loading="lazy" decoding="async"/>
                 <span class="word-copy">
                   <span class="kr wh" lang="ko">{{ word.word.hangul }}</span>
@@ -38,7 +38,7 @@
                   <span class="tr">{{ word.word.translation }}</span>
                 </span>
               </app-button>
-              <hg-audio-button class="vocabulary-audio" icon="speaker" [text]="word.word.hangul" [audioUrl]="word.word.audioUrl"/>
+              <hg-audio-button class="vocabulary-audio" [text]="word.word.hangul" [audioUrl]="word.word.audioUrl"/>
             </div>
             <div class="card-footer">
               <span class="stars" [title]="'vocabulary.level' | translate:{level: word.level}">{{ stars(word) }}</span>

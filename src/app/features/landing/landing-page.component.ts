@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {TranslatePipe} from '@ngx-translate/core';
+import {ButtonComponent} from 'springest';
 import {HgAudioButtonComponent} from '@shared/components/hg/hg-audio-button.component';
 
 interface DemoOption {
@@ -11,7 +12,7 @@ interface DemoOption {
 // ponytail: статичная страница — одна, без domain-слоя и дробления на hero/feature-grid/…
 @Component({
   selector: 'hg-landing-page',
-  imports: [RouterLink, TranslatePipe, HgAudioButtonComponent],
+  imports: [RouterLink, TranslatePipe, HgAudioButtonComponent, ButtonComponent],
   templateUrl: './landing-page.component.html',
   styleUrl: './landing-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,18 +39,19 @@ export class LandingPageComponent {
 
   readonly year = new Date().getFullYear();
 
+  // Правильный вариант подсвечивается после любого ответа, выбранный неверный — отдельно.
+  readonly demoViews = computed(() => this.demoOptions.map(option => {
+    const isRight = this.answered() && option.correct;
+    const isWrong = this.picked() === option && !option.correct;
+    return {
+      option,
+      styleClass: ['hg-native-button demo__option', isRight && 'is-right', isWrong && 'is-wrong'].filter(Boolean).join(' '),
+    };
+  }));
+
   pick(option: DemoOption): void {
     if (!this.answered()) {
       this.picked.set(option);
     }
-  }
-
-  // Правильный вариант подсвечивается после любого ответа, выбранный неверный — отдельно.
-  isRevealedRight(option: DemoOption): boolean {
-    return this.answered() && option.correct;
-  }
-
-  isPickedWrong(option: DemoOption): boolean {
-    return this.picked() === option && !option.correct;
   }
 }

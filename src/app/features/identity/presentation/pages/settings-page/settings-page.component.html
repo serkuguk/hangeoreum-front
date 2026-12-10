@@ -94,21 +94,19 @@
         </div>
       }
       <div class="setrow">
-        <span>{{ 'identity.settings.autoSound' | translate }} <span class="soon">{{ 'identity.settings.soon' | translate }}</span></span>
+        <span>{{ 'identity.settings.autoSound' | translate }}</span>
         <app-toggle
-          class="coming-toggle"
           [ariaLabel]="'identity.settings.autoSound' | translate"
-          [disabled]="true"
           [value]="s.soundEnabled"
+          (valueChange)="patch({ soundEnabled: $event })"
         />
       </div>
       <div class="setrow">
-        <span>{{ 'identity.settings.romanization' | translate }} <span class="soon">{{ 'identity.settings.soon' | translate }}</span></span>
+        <span>{{ 'identity.settings.romanization' | translate }}</span>
         <app-toggle
-          class="coming-toggle"
           [ariaLabel]="'identity.settings.romanization' | translate"
-          [disabled]="true"
           [value]="s.showRomanization"
+          (valueChange)="patch({ showRomanization: $event })"
         />
       </div>
     </div>
@@ -125,12 +123,11 @@
         />
       </div>
       <div class="setrow">
-        <span>{{ 'identity.settings.autoplay' | translate }} <span class="soon">{{ 'identity.settings.soon' | translate }}</span></span>
+        <span>{{ 'identity.settings.autoplay' | translate }}</span>
         <app-toggle
-          class="coming-toggle"
           [ariaLabel]="'identity.settings.autoplay' | translate"
-          [disabled]="true"
           [value]="s.autoplayAudio"
+          (valueChange)="patch({ autoplayAudio: $event })"
         />
       </div>
     </div>

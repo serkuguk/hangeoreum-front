@@ -28,23 +28,20 @@
         <div class="demo__hangul han" lang="ko">{{ demoWord }}</div>
         <div class="demo__roman">{{ demoRoman }}</div>
       </div>
-      <hg-audio-button [text]="demoWord" icon="speaker" />
+      <hg-audio-button [text]="demoWord" />
     </div>
 
     <p class="demo__question">{{ "landing.demo.question" | translate }}</p>
 
     <div class="demo__options">
-      @for (option of demoOptions; track option.label) {
-        <button
+      @for (view of demoViews(); track view.option.label) {
+        <app-button
+          class="hg-native-host"
           type="button"
-          class="demo__option"
-          [class.is-right]="isRevealedRight(option)"
-          [class.is-wrong]="isPickedWrong(option)"
+          [styleClass]="view.styleClass"
           [disabled]="answered()"
-          (click)="pick(option)"
-        >
-          {{ option.label | translate }}
-        </button>
+          (click)="pick(view.option)"
+        >{{ view.option.label | translate }}</app-button>
       }
     </div>
 

@@ -28,14 +28,16 @@
 .logo {
   font-family: 'Gowun Batang', var(--hg-font-kr);
   font-weight: 700;
-  font-size: 24px;
+  font-size: 1.5rem;
   color: var(--hg-reward-deep);
   text-decoration: none;
   line-height: 1;
   flex-shrink: 0;
 }
 
-.mainnav { grid-area: nav; }
+.mainnav {
+  grid-area: nav;
+}
 
 .userbox {
   position: relative;
@@ -45,7 +47,9 @@
   flex-shrink: 0;
 }
 
-.adminlink { text-decoration: none; }
+.adminlink {
+  text-decoration: none;
+}
 
 :host ::ng-deep button.hg-native-button.hg-native-button.userbtn {
   display: flex;
@@ -59,7 +63,9 @@
   cursor: pointer;
   transition: border-color var(--hg-motion-nav);
 
-  &:hover { border-color: var(--hg-route); }
+  &:hover {
+    border-color: var(--hg-route);
+  }
 
   .av {
     width: 32px;
@@ -70,15 +76,29 @@
     display: grid;
     place-items: center;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 0.875rem;
     object-fit: cover;
   }
 
-  .uname { font-size: 13.5px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chev { color: var(--hg-text-muted); font-size: 11px; }
+  .uname {
+    font-size: 0.84375rem;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chev {
+    color: var(--hg-text-muted);
+    font-size: 0.6875rem;
+  }
 }
 
-.backdrop { position: fixed; inset: 0; z-index: 41; }
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+}
 
 .usermenu {
   position: absolute;
@@ -96,7 +116,7 @@
 
   a, button {
     text-align: left;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--hg-text);
     background: none;
     border: none;
@@ -107,20 +127,34 @@
     text-decoration: none;
     transition: background var(--hg-motion-feedback);
 
-    &:hover { background: var(--hg-surface-muted); }
+    &:hover {
+      background: var(--hg-surface-muted);
+    }
   }
 
-  .exit { color: var(--hg-danger); margin-inline-start: var(--hg-space-3); }
+  .exit {
+    color: var(--hg-danger);
+    margin-inline-start: var(--hg-space-3);
+  }
 }
 
-.content { grid-area: content; min-width: 0; padding: var(--hg-space-6) var(--hg-space-5) 0; }
+.content {
+  grid-area: content;
+  min-width: 0;
+  padding: var(--hg-space-6) var(--hg-space-5) 0;
+}
 
 @media (max-width: 767px) {
-  :host ::ng-deep .userbtn .uname { display: none; }
+  :host ::ng-deep .userbtn .uname {
+    display: none;
+  }
+
   .topbar {
     gap: var(--hg-space-2);
     padding-inline: 64px var(--hg-space-3); // start leaves room for the sidebar's fixed ☰
   }
 
-  .content { padding: var(--hg-space-5) var(--hg-space-3) 0; }
+  .content {
+    padding: var(--hg-space-5) var(--hg-space-3) 0;
+  }
 }

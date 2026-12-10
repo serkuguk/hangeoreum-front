@@ -26,7 +26,7 @@
           <td>{{ word.translation }}</td>
           <td>
             <div class="word-media">
-              <img class="word-thumbnail" [src]="imageUrl(word.imageUrl)" (error)="onImageError($event)"
+              <img class="word-thumbnail" loading="lazy" [src]="imageUrl(word.imageUrl)" (error)="onImageError($event)"
                    alt="" width="48" height="48" loading="lazy" decoding="async" />
             <app-file-picker class="audio-picker" #picker1 label="🔊" [ariaLabel]="'admin.words.uploadAudio' | translate"
                             accept="audio/*" (changed)="onAudioPicked(word, $event); picker1.value.set([])" />

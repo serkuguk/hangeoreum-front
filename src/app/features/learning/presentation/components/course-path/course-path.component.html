@@ -14,7 +14,7 @@
   @for (divider of dividers(); track divider.chapter.id) {
     <div class="hg-path__divider" [style.top.px]="divider.y" [attr.data-chapter]="divider.chapter.id">
       @if (divider.chapter.icon; as icon) {
-        <img [src]="icon" alt="" width="40" height="40"
+        <img [src]="icon" alt="" width="40" height="40" loading="lazy"
              [class.is-locked]="isLockedChapter(divider.chapter)">
       } @else {
         <span class="hg-path__glyph" aria-hidden="true">章</span>
@@ -54,14 +54,14 @@
          [style.right.px]="labelRight(node)"
          [style.max-width.px]="labelMaxWidth(node)">
       @if (isNow(node) && node.icon) {
-        <img [src]="node.icon" alt="" width="56" height="56">
+        <img [src]="node.icon" alt="" width="56" height="56" loading="lazy">
       }
       <div class="hg-path__labeltext">
         @if (isNow(node)) { <span class="hg-path__eyebrow">{{ 'learning.coursePath.nowLabel' | translate }}</span> }
         <b [class.is-muted]="isMuted(node)">{{ node.title }}</b>
         <small [class]="subtitleClass(node)">{{ node.subtitle }}</small>
         @if (node.progress != null) {
-          <div class="hg-path__progress"><i [style.width.%]="node.progress"></i></div>
+          <div class="hg-path__progress"><i [style.--hg-progress]="node.progress"></i></div>
         }
       </div>
     </div>

@@ -46,8 +46,13 @@ a {
 }
 
 // ---------- Типографика-хелперы ----------
-.kr { font-family: var(--hg-font-kr); }
-.han { font-family: var(--hg-font-display); }
+.kr {
+  font-family: var(--hg-font-kr);
+}
+
+.han {
+  font-family: var(--hg-font-display);
+}
 
 h2.pagettl {
   font-size: var(--hg-fs-2xl);
@@ -102,7 +107,7 @@ h2.pagettl {
   font-size: var(--hg-fs-xs);
   font-weight: 600;
   padding: 5px 12px;
-  border-radius: var(--hg-radius-pill);
+  border-radius: var(--hg-radius-pill-new);
 }
 
 .p-y {
@@ -152,7 +157,7 @@ h2.pagettl {
   background: var(--hg-card);
   border: 1px solid var(--hg-line);
   color: var(--hg-txt);
-  font-size: 14px;
+  font-size: 0.875rem;
   padding: 14px 24px;
   border-radius: 14px;
   cursor: pointer;
@@ -169,12 +174,16 @@ h2.pagettl {
   align-items: center;
   padding: 13px 0;
   border-bottom: 1px solid var(--hg-line);
-  font-size: 14px;
+  font-size: 0.875rem;
 
-  &:last-child { border: none; }
+  &:last-child {
+    border: none;
+  }
 
   // только подпись строки: вложенный span — это лейбл кнопки PrimeNG, его не трогаем
-  > span { color: var(--hg-muted); }
+  > span {
+    color: var(--hg-muted);
+  }
 }
 
 // Hangul in headings wraps between words, not mid-word («안녕 / 하세요» on a phone).

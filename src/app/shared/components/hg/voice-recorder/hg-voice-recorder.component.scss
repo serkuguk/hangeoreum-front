@@ -1,0 +1,44 @@
+:host {
+  display: contents;
+}
+
+.voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hg-space-2);
+}
+
+// Тот же размер и форма, что у hg-audio-button: эталон и своя запись стоят в одном ряду.
+:host ::ng-deep button.hg-native-button.hg-native-button.hg-native-button.voice__btn {
+  width: 52px;
+  height: 52px;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--hg-radius-block);
+  border: 1px solid var(--hg-border);
+  background: var(--hg-surface-muted);
+  color: var(--hg-text);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: background-color var(--hg-motion-feedback) ease-out, border-color var(--hg-motion-feedback) ease-out;
+
+  &:hover {
+    background: var(--hg-surface);
+  }
+
+  &.is-recording {
+    background: var(--hg-danger-soft);
+    border-color: var(--hg-danger);
+    color: var(--hg-danger);
+  }
+}
+
+.voice__note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--hg-fs-xs);
+  color: var(--hg-text-muted);
+  text-align: center;
+}

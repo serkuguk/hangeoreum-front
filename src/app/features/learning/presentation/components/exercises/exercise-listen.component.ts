@@ -1,6 +1,7 @@
 import {ButtonComponent} from 'springest';
 import {ChangeDetectionStrategy, Component, afterNextRender, computed, inject, input, output, signal} from '@angular/core';
 import {KoreanTtsService} from '@core/services/korean-tts.service';
+import {LearnerPrefsService} from '@core/services/learner-prefs.service';
 import {HgAudioButtonComponent} from '@shared/components/hg';
 import {shuffle} from '@shared/utils/shuffle';
 import {ChoiceOption, ListenChoicePayload} from '@features/learning/domain/entities/exercise.entity';
@@ -38,13 +39,17 @@ export class ExerciseListenComponent {
   readonly result = output<Feedback>();
 
   private tts = inject(KoreanTtsService);
+  private learnerPrefs = inject(LearnerPrefsService);
 
   readonly options = computed(() => shuffle(this.payload().options));
   readonly picked = signal<ChoiceOption | null>(null);
   readonly answered = signal(false);
 
   constructor() {
-    afterNextRender(() => this.tts.speak(this.payload().text ?? '', this.payload().audioUrl));
+    // Без автовоспроизведения фразу запускает большая кнопка звука над вариантами.
+    afterNextRender(() => {
+      if (this.learnerPrefs.autoplayAudio()) this.tts.speak(this.payload().text ?? '', this.payload().audioUrl);
+    });
   }
 
   pick(option: ChoiceOption): void {

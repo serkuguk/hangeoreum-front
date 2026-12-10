@@ -43,6 +43,9 @@ export class LessonFacade {
   private session: LessonSession | null = null;
   private pendingCompletion: PendingCompletion | null = null;
   private nextTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Упражнения, на которые с первой попытки ответили неверно: материал для «Повторить ошибки». */
+  private missedIds = new Set<string>();
+  private savedResult: CompleteResult | null = null;
   private completionPolling: Subscription | null = null;
 
   readonly lesson = signal<Lesson | null>(null);
@@ -59,6 +62,9 @@ export class LessonFacade {
   readonly finishing = signal(false);
   readonly saveError = signal(false);
   readonly restartRequired = signal(false);
+  /** Повтор ошибок после сохранённого урока: локально, без трекинга, XP и повторного сохранения. */
+  readonly practicing = signal(false);
+  readonly mistakesCount = signal(0);
   /** Server refused to start the lesson for a paywall reason (daily free limit / Pro only); the paywall dialog is already open. */
   readonly blockedBy = signal<PaywallReason | null>(null);
 
@@ -75,6 +81,7 @@ export class LessonFacade {
 
   /** Есть незавершённая сессия (для confirm при выходе). */
   get inProgress(): boolean {
+    if (this.practicing()) return false;
     return this.result() === null && (!!this.pendingCompletion || (!!this.session && !this.session.done));
   }
 
@@ -117,6 +124,8 @@ export class LessonFacade {
     if (this.phase() !== 'active' || !exercise || this.feedback()) return;
     const first = {...feedback};
     this.feedback.set(first);
+    if (this.practicing()) return;
+    if (!first.correct) this.missedIds.add(exercise.id);
     this.answers.push({exerciseId: exercise.id, values: first.values});
     if (this.attemptId) this.tracking.record(this.lesson()!.id, this.attemptId, {
       sequence: ++this.sequence, exerciseId: exercise.id, correct: first.correct,
@@ -135,6 +144,10 @@ export class LessonFacade {
     this.feedback.set(null);
 
     if (session.done) {
+      if (this.practicing()) {
+        this.endPractice();
+        return;
+      }
       this.finish();
       return;
     }
@@ -142,6 +155,30 @@ export class LessonFacade {
     // Null-кадр пересоздаёт dumb-компонент и очищает его локальное состояние.
     this.current.set(null);
     this.nextTimer = setTimeout(() => this.current.set(session.current));
+  }
+
+  /** Прогнать заново только ошибки урока; итог урока уже сохранён и не меняется. */
+  practiceMistakes(): void {
+    const lesson = this.lesson();
+    const done = this.result();
+    if (!lesson || !done || this.missedIds.size === 0) return;
+    this.savedResult = done;
+    this.session = new LessonSession(lesson.exercises.filter(exercise => this.missedIds.has(exercise.id)));
+    this.practicing.set(true);
+    this.result.set(null);
+    this.feedback.set(null);
+    this.total.set(this.session.total);
+    this.solved.set(0);
+    this.current.set(this.session.current);
+    this.phase.set('active');
+  }
+
+  private endPractice(): void {
+    this.session = null;
+    this.practicing.set(false);
+    this.current.set(null);
+    this.result.set(this.savedResult);
+    this.phase.set('completed');
   }
 
   retryFinish(): void {
@@ -224,6 +261,10 @@ export class LessonFacade {
     this.attemptId = null;
     this.sequence = 0;
     this.answers = [];
+    this.missedIds = new Set();
+    this.savedResult = null;
+    this.practicing.set(false);
+    this.mistakesCount.set(0);
     this.restartRequired.set(false);
     if (this.nextTimer) clearTimeout(this.nextTimer);
     this.cancelCompletionPolling();
@@ -262,6 +303,7 @@ export class LessonFacade {
     ).subscribe({
       next: result => {
         this.result.set(result);
+        this.mistakesCount.set(this.missedIds.size);
         this.finishing.set(false);
         this.session = null;
         this.pendingCompletion = null;

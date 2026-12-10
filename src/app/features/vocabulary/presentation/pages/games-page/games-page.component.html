@@ -10,7 +10,7 @@
         @for (game of games; track game.mode) {
           <app-button class="hg-native-host" styleClass="hg-native-button panel gcard" type="button" (click)="start(game.mode)"
                   [disabled]="facade.loading()" [aria]="gameAria(game)">
-            <span class="gic">{{ game.icon }}</span>
+            <span class="gic" aria-hidden="true"><i [class]="game.icon"></i></span>
             <h3>{{ game.title }}</h3>
             <p>{{ game.hint }}</p>
           </app-button>

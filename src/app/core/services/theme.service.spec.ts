@@ -15,7 +15,7 @@ describe('ThemeService radius persistence', () => {
   afterEach(() => {
     localStorage.clear();
     const root = document.documentElement;
-    for (const property of ['--hg-blue', '--hg-fs-base', '--hg-radius-lg', 'color-scheme']) {
+    for (const property of ['--hg-blue', 'font-size', '--hg-radius-lg', 'color-scheme']) {
       root.style.removeProperty(property);
     }
     root.removeAttribute('data-theme');
@@ -47,5 +47,10 @@ describe('ThemeService radius persistence', () => {
 
     service.apply(DEFAULT_THEME);
     expect(document.documentElement.style.getPropertyValue('--hg-blue')).toBe('');
+  });
+
+  it('scales every rem-based font through the root font size', () => {
+    new ThemeService().apply({...DEFAULT_THEME, fontScale: 1.15});
+    expect(document.documentElement.style.getPropertyValue('font-size')).toBe('115%');
   });
 });

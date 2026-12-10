@@ -20,7 +20,7 @@
                       accept="image/*" [disabled]="uploading()" [value]="avatarFiles()" (valueChange)="avatarFiles.set($event); selectAvatar($event)"/>
       <div class="who">
         <h1>{{ profile.name }}</h1>
-        <div class="pill p-y">⭐ {{ levelLabel() }} · {{ profile.totalXp }} XP</div>
+        <div class="pill p-y"><i class="pi pi-star-fill" aria-hidden="true"></i> {{ levelLabel() }} · {{ profile.totalXp }} XP</div>
         <p class="kr">{{ 'identity.profile.memberSince' | translate: { date: (profile.memberSince | date:'LLLL y') } }}</p>
       </div>
       <a class="editbtn" routerLink="/settings">{{ 'navigation.settings' | translate }}</a>
@@ -32,7 +32,7 @@
           <b>{{ 'identity.profile.levelUp' | translate }}</b>
           <span>{{ profile.totalXp }} / {{ xpTarget() }} XP</span>
         </div>
-        <div class="track"><div class="fill" [style.width.%]="facade.levelPercent()"></div></div>
+        <div class="track"><div class="fill" [style.--hg-progress]="facade.levelPercent()"></div></div>
       </div>
     }
 

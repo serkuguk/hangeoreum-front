@@ -42,7 +42,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 
     .gapline {
       font-family: 'Gowun Batang', var(--hg-font-kr); font-weight: 700;
-      font-size: 36px;
+      font-size: 2.25rem;
       line-height: 1.5;
       text-align: center;
       margin: 6px 0 4px;
@@ -57,7 +57,7 @@ import {TranslatePipe} from '@ngx-translate/core';
       border-radius: var(--hg-radius-block);
       border: 2px dashed var(--hg-border);
       background: var(--hg-surface-muted);
-      font-size: 30px;
+      font-size: 1.875rem;
       vertical-align: middle;
       transition: border-color var(--hg-motion-feedback), background var(--hg-motion-feedback);
       padding: 0 var(--hg-space-3);
@@ -80,7 +80,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 
     button.hg-native-button.hg-native-button.hg-native-button.gapopt {
       font-family: 'Gowun Batang', var(--hg-font-kr); font-weight: 700;
-      font-size: 26px;
+      font-size: 1.625rem;
       min-width: 84px;
       min-height: var(--hg-touch-min);
       padding: var(--hg-space-3) var(--hg-space-4);
