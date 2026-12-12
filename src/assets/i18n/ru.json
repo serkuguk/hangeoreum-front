@@ -31,6 +31,9 @@
   "navigation": {
     "brand": "한걸음",
     "dashboard": "Сегодня",
+    "home": "Главная",
+    "repetition": "Повторение",
+    "video": "Видео",
     "learn": "Курс",
     "review": "Повторить",
     "immerse": "Погружение",
@@ -150,6 +153,8 @@
       "nodeXp": "+{{xp}} XP",
       "chapter": "ГЛАВА {{number}} · {{title}}",
       "chapterDone": "ГЛАВА {{number}} · {{title}} · ЗАВЕРШЕНА",
+      "chapterNumber": "ГЛАВА {{number}}",
+      "chapterNumberDone": "ГЛАВА {{number}} · ЗАВЕРШЕНА",
       "alphabetUnit": {
         "vowels": "Гласные",
         "consonants": "Согласные",
@@ -977,11 +982,11 @@
     }
   },
   "mascot": {
-    "ariaLabel": "Маскот 걸음이"
+    "ariaLabel": "Тигрёнок 걸음이"
   },
   "mascot3d": {
-    "ariaLabel": "Маскот Занман Лупи",
-    "rotationLabel": "Маскот Занман Лупи. Перетаскивайте влево или вправо для поворота, используйте стрелки влево и вправо или Home для сброса."
+    "ariaLabel": "Тигрёнок 걸음이",
+    "rotationLabel": "Тигрёнок 걸음이. Перетаскивайте влево или вправо для поворота, используйте стрелки влево и вправо или Home для сброса."
   },
   "notFound": {
     "title": "Страница не найдена",
@@ -1290,19 +1295,14 @@
       "load": "Не получилось загрузить дашборд. Проверь соединение и попробуй ещё раз.",
       "courseMap": "Не получилось загрузить карту курса."
     },
-    "welcomeBack": "С возвращением, {{name}}.",
-    "goalReached": "Цель дня закрыта —",
+    "welcomeBack": "Привет, {{name}}!",
+    "goalReached": "Цель дня достигнута!",
     "goalRemaining": "До цели дня —",
     "koreanWellDone": "잘했어요!",
     "koreanCheer": "화이팅!",
-    "koreanStepByStep": "한 걸음씩",
-    "streakDays": "Серия {{count}} дн. подряд.",
-    "oneMoreLesson": "Ещё один урок — и неделя закрыта полностью.",
     "openCourseMap": "Открыть карту курса",
-    "wordsDue": "{{count}} слов на повторе",
     "coursePath": "Путь курса",
     "firstSteps": "Первые шаги",
-    "lessonsCompleted": "{{count}} уроков пройдено",
     "fullMap": "Вся карта →",
     "loadingCourseMap": "Загружаем карту курса…",
     "emptyCourseMap": "Курс ещё наполняется контентом. Начни с алфавита — он уже доступен.",
@@ -1311,10 +1311,38 @@
     "xpValue": "{{value}} XP",
     "dailyGoal": "цель дня",
     "xpToday": "XP сегодня",
-    "todayDone": "Сегодня закрыто.",
-    "streakHolds": "Серия держится",
-    "completeTodayGoal": "Закрой сегодняшнюю цель — и неделя будет полной.",
-    "wordOfDay": "Слово дня"
+    "wordOfDay": "Слово дня",
+    "goalNotSet": "Каждый урок — шаг вперёд.",
+    "startLesson": "Начать урок",
+    "continueLearning": "Продолжить обучение",
+    "unlockPro": "Открыть с Pro",
+    "proLesson": "Урок Pro",
+    "lessonUnavailable": "Следующий урок появится после загрузки карты.",
+    "noNextLesson": "Сейчас нет следующего урока. Открой карту курса.",
+    "courseCompleted": "Курс пройден",
+    "firstActivity": "Начни первое занятие — здесь появится твой прогресс за неделю.",
+    "hideTranslation": "Скрыть перевод",
+    "showTranslation": "Показать перевод",
+    "hideExample": "Скрыть пример",
+    "showExample": "Показать пример",
+    "lessonsCompletedForms": {
+      "one": "Пройден {{count}} урок",
+      "few": "Пройдено {{count}} урока",
+      "many": "Пройдено {{count}} уроков",
+      "other": "Пройдено {{count}} урока"
+    },
+    "streakForms": {
+      "one": "Серия — {{count}} день",
+      "few": "Серия — {{count}} дня",
+      "many": "Серия — {{count}} дней",
+      "other": "Серия — {{count}} дня"
+    },
+    "wordsDueForms": {
+      "one": "Повторить {{count}} слово",
+      "few": "Повторить {{count}} слова",
+      "many": "Повторить {{count}} слов",
+      "other": "Повторить {{count}} слова"
+    }
   },
   "media": {
     "errors": {

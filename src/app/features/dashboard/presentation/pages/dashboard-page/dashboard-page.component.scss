@@ -1,15 +1,16 @@
 :host {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: var(--hg-space-5);
   align-items: start;
   max-width: var(--hg-content-main);
   margin: 0 auto;
   padding-bottom: var(--hg-space-8);
   color: var(--hg-text);
+  line-height: 1.4;
 }
 
-.hg-main {
+.hg-main, .hg-side {
   display: flex;
   flex-direction: column;
   gap: var(--hg-space-5);
@@ -17,52 +18,44 @@
 }
 
 .hg-side {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  grid-column: 2;
+  grid-row: 1 / span 3;
   position: sticky;
   top: 88px;
-
-  .hg-card {
-    border-radius: var(--hg-radius-lg);
-    padding: var(--hg-space-5);
-  }
 }
 
 .hg-fullspan {
   grid-column: 1 / -1;
 }
 
+.hg-card {
+  background: var(--hg-surface);
+  border: 1px solid var(--hg-border);
+  border-radius: var(--hg-radius-lg);
+  padding: 22px;
+  min-width: 0;
+}
+
 .hg-eyebrow {
   font-size: var(--hg-fs-2xs);
-  letter-spacing: 2.5px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--hg-text-muted);
   margin-bottom: 8px;
 }
 
-// Крупный хангыль-водяной знак в углу героя и карточки слова дня.
-.hg-hero__watermark, .hg-word__watermark {
-  position: absolute;
-  font-family: var(--hg-font-display);
-  line-height: 0.8;
-  pointer-events: none;
-  user-select: none;
-}
-
-.hg-card {
-  background: var(--hg-surface);
-  border: 1px solid var(--hg-border);
-  border-radius: calc(var(--hg-radius-lg) * 24 / 22);
-  padding: 26px 28px 34px;
-}
-
 .hg-chip {
+  display: inline-flex;
+  align-items: center;
   padding: 6px 12px;
   border-radius: var(--hg-radius-pill-new);
   font-size: var(--hg-fs-xs);
   font-weight: 700;
   text-decoration: none;
+
+  &:any-link {
+    min-height: var(--hg-touch-min);
+  }
 
   &--success {
     background: var(--hg-success-soft);
@@ -71,157 +64,154 @@
 
   &--muted {
     background: var(--hg-surface-muted);
-    color: var(--hg-text-muted);
-    font-weight: 600;
+    color: var(--hg-text);
+  }
+
+  &--pro {
+    background: var(--hg-reward);
+    color: var(--hg-on-reward);
   }
 }
 
-// ---------- Загрузка / ошибка ----------
-.skeleton {
-  min-height: 60vh;
-  background: linear-gradient(100deg, var(--hg-surface) 40%, var(--hg-surface-muted) 50%, var(--hg-surface) 60%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
-}
-
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.errpanel {
-  text-align: center;
-  padding: 40px;
-
-  p {
-    color: var(--hg-text-muted);
-    margin-bottom: 18px;
-  }
-}
-
-// ---------- Герой ----------
 .hg-hero {
+  grid-column: 1;
+  grid-row: 1;
   position: relative;
   overflow: hidden;
-  border-radius: calc(var(--hg-radius-lg) * 28 / 22);
-  padding: 36px 40px;
-  background: linear-gradient(140deg, var(--hg-route) 0%, var(--hg-violet) 100%);
+  border-radius: var(--hg-radius-lg);
+  padding: 24px 28px;
+  background: linear-gradient(140deg, var(--hg-route), var(--hg-violet));
   color: var(--hg-on-route);
-  box-shadow: 0 22px 50px -22px color-mix(in oklab, var(--hg-route) 70%, transparent);
 
   .hg-eyebrow {
     color: inherit;
-    opacity: 0.75;
-    margin-bottom: 12px;
   }
 
-  hg-mascot {
-    max-width: 100%;
-  }
-
-  &__watermark {
-    right: -40px;
-    bottom: -120px;
-    font-size: 20.625rem;
-    opacity: 0.09;
-  }
-
-  &__glyph {
-    position: absolute;
-    left: 38%;
-    top: 14px;
-    font-size: 5.5rem;
-    opacity: 0.1;
-    animation: hg-drift 9s ease-in-out infinite;
-  }
-
-  &__inner {
+  &__intro {
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--hg-space-6);
-    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  hg-mascot {
+    width: 160px;
+    height: 160px;
+    --hg-mascot-size: 160px;
+    --hg-mascot-body-offset: 0px;
+    --hg-mascot-speech-size: 0.6875rem;
   }
 
   &__copy {
     flex: 1;
-    min-width: min(320px, 100%);
+    min-width: 0;
 
     h1 {
-      font-size: 2.375rem;
+      font-size: 1.875rem;
       font-weight: 600;
-      line-height: 1.14;
-      margin: 0 0 14px;
-      text-wrap: pretty;
-    }
-
-    p {
-      font-size: var(--hg-fs-base);
-      line-height: 1.6;
-      opacity: 0.86;
-      max-width: 440px;
-      margin: 0 0 var(--hg-space-5);
+      line-height: 1.2;
+      margin: 0;
+      overflow-wrap: anywhere;
     }
   }
 
-  &__xp {
-    font-family: var(--hg-font-display);
-    font-weight: 400;
-    color: oklch(88% 0.130 90);
+  &__progress {
+    position: relative;
+    margin: 0 0 14px;
+    line-height: 1.5;
+  }
+
+  &__mobile-goal, &__mobile-streak {
+    display: none;
+  }
+
+  &__lesson {
+    position: relative;
+    min-height: 44px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
   }
 
   &__actions {
+    position: relative;
     display: flex;
-    gap: var(--hg-space-3);
+    gap: 12px;
     flex-wrap: wrap;
     align-items: center;
+
+    app-button {
+      min-width: 0;
+    }
+  }
+
+  &__watermark {
+    position: absolute;
+    right: -24px;
+    bottom: -40px;
+    font-family: var(--hg-font-display);
+    font-size: 15rem;
+    opacity: 0.09;
+    pointer-events: none;
   }
 }
 
-
-// ---------- Путь курса ----------
 .hg-course {
-  // Змейка шире внутренностей карточки — выпускаем её в поля, иначе появляется скролл.
+  grid-column: 1;
+  grid-row: 2;
+
   hg-course-path {
     display: block;
-    margin-inline: -28px;
+    margin-inline: -12px;
   }
 
   &__head {
     display: flex;
-    align-items: flex-end;
-    gap: var(--hg-space-4);
+    align-items: center;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 6px;
+    margin-bottom: 12px;
 
     h2 {
-      font-size: 1.625rem;
+      font-size: 1.5rem;
       font-weight: 600;
       margin: 0;
+      overflow-wrap: anywhere;
     }
   }
 
   &__badges {
-    margin-left: auto;
     display: flex;
-    gap: var(--hg-space-2);
+    gap: 8px;
     align-items: center;
+    flex-wrap: wrap;
   }
 
   &__stub {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--hg-space-4);
-    padding: var(--hg-space-6) 0 var(--hg-space-3);
+    gap: 16px;
+    padding-block: 24px;
     color: var(--hg-text-muted);
-    font-size: var(--hg-fs-sm);
+
+    p {
+      margin: 0;
+    }
+
+    &--loading {
+      min-height: 560px;
+    }
   }
 }
 
-// ---------- Неделя ----------
 .hg-week {
+  grid-column: 1;
+  grid-row: 3;
+
   &__chart {
     display: flex;
     align-items: flex-end;
@@ -242,98 +232,48 @@
     i {
       width: 100%;
       max-width: 34px;
-      border-radius: 10px 10px 5px 5px;
+      border-radius: 8px 8px 4px 4px;
       background: var(--hg-surface-muted);
     }
 
     span {
-      font-size: 0.71875rem;
+      font-size: 0.75rem;
       color: var(--hg-text-muted);
     }
 
-    &.is-today {
-      i {
-        background: linear-gradient(180deg, var(--hg-success), var(--hg-route));
-        box-shadow: 0 5px 0 var(--hg-route-deep);
-      }
-
-      span {
-        font-weight: 700;
-        color: var(--hg-route-text);
-      }
+    &.is-today i {
+      background: var(--hg-success);
     }
+  }
+
+  &__empty {
+    color: var(--hg-text-muted);
+    line-height: 1.5;
   }
 }
 
-// ---------- Сайдбар ----------
 .hg-goal {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
 
-  &__value {
-    b {
-      display: block;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
+  &__value b, &__rows b {
+    display: block;
+  }
 
-    span {
-      font-size: 0.625rem;
-      color: var(--hg-text-muted);
-    }
+  &__value span {
+    font-size: 0.625rem;
+    color: var(--hg-text-muted);
   }
 
   &__rows {
-    flex: 1;
     min-width: 0;
-
-    div {
-      display: flex;
-      justify-content: space-between;
-      font-size: var(--hg-fs-sm);
-      padding: 7px 0;
-    }
+    font-size: var(--hg-fs-sm);
 
     span {
+      display: block;
       color: var(--hg-text-muted);
-    }
-  }
-}
-
-.hg-streak {
-  &__week {
-    display: flex;
-    gap: var(--hg-space-2);
-    margin: 14px 0 18px;
-
-    div {
-      flex: 1;
-      aspect-ratio: 1;
-      border-radius: var(--hg-radius-block);
-      background: var(--hg-reward);
-      display: grid;
-      place-items: center;
-      font-size: var(--hg-fs-2xs);
-      font-weight: 700;
-      color: var(--hg-on-reward);
-
-      &.is-open {
-        background: transparent;
-        border: 2px dashed color-mix(in oklab, var(--hg-reward) 60%, transparent);
-        color: var(--hg-reward-deep);
-      }
-    }
-  }
-
-  p {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: var(--hg-text-muted);
-    line-height: 1.55;
-
-    b {
-      color: var(--hg-reward-deep);
+      margin-bottom: 8px;
     }
   }
 }
@@ -347,126 +287,260 @@
 
   .hg-eyebrow {
     color: inherit;
-    opacity: 0.7;
     margin: 0;
-  }
-
-  &__watermark {
-    right: -24px;
-    bottom: -70px;
-    font-size: 11.875rem;
-    opacity: 0.14;
   }
 
   &__head {
     position: relative;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--hg-space-4);
-    margin-bottom: 10px;
+    gap: 12px;
   }
 
   &__hangul {
     position: relative;
     font-family: var(--hg-font-display);
     font-weight: 700;
-    font-size: 3rem;
-    line-height: 1.05;
+    font-size: 2.5rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
   }
 
   &__roman {
     position: relative;
     font-size: 0.8125rem;
-    opacity: 0.75;
     margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  &__translation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 8px;
   }
 
   &__ru {
-    position: relative;
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
     font-weight: 600;
-    margin-top: 8px;
+    overflow-wrap: anywhere;
   }
 
   &__example {
     position: relative;
     font-size: var(--hg-fs-sm);
-    opacity: 0.85;
-    margin-top: var(--hg-space-3);
+    margin-top: 12px;
     line-height: 1.55;
+    overflow-wrap: anywhere;
 
-    span {
-      opacity: 0.8;
+    div + div {
+      margin-top: 6px;
     }
   }
-}
 
-@keyframes hg-drift {
-  0%, 100% {
-    transform: translate(0, 0);
+  &__example-toggle {
+    margin-top: 8px;
+    display: none;
   }
 
-  50% {
-    transform: translate(6px, -10px);
+  &__watermark {
+    position: absolute;
+    right: -24px;
+    bottom: -50px;
+    font-family: var(--hg-font-display);
+    font-size: 10rem;
+    opacity: 0.12;
+    pointer-events: none;
   }
 }
 
-// Одна колонка, как только сайдбар перестаёт помещаться рядом с путём курса.
+// Springest owns the button element; theme tokens preserve contrast on the reward surface.
+.hg-word app-button {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  --hg-text: var(--hg-on-reward);
+  --hg-text-muted: var(--hg-on-reward);
+}
+
+.skeleton {
+  background: var(--hg-surface-muted);
+}
+
+.hg-hero--skeleton {
+  min-height: 350px;
+}
+
+.hg-course--skeleton {
+  min-height: 640px;
+}
+
+.hg-side--skeleton {
+  min-height: 160px;
+}
+
+.errpanel {
+  text-align: center;
+  padding: 40px;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--hg-reward);
+  outline-offset: 3px;
+}
+
 @media (max-width: 1080px) {
   :host {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 16px;
   }
 
-  .hg-side {
-    position: static;
-  }
-}
-
-@media (max-width: 880px) {
   .hg-hero {
-    padding: 28px 22px;
-  }
-
-  .hg-hero__copy h1 {
-    font-size: 1.875rem;
-  }
-
-  .hg-card {
-    padding: 22px 20px 28px;
-  }
-
-  // card padding shrinks to 20px here; the desktop -28px bleed pushed the chapter icons outside the card
-  .hg-course hg-course-path {
-    margin-inline: -8px;
-  }
-}
-
-// Phone: next to the side rail the hero is ~220px wide, «С возвращением,» at 30px ran past the card edge.
-@media (max-width: 480px) {
-  .hg-hero {
-    padding: 24px 18px;
+    padding: 20px;
   }
 
   .hg-hero hg-mascot {
-    margin-inline: auto;
+    width: 96px;
+    height: 96px;
+    --hg-mascot-size: 96px;
   }
 
-  .hg-hero__copy {
-    // full row: beside the 290px mascot the copy collapsed to one letter per line
-    flex-basis: 100%;
-    min-width: 0;
-
-    h1 {
-      font-size: 1.5rem;
-      overflow-wrap: break-word;
-    }
+  .hg-hero__copy h1 {
+    font-size: 1.5rem;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :host * {
-    animation: none !important;
-    transition: none !important;
+@media (max-width: 767px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
+
+  .hg-main, .hg-side {
+    display: contents;
+  }
+
+  .hg-hero, .hg-course, .hg-week {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .hg-hero {
+    order: 0;
+    padding: 16px;
+  }
+
+  .hg-hero__intro {
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .hg-hero hg-mascot {
+    width: 80px;
+    height: 88px;
+    --hg-mascot-size: 80px;
+    --hg-mascot-speech-size: 0.5625rem;
+  }
+
+  .hg-hero .hg-eyebrow {
+    font-size: 0.625rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .hg-hero__copy h1 {
+    font-size: 1.25rem;
+  }
+
+  .hg-hero__progress {
+    margin-bottom: 10px;
+    font-size: 0.875rem;
+  }
+
+  .hg-hero__mobile-goal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 0.75rem;
+  }
+
+  .hg-hero__meter {
+    flex: 1;
+    height: 8px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.25);
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--hg-reward);
+    }
+  }
+
+  .hg-hero__mobile-streak {
+    display: block;
+    margin-top: 6px;
+  }
+
+  .hg-hero__lesson {
+    min-height: 40px;
+    font-size: 0.875rem;
+    margin-bottom: 8px;
+  }
+
+  .hg-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .hg-card {
+    padding: 16px;
+  }
+
+  .hg-goal, .hg-streak {
+    display: none;
+  }
+
+  .hg-word {
+    order: 1;
+  }
+
+  .hg-word__hangul {
+    font-size: 2rem;
+  }
+
+  .hg-word__roman {
+    display: none;
+  }
+
+  .hg-word__example-toggle {
+    display: block;
+  }
+
+  .hg-word__example:not(.is-expanded) {
+    display: none;
+  }
+
+  .hg-course {
+    order: 2;
+  }
+
+  .hg-week {
+    order: 3;
+  }
+
+  .hg-hero--skeleton {
+    min-height: 330px;
+  }
+}
+
+:host ::ng-deep .hg-word button.hg-button {
+  min-height: 44px;
+  color: var(--hg-on-reward);
 }

@@ -5,9 +5,9 @@
      (keydown)="onKeyDown($event)"
      (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
      (pointerup)="onPointerEnd()" (pointercancel)="onPointerEnd()" (lostpointercapture)="onPointerEnd()">
-  @if (!loaded()) {
+  @if (!loaded() || staticFallback()) {
     <img class="mascot3d__fallback" [src]="fallback()" alt="" aria-hidden="true" />
   }
-  <canvas #canvas class="mascot3d__canvas" [class.mascot3d__canvas--visible]="loaded()"
+  <canvas #canvas class="mascot3d__canvas" [class.mascot3d__canvas--visible]="loaded() && !staticFallback()"
           aria-hidden="true" (webglcontextlost)="onContextLost($event)"></canvas>
 </div>

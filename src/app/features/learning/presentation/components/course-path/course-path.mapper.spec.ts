@@ -1,5 +1,5 @@
 import {CourseMap, LessonNode, LessonStatus, LessonType} from '@features/learning/domain/entities/course-map.entity';
-import {toCoursePath as mapCoursePath} from './course-path.mapper';
+import {chapterSceneUrl, chapterTitle, toCoursePath as mapCoursePath} from './course-path.mapper';
 import {CoursePathInput} from './course-path-input';
 import {DashboardCourseMap} from '@features/dashboard/domain/dashboard.model';
 
@@ -17,11 +17,39 @@ function lesson(id: string, status: LessonStatus, over: Partial<LessonNode> = {}
 function map(...units: Array<{id: string; lessons: LessonNode[]}>): CourseMap {
   return {
     courseId: 'c1', title: 'Курс', isPro: false,
-    units: units.map((u, i) => ({...u, title: `Юнит ${i}`, description: null, color: null, position: i + 1})),
+    units: units.map((u, i) => ({...u, title: `Юнит ${i + 1} · Тема ${i}`, description: null, color: null, position: i + 1})),
   };
 }
 
 describe('toCoursePath', () => {
+  it.each([
+    ['Приветствия', 0, 1, 'ПРИВЕТСТВИЯ'],
+    ['Глава 1 · Приветствия', 0, 1, 'ПРИВЕТСТВИЯ'],
+    ['Юнит 1 · Знакомство', 0, 1, 'ЗНАКОМСТВО'],
+    ['Глава 7: Числа 1–20', 0, 7, 'ЧИСЛА 1–20'],
+    ['Числа 1–20', 1, 2, 'ЧИСЛА 1–20'],
+    ['Глава 2', 1, 2, ''],
+  ])('formats %s without duplicate numbering or losing topic numbers', (title, index, number, topic) => {
+    const calls: unknown[] = [];
+    chapterTitle(title, index, (key, params) => { calls.push(key, params); return key; });
+    expect(calls).toEqual([`learning.map.${topic ? 'chapter' : 'chapterNumber'}`, {number, title: topic}]);
+  });
+
+  it('chooses chapter illustrations by theme, with a neutral fallback for unknown content', () => {
+    expect(chapterSceneUrl('Юнит 1 · Знакомство')).toContain('/intro.svg');
+    expect(chapterSceneUrl('Глава 6 · В кафе')).toContain('/cafe.svg');
+    expect(chapterSceneUrl('Глава 1 · Университет')).toContain('/university.svg');
+    expect(chapterSceneUrl('Числа 1–20')).toBeNull();
+    expect(chapterSceneUrl('Дом')).toContain('/home.svg');
+    expect(chapterSceneUrl('Домашнее задание')).toBeNull();
+    const course = map({id: 'u', lessons: [lesson('done', 'COMPLETED'), lesson('now', 'AVAILABLE', {type: 'GRAMMAR'})]});
+    course.units[0].title = 'Кафе';
+    const view = toCoursePath(course);
+    expect(view.nodes[1].icon).toContain('/cafe.svg');
+    expect(view.nodes[1].typeIcon).toBe('pi pi-list');
+    expect(view.nodes[1].glyph).toBe('');
+  });
+
   it('accepts the minimal public contract and dashboard model without casts', () => {
     const minimal: CoursePathInput = {units: [{id: 'u', title: 'Unit', lessons: [
       {id: 'l', title: 'Lesson', type: 'LESSON', status: 'AVAILABLE', hasAccess: true, score: null, xpReward: 10},
@@ -40,6 +68,13 @@ describe('toCoursePath', () => {
     expect(view.nodes[1].state).toBe('current');
   });
 
+  it('keeps the next paid lesson in view when no accessible lesson remains', () => {
+    const lessons = Array.from({length: 12}, (_, i) => lesson(String(i), i < 8 ? 'COMPLETED' : i === 8 ? 'AVAILABLE' : 'LOCKED', {hasAccess: i < 8}));
+    const view = toCoursePath(map({id: 'u', lessons}), 6);
+    expect(view.nodes).toHaveLength(6);
+    expect(view.nodes.find(node => node.id === '8')?.state).toBe('pro');
+  });
+
   it('делает «current» только первым доступным уроком, остальные доступные — бонусные', () => {
     const view = toCoursePath(map({
       id: 'u1',
@@ -54,7 +89,9 @@ describe('toCoursePath', () => {
 
     expect(view.nodes[0].state).toBe('pro');
     expect(view.nodes[0].subtitle).toBe('learning.map.nodePro');
-    expect(toCoursePath(map({id: 'u', lessons: [lesson('locked', 'LOCKED', {hasAccess: false})]})).nodes[0].state).toBe('locked');
+    const locked = toCoursePath(map({id: 'u', lessons: [lesson('locked', 'LOCKED', {hasAccess: false})]})).nodes[0];
+    expect(locked.state).toBe('locked');
+    expect(locked.subtitle).toBe('learning.map.nodeLocked');
   });
 
   it('обрезает путь до окна вокруг текущего урока и оставляет только его главы', () => {

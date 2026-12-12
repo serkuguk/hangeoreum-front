@@ -16,7 +16,7 @@
 
   &__body {
     position: relative;
-    margin-bottom: 34px;
+    margin-bottom: var(--hg-mascot-body-offset, 34px);
     animation: hg-bob 3.6s ease-in-out infinite;
     transform-origin: 50% 90%;
     filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.28));
@@ -31,7 +31,7 @@
     background: oklch(98% 0.02 90);
     color: var(--hg-route);
     font-family: var(--hg-font-kr);
-    font-size: 0.78125rem;
+    font-size: var(--hg-mascot-speech-size, 0.78125rem);
     font-weight: 700;
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
     animation: hg-pop 420ms ease-out both;
@@ -63,5 +63,18 @@
 @media (prefers-reduced-motion: reduce) {
   .hg-mascot__body, .hg-mascot__speech {
     animation: none;
+  }
+}
+
+:host(.hg-mascot--compact) {
+  .hg-mascot__body {
+    width: var(--hg-mascot-size);
+    height: var(--hg-mascot-size);
+  }
+
+  .hg-mascot__speech {
+    padding: 4px 7px;
+    top: -4px;
+    right: -4px;
   }
 }

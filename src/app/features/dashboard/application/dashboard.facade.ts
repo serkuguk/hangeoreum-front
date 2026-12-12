@@ -19,6 +19,7 @@ export class DashboardFacade {
   readonly user = this.authService.currentUser;
 
   load(): void {
+    if (this.loading()) return;
     this.loading.set(true);
     this.error.set(null);
     this.repository.load().subscribe({
@@ -34,7 +35,7 @@ export class DashboardFacade {
   }
 
   loadCourseMap(force = false): void {
-    if (this.courseMap() && !force) return;
+    if (this.courseLoading() || (this.courseMap() && !force)) return;
     this.courseLoading.set(true);
     this.courseError.set(null);
     this.repository.courseMap().subscribe({

@@ -96,12 +96,14 @@
       >
     </div>
 
-    <!-- Один экземпляр на все упражнения: ветка не пересоздаётся при смене упражнения -->
-    <div class="loopy loopy--exercise" [class.loopy--beside]="loopyBesideHeader()">
-      <div class="loopy__stage">
-        <hg-mascot3d [size]="110" [animation]="loopyAnimation()" />
+    <!-- Для коротких заголовков маскот остаётся рядом с вопросом. -->
+    @if (loopyBesideHeader()) {
+      <div class="loopy loopy--exercise">
+        <div class="loopy__stage">
+          <hg-mascot3d [size]="110" [animation]="loopyAnimation()" />
+        </div>
       </div>
-    </div>
+    }
 
     @switch (exercise.kind) {
       @case (exerciseKind.Choice) {
@@ -141,6 +143,14 @@
           (result)="facade.answered($event)"
         />
       }
+    }
+
+    @if (!loopyBesideHeader()) {
+      <div class="loopy loopy--exercise loopy--after">
+        <div class="loopy__stage">
+          <hg-mascot3d [size]="110" [animation]="loopyAnimation()" />
+        </div>
+      </div>
     }
 
     @if (feedbackView(); as view) {

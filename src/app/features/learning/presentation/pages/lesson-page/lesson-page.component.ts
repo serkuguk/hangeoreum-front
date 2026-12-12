@@ -88,7 +88,7 @@ export class LessonPageComponent implements OnInit {
     return reason ? `learning.lesson.paywallBlocked.${reason}` : null;
   });
 
-  /** Лупи рядом с заголовком задания, а не отдельной строкой — карточки ближе к нему. */
+  /** Для выбора перевода справа от заголовка есть свободное место под маскота. */
   readonly loopyBesideHeader = computed(() => {
     const kind = this.facade.current()?.kind;
     return !!kind && WORD_HEADER_EXERCISE_KINDS.has(kind);
@@ -104,7 +104,7 @@ export class LessonPageComponent implements OnInit {
     this.pairReactionTimer = setTimeout(() => this.pairReaction.set(null), 1200);
   }
 
-  /** Лупи реагирует на состояние урока: здоровается, болеет за ответ, празднует финал. */
+  /** Тигрёнок реагирует на состояние урока: здоровается, болеет за ответ, празднует финал. */
   readonly loopyAnimation = computed<MascotAnimation>(() => {
     const facade = this.facade;
     if (facade.loading()) return 'wave';
@@ -113,7 +113,8 @@ export class LessonPageComponent implements OnInit {
     if (this.inExercise()) {
       const feedback = facade.feedback();
       // Думает, пока пользователь не ответил; радуется верному, грустит от ошибки.
-      if (!feedback) return this.pairReaction() ?? 'think';
+      if (!feedback) return this.pairReaction()
+        ?? (facade.current()?.kind === LessonExerciseKind.ListenChoice ? 'listen' : 'think');
       return feedback.correct ? 'happy' : 'sad';
     }
     if (facade.saveError()) return 'sad';

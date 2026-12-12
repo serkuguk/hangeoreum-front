@@ -12,6 +12,10 @@ hg-course-path {
     color: #fff;
     transition: transform var(--hg-motion-feedback), box-shadow var(--hg-motion-feedback);
 
+    .pi {
+      font-size: min(1em, 32px);
+    }
+
     &.is-done {
       background: var(--hg-success);
       color: var(--hg-on-success);

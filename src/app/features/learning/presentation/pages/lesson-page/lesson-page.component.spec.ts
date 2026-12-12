@@ -3,6 +3,7 @@ import {TestBed} from '@angular/core/testing';
 import {Router, provideRouter} from '@angular/router';
 import {jest} from '@jest/globals';
 import {of, throwError} from 'rxjs';
+import {LessonExerciseKind} from '@features/learning/domain/entities/exercise.entity';
 import {LessonFacade} from '@features/learning/application/facades/lesson.facade';
 import {LessonPageComponent} from './lesson-page.component';
 
@@ -11,7 +12,9 @@ describe('LessonPageComponent exit', () => {
 
   function setup(inProgress: boolean) {
     const facade = {
-      start: jest.fn(), inProgress, saveError: signal(false), restartRequired: signal(false),
+      loading: signal(false), error: signal<string | null>(null), result: signal<unknown>(null),
+      current: signal({kind: LessonExerciseKind.ListenChoice}), feedback: signal<{correct: boolean} | null>(null),
+      finishing: signal(false), start: jest.fn(), inProgress, saveError: signal(false), restartRequired: signal(false),
       reportProblem: jest.fn(() => of(undefined)),
     };
     TestBed.configureTestingModule({
@@ -24,6 +27,21 @@ describe('LessonPageComponent exit', () => {
     fixture.componentRef.setInput('id', 'lesson-1');
     return {component: fixture.componentInstance, facade, navigate, confirmSpy};
   }
+
+  it('listens during listening exercises and preserves answer feedback and retry poses', () => {
+    const {component, facade} = setup(false);
+    expect(component.loopyAnimation()).toBe('listen');
+    facade.feedback.set({correct: true});
+    expect(component.loopyAnimation()).toBe('happy');
+    facade.feedback.set({correct: false});
+    expect(component.loopyAnimation()).toBe('sad');
+    facade.feedback.set(null);
+    expect(component.loopyAnimation()).toBe('listen');
+    facade.current.set({kind: LessonExerciseKind.Choice});
+    expect(component.loopyAnimation()).toBe('think');
+    facade.result.set({});
+    expect(component.loopyAnimation()).toBe('celebrate');
+  });
 
   it('opens the dialog instead of navigating while a lesson is in progress', () => {
     const {component, navigate, confirmSpy} = setup(true);

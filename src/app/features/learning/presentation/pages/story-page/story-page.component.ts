@@ -36,7 +36,8 @@ export class StoryPageComponent implements OnInit {
 
   readonly loopyAnimation = computed<MascotAnimation>(() => {
     if (this.facade.completed()) return 'celebrate';
-    return this.facade.completionError() ? 'sad' : 'wave';
+    if (this.facade.completionError()) return 'sad';
+    return this.facade.mode() === StoryMode.LISTEN ? 'listen' : 'read';
   });
 
   readonly isWatchMode = computed(() => this.facade.mode() === StoryMode.WATCH);

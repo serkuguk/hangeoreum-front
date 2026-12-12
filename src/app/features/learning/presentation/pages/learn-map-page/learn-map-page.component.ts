@@ -11,13 +11,11 @@ import {AlphabetFacade} from '@features/learning/application/facades/alphabet.fa
 import {AlphabetPart} from '@features/learning/domain/entities/alphabet.entity';
 import {LessonNode, UnitNode} from '@features/learning/domain/entities/course-map.entity';
 import {CoursePathComponent} from '@features/learning/presentation/components/course-path/course-path.component';
-import {chapterSceneUrl} from '@features/learning/presentation/components/course-path/course-path.mapper';
+import {chapterSceneUrl, chapterTitle, lessonTypeIcon} from '@features/learning/presentation/components/course-path/course-path.mapper';
 import {ChapterState, CourseChapter, CourseNode, CourseNodeState} from '@features/learning/presentation/components/course-path/course-path.model';
 import {lessonRoute} from '@features/learning/presentation/lesson-route';
 
 
-/** Первый слог хангыля из названия урока — глиф на кнопке; иначе номер шага. */
-const HANGUL = /[가-힣]/;
 const FINISH_ID = 'course-finish';
 
 interface AlphabetNode {
@@ -63,7 +61,7 @@ export class LearnMapPageComponent {
       this.centred = true;
       afterNextRender(() => {
         this.host.nativeElement.querySelector('.hg-path__btn.is-current, .hg-path__btn.is-bonus')
-          ?.scrollIntoView({block: 'center', behavior: 'smooth'});
+          ?.scrollIntoView({block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
       }, {injector: this.injector});
     });
   }
@@ -109,8 +107,8 @@ export class LearnMapPageComponent {
       const state = this.unitState(unit);
       return {
         id: unit.id,
-        title: this.translate.instant('learning.map.chapterTitle', {index: index + 1, title: unit.title.toUpperCase()}),
-        icon: this.sceneUrl(index),
+        title: this.unitTitle(unit, index),
+        icon: this.sceneUrl(unit.title),
         state,
         counter: this.unitProgress(unit.lessons),
         hint: state === ChapterState.LOCKED ? this.lockedReason(unit, all[index - 1]) : undefined,
@@ -121,17 +119,17 @@ export class LearnMapPageComponent {
   });
 
   readonly nodes = computed<CourseNode[]>(() => {
-    const all = this.units();
     const visible = this.visibleUnits();
     const nowId = this.nowLessonId();
     const out: CourseNode[] = [];
 
     for (const unit of visible) {
-      const icon = this.sceneUrl(all.indexOf(unit)) ?? undefined;
+      const icon = this.sceneUrl(unit.title) ?? undefined;
       for (const lesson of unit.lessons) {
         out.push({
           id: lesson.id,
-          glyph: this.glyph(lesson),
+          glyph: '',
+          typeIcon: lessonTypeIcon(lesson.type),
           title: lesson.title,
           subtitle: this.subtitle(lesson),
           state: this.nodeState(lesson, lesson.id === nowId),
@@ -243,8 +241,12 @@ export class LearnMapPageComponent {
     return this.translate.instant('learning.map.lockedAfter', {title: previous.title});
   }
 
-  sceneUrl(index: number): string | null {
-    return chapterSceneUrl(index);
+  unitTitle(unit: UnitNode, index: number): string {
+    return chapterTitle(unit.title, index, (key, params) => this.translate.instant(key, params), this.unitState(unit) === ChapterState.DONE);
+  }
+
+  sceneUrl(title: string): string | null {
+    return chapterSceneUrl(title);
   }
 
   private letterNode(part: AlphabetPart, glyph: string): AlphabetNode {
@@ -278,20 +280,14 @@ export class LearnMapPageComponent {
     return isNow ? CourseNodeState.CURRENT : CourseNodeState.OPEN;
   }
 
-  private glyph(lesson: LessonNode): string {
-    if (lesson.type === 'STORY') return '話';
-    const hangul = HANGUL.exec(lesson.title);
-    return hangul ? hangul[0] : String(lesson.position);
-  }
-
   private subtitle(lesson: LessonNode): string {
     if (lesson.status === 'COMPLETED') {
       return lesson.score !== null
         ? this.translate.instant('learning.map.nodeScore', {score: lesson.score})
         : this.translate.instant('learning.map.done');
     }
-    if (!lesson.hasAccess) return this.translate.instant('learning.map.nodePro');
     if (lesson.status === 'LOCKED') return this.translate.instant('learning.map.nodeLocked');
+    if (!lesson.hasAccess) return this.translate.instant('learning.map.nodePro');
     if (lesson.type === 'STORY') return this.translate.instant('learning.map.nodeStory');
     return this.translate.instant('learning.map.nodeXp', {xp: lesson.xpReward});
   }

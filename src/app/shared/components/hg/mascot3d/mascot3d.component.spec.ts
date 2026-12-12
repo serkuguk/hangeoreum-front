@@ -71,7 +71,7 @@ describe('Mascot3dComponent', () => {
   it('shows the fallback until visible, loads once, and queues the requested animation', async () => {
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toContain('/2d/neutral.webp');
+    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe('assets/images/tiger-idle.webp');
     expect((fixture.componentInstance as any).createScene).not.toHaveBeenCalled();
     fixture.componentInstance.play('wave');
     fixture.componentInstance.rotateTo(0.5);
@@ -86,12 +86,34 @@ describe('Mascot3dComponent', () => {
     }
     // Эмоции — замершие позы, а не цикл
     fixture.componentInstance.play('sad');
-    expect(scene.play).toHaveBeenLastCalledWith('Sad', 23 / 47);
+    expect(scene.play).toHaveBeenLastCalledWith('Sad', 0.5);
     fixture.componentInstance.play('celebrate');
     expect(scene.play).toHaveBeenLastCalledWith('Celebrate', undefined);
     (scene.play as jest.Mock).mockReturnValue(false);
     expect(fixture.componentInstance.play('sad')).toBe(false);
     expect(fixture.componentInstance.loaded()).toBe(true);
+  });
+
+  it('uses the matching tiger fallback for every animation when loading fails', async () => {
+    (fixture.componentInstance as any).createScene.mockRejectedValue(new Error('no WebGL'));
+    await show();
+    const poses = {idle: 'idle', wave: 'welcome', walk: 'walk', point: 'point', celebrate: 'victory',
+      sad: 'sad', think: 'think', happy: 'happy', read: 'read', listen: 'listen'};
+    for (const [animation, pose] of Object.entries(poses)) {
+      fixture.componentRef.setInput('animation', animation);
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe(`assets/images/tiger-${pose}.webp`);
+    }
+    expect((fixture.componentInstance as any).createScene.mock.calls[0][1]).toBe('assets/images/tiger.glb');
+  });
+
+  it('keeps emotion clips distinct and holds each emotional pose halfway through', async () => {
+    await show();
+    for (const animation of ['sad', 'think', 'happy'] as const) {
+      fixture.componentInstance.play(animation);
+      expect(scene.play).toHaveBeenLastCalledWith(MASCOT_CLIPS[animation], 0.5);
+    }
+    expect(new Set(Object.values(MASCOT_CLIPS)).size).toBe(10);
   });
 
   it('clamps movement, size changes and parent resize without accepting non-finite coordinates', async () => {
@@ -115,19 +137,56 @@ describe('Mascot3dComponent', () => {
     expect(scene.resize).toHaveBeenLastCalledWith(80);
   });
 
-  it('pauses autonomous animation for reduced motion and while off-screen', async () => {
+  it('uses static poses without loading WebGL for reduced motion and loads lazily when enabled', async () => {
     media.matches = true;
+    fixture.componentRef.setInput('animation', 'listen');
     await show();
-    expect(scene.setMotion).toHaveBeenLastCalledWith(false);
+    expect((fixture.componentInstance as any).createScene).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('img')?.getAttribute('src')).toBe('assets/images/tiger-listen.webp');
+    expect(fixture.nativeElement.querySelector('canvas').classList.contains('mascot3d__canvas--visible')).toBe(false);
     expect(fixture.nativeElement.classList.contains('reduced-motion')).toBe(true);
+    fixture.componentRef.setInput('animation', 'happy');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('img')?.getAttribute('src')).toBe('assets/images/tiger-happy.webp');
     media.matches = false;
     mediaChange();
     await fixture.whenStable();
+    expect((fixture.componentInstance as any).createScene).toHaveBeenCalledTimes(1);
+    expect(scene.play).toHaveBeenLastCalledWith('Happy', 0.5);
     expect(scene.setMotion).toHaveBeenLastCalledWith(true);
+    expect(fixture.nativeElement.querySelector('img')).toBeNull();
+    media.matches = true;
+    mediaChange();
+    await fixture.whenStable();
+    expect(scene.setMotion).toHaveBeenLastCalledWith(false);
+    expect(fixture.nativeElement.querySelector('img')?.getAttribute('src')).toBe('assets/images/tiger-happy.webp');
+    media.matches = false;
+    mediaChange();
+    await fixture.whenStable();
     intersect([{isIntersecting: false} as IntersectionObserverEntry], {} as IntersectionObserver);
     await fixture.whenStable();
     expect(scene.setMotion).toHaveBeenLastCalledWith(false);
     expect(scene.dispose).not.toHaveBeenCalled();
+    expect((fixture.componentInstance as any).createScene).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads a paused interactive canvas only after opting into rotation with reduced motion', async () => {
+    media.matches = true;
+    await show();
+    expect((fixture.componentInstance as any).createScene).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('allowRotation', true);
+    await fixture.whenStable();
+    expect((fixture.componentInstance as any).createScene).toHaveBeenCalledTimes(1);
+    expect(scene.setMotion).toHaveBeenLastCalledWith(false);
+    expect(fixture.nativeElement.querySelector('img')).toBeNull();
+    expect(fixture.nativeElement.querySelector('canvas').classList.contains('mascot3d__canvas--visible')).toBe(true);
+    const target = fixture.nativeElement.querySelector('.mascot3d') as HTMLElement;
+    target.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
+    expect(scene.rotateTo).toHaveBeenLastCalledWith(Math.PI / 12);
+    fixture.componentRef.setInput('allowRotation', false);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('img')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('canvas').classList.contains('mascot3d__canvas--visible')).toBe(false);
   });
 
   it('supports opt-in pointer and keyboard rotation with a localized accessible label', async () => {

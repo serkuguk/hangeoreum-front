@@ -595,15 +595,26 @@ hg-dashboard-page .hg-btn.hg-btn.hg-btn.hg-btn.hg-btn {
   overflow: hidden;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
   gap: 10px;
   border: none;
   border-radius: 0.3rem;
   font-family: inherit;
   font-size: var(--hg-fs-base);
+  line-height: 1.4;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   transition: background-color var(--hg-motion-feedback), filter var(--hg-motion-feedback);
+
+  &:focus-visible {
+    outline: 3px solid var(--hg-reward);
+    outline-offset: 3px;
+  }
 
   &--light {
     padding: var(--hg-space-4) 26px;
@@ -628,20 +639,6 @@ hg-dashboard-page .hg-btn.hg-btn.hg-btn.hg-btn.hg-btn {
 
     &:hover {
       background: rgba(255, 255, 255, 0.12);
-    }
-  }
-}
-
-// Phone: hero actions stack full-width with centred labels, like a native action group.
-@media (max-width: 480px) {
-  hg-dashboard-page .hg-hero__actions {
-    flex-direction: column;
-    align-items: stretch;
-
-    .hg-btn.hg-btn.hg-btn.hg-btn.hg-btn {
-      display: flex;
-      justify-content: center;
-      width: 100%;
     }
   }
 }
