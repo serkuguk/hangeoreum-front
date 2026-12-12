@@ -1,240 +1,171 @@
 @if (facade.loading()) {
-  <div
-    class="hg-fullspan hg-card skeleton"
-    [attr.aria-label]="'common.loading' | translate"
-  ></div>
+  <div class="hg-main" [attr.aria-label]="'common.loading' | translate" aria-busy="true">
+    <div class="hg-hero hg-hero--skeleton skeleton"></div>
+    <div class="hg-card hg-course hg-course--skeleton skeleton"></div>
+  </div>
+  <aside class="hg-side" aria-hidden="true">
+    <div class="hg-card hg-side--skeleton skeleton"></div>
+    <div class="hg-card hg-side--skeleton skeleton"></div>
+  </aside>
 } @else if (facade.error(); as error) {
-  <div class="hg-fullspan hg-card errpanel">
+  <div class="hg-fullspan hg-card errpanel" role="alert">
     <p>{{ error }}</p>
-    <app-button
-      [label]="'common.retry' | translate"
-      (click)="retry()"
-      styleClass="hg-button hg-button--ghost"
-    />
+    <app-button [label]="'common.retry' | translate" (click)="retry()" styleClass="hg-button hg-button--ghost" />
   </div>
 } @else if (facade.data(); as dash) {
-  <div class="hg-main">
-    <section class="hg-hero">
-      <span class="hg-hero__watermark" aria-hidden="true">한</span>
-      <span class="hg-hero__glyph" aria-hidden="true">歩</span>
-
-      <div class="hg-hero__inner">
-        <div class="hg-hero__copy">
-          <div class="hg-eyebrow">{{ today }}</div>
-          <h1>
-            {{
-              "dashboard.welcomeBack"
-                | translate: { name: facade.user()?.name }
-            }}<br />
-            @if (dash.goal.reached) {
-              {{ "dashboard.goalReached" | translate }}
-              <span class="hg-hero__xp">{{
-                "dashboard.koreanWellDone" | translate
-              }}</span>
-            } @else {
-              {{ "dashboard.goalRemaining" | translate }}
-              <span class="hg-hero__xp">{{ xpLeft() }} XP</span>
-            }
-          </h1>
-          <p>
-            @if (hasStreak()) {
-              {{ "dashboard.streakDays" | translate: { count: dash.streak } }}
-            }
-            {{ "dashboard.oneMoreLesson" | translate }}
-          </p>
-
-          <div class="hg-hero__actions">
-            @if (currentNode(); as node) {
-              <app-button
-                type="button"
-                class="hg-native-host"
-                styleClass="hg-native-button hg-btn hg-btn--light"
-                (click)="openLesson(node)"
-              >
-                <span>{{ node.title }}</span>
-                <span aria-hidden="true">→</span>
-                <i class="hg-sheen"></i>
-              </app-button>
-            } @else {
-              <a class="hg-btn hg-btn--light" routerLink="/learn">
-                <span>{{ "dashboard.openCourseMap" | translate }}</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            }
-            @if (hasDueWords()) {
-              <a class="hg-btn hg-btn--ghost" routerLink="/review">{{
-                "dashboard.wordsDue" | translate: { count: dash.dueWords }
-              }}</a>
-            }
-          </div>
-        </div>
-
-        <hg-mascot imageSrc="assets/images/mascot-headphones.svg" [pedestal]="false" [speech]="'dashboard.koreanCheer' | translate" />
+  <section class="hg-hero">
+    <span class="hg-hero__watermark" aria-hidden="true">한</span>
+    <div class="hg-hero__intro">
+      <div class="hg-hero__copy">
+        <div class="hg-eyebrow">{{ today }}</div>
+        <h1>{{ 'dashboard.welcomeBack' | translate: {name: facade.user()?.name} }}</h1>
       </div>
-    </section>
-
-    <section class="hg-card hg-course">
-      <header class="hg-course__head">
-        <div>
-          <div class="hg-eyebrow">{{ "dashboard.coursePath" | translate }}</div>
-          <h2>
-            @if (courseTitle(); as title) {
-              {{ title }}
-            } @else {
-              {{ "dashboard.firstSteps" | translate }}
-            }
-            ·
-            <span class="kr">{{
-              "dashboard.koreanStepByStep" | translate
-            }}</span>
-          </h2>
-        </div>
-        <div class="hg-course__badges">
-          <span class="hg-chip hg-chip--success">{{
-            "dashboard.lessonsCompleted"
-              | translate: { count: dash.lessonsCompleted }
-          }}</span>
-          <a class="hg-chip hg-chip--muted" routerLink="/learn">{{
-            "dashboard.fullMap" | translate
-          }}</a>
-        </div>
-      </header>
-
-      @if (facade.courseLoading()) {
-        <div class="hg-course__stub">
-          {{ "dashboard.loadingCourseMap" | translate }}
-        </div>
-      } @else if (facade.courseError(); as mapError) {
-        <div class="hg-course__stub">{{ mapError }}</div>
-      } @else if (path().nodes.length > 0) {
-        <hg-course-path
-          [nodes]="path().nodes"
-          [chapters]="path().chapters"
-          (nodeSelected)="openLesson($event)"
-        />
-      } @else {
-        <div class="hg-course__stub">
-          {{ "dashboard.emptyCourseMap" | translate }}
-          <a class="hg-chip hg-chip--success" routerLink="/learn/alphabet">{{
-            "dashboard.toAlphabet" | translate
-          }}</a>
-        </div>
-      }
-    </section>
-
-    <section class="hg-card hg-week">
-      <div class="hg-eyebrow">{{ "dashboard.weekXp" | translate }}</div>
-      <div class="hg-week__chart">
-        @for (bar of weekBars(); track bar.label) {
-          <div
-            class="hg-week__bar"
-            [class.is-today]="bar.isToday"
-            [title]="'dashboard.xpValue' | translate: { value: bar.xp }"
-          >
-            <i [style.height.%]="bar.height"></i>
-            <span>{{ bar.label }}</span>
+      <hg-mascot class="hg-mascot--compact" [imageSrc]="goalReached() ? 'assets/images/tiger-victory.webp' : 'assets/images/tiger-welcome.webp'" [size]="160" [pedestal]="false"
+        [speech]="(goalReached() ? 'dashboard.koreanWellDone' : 'dashboard.koreanCheer') | translate" />
+    </div>
+    <div class="hg-hero__progress">
+      <p>
+        @if (goalReached()) {
+          {{ 'dashboard.goalReached' | translate }}
+        } @else if (hasGoal()) {
+          {{ 'dashboard.goalRemaining' | translate }} <b>{{ xpLeft() | number }} XP</b>
+        } @else {
+          {{ 'dashboard.goalNotSet' | translate }}
+        }
+      </p>
+      <div class="hg-hero__mobile-goal">
+        @if (hasGoal()) {
+          <div class="hg-hero__meter" role="progressbar" [attr.aria-label]="'dashboard.dailyGoal' | translate"
+            [attr.aria-valuenow]="goalPercent()" aria-valuemin="0" aria-valuemax="100">
+            <span [style.width.%]="goalPercent()"></span>
           </div>
+          <span>{{ dash.goal.earnedXp | number }} / {{ dash.goal.goalXp | number }} XP</span>
+        } @else {
+          <span>{{ 'dashboard.xpValue' | translate: {value: dash.goal.earnedXp} }}</span>
         }
       </div>
-      <div class="hg-week__stats">
-        <div>
-          <b class="is-success">{{ dash.wordsLearned }}</b
-          ><span>{{ "dashboard.wordsLearned" | translate }}</span>
-        </div>
-        <div>
-          <b class="is-reward">{{ dash.streak }}</b
-          ><span>{{ "dashboard.streakLabel" | translate }}</span>
-        </div>
-        <div>
-          <b class="is-route">{{ dash.lessonsCompleted }}</b
-          ><span>{{ "dashboard.lessonsCompletedLabel" | translate }}</span>
-        </div>
-        <div>
-          <b class="is-danger">{{ dash.totalXp }}</b
-          ><span>{{ "dashboard.totalXp" | translate }}</span>
-        </div>
-      </div>
-    </section>
-  </div>
+      @if (hasStreak()) {
+        <span class="hg-hero__mobile-streak">{{ streakKey() | translate: {count: dash.streak} }}</span>
+      }
+    </div>
+    <div class="hg-hero__lesson" aria-live="polite">
+      @if (facade.courseLoading()) {
+        {{ 'dashboard.loadingCourseMap' | translate }}
+      } @else if (facade.courseError()) {
+        {{ 'dashboard.lessonUnavailable' | translate }}
+      } @else if (nextLesson(); as lesson) {
+        <b>{{ lesson.title }}</b>
+        <span>{{ 'dashboard.xpValue' | translate: {value: lesson.xpReward} }}</span>
+        @if (!lesson.hasAccess) {
+          <span class="hg-chip hg-chip--pro">{{ 'dashboard.proLesson' | translate }}</span>
+        }
+      } @else {
+        {{ (courseCompleted() ? 'dashboard.courseCompleted' : 'dashboard.noNextLesson') | translate }}
+      }
+    </div>
+    <div class="hg-hero__actions">
+      @if (showCourseLink()) {
+        <a class="hg-btn hg-btn--light" routerLink="/learn">{{ 'dashboard.openCourseMap' | translate }}</a>
+      } @else {
+        <app-button type="button" class="hg-native-host" styleClass="hg-native-button hg-btn hg-btn--light"
+          [disabled]="facade.courseLoading() || !!facade.courseError() || !currentNode()"
+          (click)="openNextLesson()">
+          <span>{{ lessonActionKey() | translate }}</span><span aria-hidden="true">→</span>
+        </app-button>
+      }
+      @if (hasDueWords()) {
+        <a class="hg-btn hg-btn--ghost" routerLink="/review">{{ wordsDueKey() | translate: {count: dash.dueWords} }}</a>
+      }
+    </div>
+  </section>
 
   <aside class="hg-side">
     <div class="hg-card hg-goal">
-      <hg-progress-ring
-        [percent]="goalPercent()"
-        [size]="104"
-        [stroke]="12"
-        color="var(--hg-success)"
-      >
-        <div class="hg-goal__value">
-          <b>{{ goalPercent() }}%</b>
-          <span>{{ "dashboard.dailyGoal" | translate }}</span>
-        </div>
-      </hg-progress-ring>
+      @if (hasGoal()) {
+        <hg-progress-ring [percent]="goalPercent()" [size]="88" [stroke]="10" color="var(--hg-success)">
+          <div class="hg-goal__value"><b>{{ goalPercent() }}%</b><span>{{ 'dashboard.dailyGoal' | translate }}</span></div>
+        </hg-progress-ring>
+      }
       <div class="hg-goal__rows">
-        <div>
-          <span>{{ "dashboard.xpToday" | translate }}</span
-          ><b>{{ dash.goal.earnedXp }} / {{ dash.goal.goalXp }}</b>
-        </div>
-        <div>
-          <span>{{ "dashboard.totalXp" | translate }}</span
-          ><b>{{ dash.totalXp }}</b>
-        </div>
+        <span>{{ 'dashboard.xpToday' | translate }}</span>
+        <b>{{ dash.goal.earnedXp | number }}@if (hasGoal()) { / {{ dash.goal.goalXp | number }}}</b>
       </div>
     </div>
-
-    @if (hasStreak()) {
-      <div class="hg-card hg-streak">
-        <div class="hg-eyebrow">
-          {{ "dashboard.streakDays" | translate: { count: dash.streak } }}
-        </div>
-        <div class="hg-streak__week">
-          @for (bar of weekBars(); track bar.label) {
-            <div [class.is-open]="bar.isEmpty">{{ bar.label }}</div>
-          }
-        </div>
-        <p>
-          @if (dash.goal.reached) {
-            {{ "dashboard.todayDone" | translate }}
-            <b>{{ "dashboard.streakHolds" | translate }}</b>
-          } @else {
-            {{ "dashboard.completeTodayGoal" | translate }}
-          }
-        </p>
-      </div>
-    }
-
     @if (dash.wordOfDay; as word) {
       <div class="hg-card hg-word">
         <div class="hg-word__head">
-          <div class="hg-eyebrow">{{ "dashboard.wordOfDay" | translate }}</div>
+          <div class="hg-eyebrow">{{ 'dashboard.wordOfDay' | translate }}</div>
           <hg-audio-button [text]="word.hangul" [audioUrl]="word.audioUrl" />
         </div>
         <div class="hg-word__hangul">{{ word.hangul }}</div>
         <div class="hg-word__roman">{{ word.romanization }}</div>
-        <div class="hg-word__ru">{{ word.translation }}</div>
+        <div class="hg-word__translation">
+          <div id="word-translation" class="hg-word__ru" [hidden]="!translationVisible()">{{ word.translation }}</div>
+          <app-button styleClass="hg-button hg-button--ghost hg-button--sm"
+            [label]="(translationVisible() ? 'dashboard.hideTranslation' : 'dashboard.showTranslation') | translate"
+            [aria]="{'aria-expanded': translationVisible(), 'aria-controls': 'word-translation'}"
+            (click)="translationVisible.set(!translationVisible())" />
+        </div>
         @if (word.exampleKo) {
-          <div class="hg-word__example kr">
-            {{ word.exampleKo }} <span>— {{ word.exampleTranslation }}</span>
+          <app-button class="hg-word__example-toggle" styleClass="hg-button hg-button--ghost hg-button--sm"
+            [label]="(exampleVisible() ? 'dashboard.hideExample' : 'dashboard.showExample') | translate"
+            [aria]="{'aria-expanded': exampleVisible(), 'aria-controls': 'word-example'}"
+            (click)="exampleVisible.set(!exampleVisible())" />
+          <div id="word-example" class="hg-word__example" [class.is-expanded]="exampleVisible()">
+            <div class="kr">{{ word.exampleKo }}</div>
+            @if (translationVisible()) {
+              <div>{{ word.exampleTranslation }}</div>
+            }
           </div>
         }
-        <span class="hg-word__watermark" aria-hidden="true">{{
-          word.hangul.charAt(0)
-        }}</span>
+        <span class="hg-word__watermark" aria-hidden="true">{{ word.hangul.charAt(0) }}</span>
       </div>
     }
-
-    <div class="hg-card hg-review">
-      <div class="hg-eyebrow">{{ "dashboard.review" | translate }}</div>
-      @if (hasDueWords()) {
-        <p>
-          {{ "dashboard.reviewWaiting" | translate: { count: dash.dueWords } }}
-        </p>
-        <a class="hg-review__cta" routerLink="/review">{{
-          "dashboard.startReview" | translate
-        }}</a>
-      } @else {
-        <p>{{ "dashboard.noReviewNeeded" | translate }}</p>
-      }
-    </div>
+    @if (hasStreak()) {
+      <div class="hg-card hg-streak">
+        <b>{{ streakKey() | translate: {count: dash.streak} }}</b>
+      </div>
+    }
   </aside>
+  <section class="hg-card hg-course">
+    <header class="hg-course__head">
+      <div>
+        <div class="hg-eyebrow">{{ 'dashboard.coursePath' | translate }}</div>
+        <h2>{{ courseTitle() || ('dashboard.firstSteps' | translate) }}</h2>
+      </div>
+      <div class="hg-course__badges">
+        <span class="hg-chip hg-chip--success">{{ lessonsCompletedKey() | translate: {count: dash.lessonsCompleted} }}</span>
+        <a class="hg-chip hg-chip--muted" routerLink="/learn">{{ 'dashboard.fullMap' | translate }}</a>
+      </div>
+    </header>
+    @if (facade.courseLoading()) {
+      <div class="hg-course__stub hg-course__stub--loading" aria-busy="true">{{ 'dashboard.loadingCourseMap' | translate }}</div>
+    } @else if (facade.courseError(); as mapError) {
+      <div class="hg-course__stub" role="alert">
+        <p>{{ mapError }}</p>
+        <app-button [label]="'common.retry' | translate" (click)="facade.loadCourseMap(true)" styleClass="hg-button hg-button--ghost" />
+      </div>
+    } @else if (path().nodes.length > 0) {
+      <hg-course-path [nodes]="path().nodes" [chapters]="path().chapters" [compact]="true" (nodeSelected)="openLesson($event)" />
+    } @else {
+      <div class="hg-course__stub">
+        {{ 'dashboard.emptyCourseMap' | translate }}
+        <a class="hg-chip hg-chip--success" routerLink="/learn/alphabet">{{ 'dashboard.toAlphabet' | translate }}</a>
+      </div>
+    }
+  </section>
+  <section class="hg-card hg-week">
+    <div class="hg-eyebrow">{{ 'dashboard.weekXp' | translate }}</div>
+    @if (hasWeekActivity()) {
+      <div class="hg-week__chart">
+        @for (bar of weekBars(); track $index) {
+          <div class="hg-week__bar" [class.is-today]="bar.isToday" [title]="'dashboard.xpValue' | translate: {value: bar.xp}">
+            <i [style.height.%]="bar.height"></i><span>{{ bar.label }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="hg-week__empty">{{ 'dashboard.firstActivity' | translate }}</p>
+    }
+  </section>
 }

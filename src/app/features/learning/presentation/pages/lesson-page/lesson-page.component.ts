@@ -1,4 +1,6 @@
-import {ButtonComponent, DialogComponent} from 'springest';
+import {ButtonComponent, DialogComponent, TextareaComponent} from 'springest';
+import {FormField, form} from '@angular/forms/signals';
+import {finalize} from 'rxjs';
 import {ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal} from '@angular/core';
 import {Router} from '@angular/router';
 import {HgSessionResultCardComponent, HgSessionStat} from '@shared/components/hg';
@@ -6,9 +8,11 @@ import {LessonFacade} from '@features/learning/application/facades/lesson.facade
 import {
   ChoicePayload,
   FillBlankPayload,
+  LessonExerciseKind,
   ListenChoicePayload,
   MatchPairsPayload,
   TypeWordPayload,
+  WORD_HEADER_EXERCISE_KINDS,
   WordOrderPayload,
 } from '@features/learning/domain/entities/exercise.entity';
 import {ExerciseChoiceComponent} from '@features/learning/presentation/components/exercises/exercise-choice.component';
@@ -18,7 +22,6 @@ import {ExerciseFillBlankComponent} from '@features/learning/presentation/compon
 import {ExerciseMatchComponent} from '@features/learning/presentation/components/exercises/exercise-match.component';
 import {ExerciseTypeComponent} from '@features/learning/presentation/components/exercises/exercise-type.component';
 import {CompleteResult} from '@features/learning/domain/repositories/learning.repository';
-import {WORD_HEADER_EXERCISE_KINDS} from '@features/learning/domain/entities/exercise.entity';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {Mascot3dComponent, MascotAnimation} from '@shared/components/hg/mascot3d/mascot3d.component';
 
@@ -26,6 +29,8 @@ import {Mascot3dComponent, MascotAnimation} from '@shared/components/hg/mascot3d
   selector: 'hg-lesson-page',
   imports: [
     DialogComponent,
+    TextareaComponent,
+    FormField,
     ExerciseChoiceComponent,
     ExerciseListenComponent,
     ExerciseWordOrderComponent,
@@ -43,6 +48,7 @@ import {Mascot3dComponent, MascotAnimation} from '@shared/components/hg/mascot3d
 })
 export class LessonPageComponent implements OnInit {
   readonly id = input.required<string>();
+  protected readonly exerciseKind = LessonExerciseKind;
 
   readonly facade = inject(LessonFacade);
   private router = inject(Router);
@@ -52,13 +58,24 @@ export class LessonPageComponent implements OnInit {
     const feedback = this.facade.feedback();
     if (!feedback) return null;
     return {
-      icon: feedback.correct ? '✅' : '❌',
+      correct: feedback.correct,
+      icon: feedback.correct ? 'pi pi-check-circle' : 'pi pi-times-circle',
       titleKey: feedback.correct ? 'learning.lesson.correct' : 'learning.lesson.incorrect',
       buttonClass: feedback.correct ? 'hg-button hg-button--primary' : 'hg-button hg-button--danger',
-      showExpected: !feedback.correct && !!feedback.expected,
-      showRetryOnly: !feedback.correct && !feedback.expected,
       expected: feedback.expected,
     };
+  });
+
+  protected readonly progressItems = computed(() => {
+    const solved = this.facade.solved();
+    return this.facade.progressSegments().map((done, index) => ({done, current: !done && index === solved}));
+  });
+
+  readonly saveErrorView = computed(() => {
+    if (!this.facade.saveError()) return null;
+    return this.facade.restartRequired()
+      ? {messageKey: 'learning.lesson.answersUnavailable', actionKey: 'learning.lesson.restart'}
+      : {messageKey: 'learning.lesson.saveError', actionKey: 'common.retry'};
   });
 
   /** Тот же порядок веток, что и в шаблоне: loading → error → result → упражнение. */
@@ -71,7 +88,7 @@ export class LessonPageComponent implements OnInit {
     return reason ? `learning.lesson.paywallBlocked.${reason}` : null;
   });
 
-  /** Лупи рядом с заголовком задания, а не отдельной строкой — карточки ближе к нему. */
+  /** Для выбора перевода справа от заголовка есть свободное место под маскота. */
   readonly loopyBesideHeader = computed(() => {
     const kind = this.facade.current()?.kind;
     return !!kind && WORD_HEADER_EXERCISE_KINDS.has(kind);
@@ -87,7 +104,7 @@ export class LessonPageComponent implements OnInit {
     this.pairReactionTimer = setTimeout(() => this.pairReaction.set(null), 1200);
   }
 
-  /** Лупи реагирует на состояние урока: здоровается, болеет за ответ, празднует финал. */
+  /** Тигрёнок реагирует на состояние урока: здоровается, болеет за ответ, празднует финал. */
   readonly loopyAnimation = computed<MascotAnimation>(() => {
     const facade = this.facade;
     if (facade.loading()) return 'wave';
@@ -96,7 +113,8 @@ export class LessonPageComponent implements OnInit {
     if (this.inExercise()) {
       const feedback = facade.feedback();
       // Думает, пока пользователь не ответил; радуется верному, грустит от ошибки.
-      if (!feedback) return this.pairReaction() ?? 'think';
+      if (!feedback) return this.pairReaction()
+        ?? (facade.current()?.kind === LessonExerciseKind.ListenChoice ? 'listen' : 'think');
       return feedback.correct ? 'happy' : 'sad';
     }
     if (facade.saveError()) return 'sad';
@@ -124,6 +142,35 @@ export class LessonPageComponent implements OnInit {
     this.router.navigate(['/learn']);
   }
 
+  readonly reportOpen = signal(false);
+  readonly reportText = signal('');
+  readonly reportField = form(this.reportText);
+  readonly reportSending = signal(false);
+  readonly reportSent = signal(false);
+  readonly reportError = signal(false);
+  readonly canSendReport = computed(() => !this.reportSending() && !!this.reportText().trim());
+
+  openReport(): void {
+    this.reportText.set('');
+    this.reportSent.set(false);
+    this.reportError.set(false);
+    this.reportOpen.set(true);
+  }
+
+  closeReport(): void {
+    if (!this.reportSending()) this.reportOpen.set(false);
+  }
+
+  sendReport(): void {
+    if (!this.canSendReport()) return;
+    this.reportSending.set(true);
+    this.reportError.set(false);
+    this.facade.reportProblem(this.reportText().trim()).pipe(finalize(() => this.reportSending.set(false))).subscribe({
+      next: () => this.reportSent.set(true),
+      error: () => this.reportError.set(true),
+    });
+  }
+
   // помощники типизации payload для шаблона
   asChoice = (p: unknown) => p as ChoicePayload;
   asListen = (p: unknown) => p as ListenChoicePayload;
@@ -134,9 +181,9 @@ export class LessonPageComponent implements OnInit {
 
   resultStats(result: CompleteResult): readonly HgSessionStat[] {
     return [
-      {label: 'XP', value: `+${result.xp}`, tone: 'reward'},
+      {label: this.translate.instant('learning.lesson.xp'), value: `+${result.xp}`, tone: 'reward'},
       {label: this.translate.instant('learning.lesson.newWords'), value: `+${result.newWords.length}`, tone: 'info'},
-      {label: this.translate.instant('learning.lesson.streakDays'), value: `🔥 ${result.streak}`, tone: 'danger'},
+      {label: this.translate.instant('learning.lesson.streakDays'), value: `${result.streak}`, tone: 'danger'},
       {label: this.translate.instant('learning.lesson.dailyGoal'), value: result.goalReached ? '✓' : '…', tone: 'success'},
     ];
   }

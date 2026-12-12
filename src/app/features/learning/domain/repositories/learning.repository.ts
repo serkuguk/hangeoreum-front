@@ -33,6 +33,12 @@ export interface CompleteRequest {
   attemptId: string;
   score: number;
   accuracy: number;
+  answers?: LessonAnswer[];
+}
+
+export interface LessonAnswer {
+  exerciseId: string;
+  values: string[];
 }
 
 export interface LessonSessionStartRequest {
@@ -53,6 +59,11 @@ export interface LetterLearnedResult {
   alphabetCompleted: boolean;
 }
 
+export interface ProblemReportRequest {
+  exerciseId: string | null;
+  message: string;
+}
+
 export interface LearningRepository {
   courseMap(): Observable<CourseMap>;
   lesson(id: string): Observable<Lesson>;
@@ -64,4 +75,5 @@ export interface LearningRepository {
   story(lessonId: string): Observable<Story>;
   alphabet(): Observable<Alphabet>;
   markLetterLearned(letterId: string): Observable<LetterLearnedResult>;
+  reportProblem(lessonId: string, request: ProblemReportRequest): Observable<void>;
 }

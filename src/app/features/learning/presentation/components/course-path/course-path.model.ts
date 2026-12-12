@@ -17,6 +17,8 @@ export interface CourseNode {
   id: string;
   /** крупный хангыль/ханча-глиф на кнопке */
   glyph: string;
+  /** Neutral lesson-type icon, independent of title spelling and chapter order. */
+  typeIcon?: string;
   title: string;
   subtitle: string;
   state: CourseNodeState;

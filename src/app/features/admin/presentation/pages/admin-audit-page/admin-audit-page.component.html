@@ -1,0 +1,44 @@
+<h2 class="pagettl">{{ 'admin.audit.title' | translate }}</h2>
+<p class="pagesub">{{ 'admin.audit.subtitle' | translate }}</p>
+
+@if (error()) {
+  <div class="errbar" role="alert">{{ error() }}</div>
+}
+
+<div class="panel scroll">
+  <table class="atable">
+    <thead>
+      <tr>
+        <th>{{ 'admin.audit.date' | translate }}</th>
+        <th>{{ 'admin.audit.actor' | translate }}</th>
+        <th>{{ 'admin.audit.action' | translate }}</th>
+        <th>{{ 'admin.audit.result' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (entry of entries(); track entry.id) {
+        <tr>
+          <td class="nowrap">{{ entry.createdAt | date: 'dd-MM-yyyy HH:mm:ss' }}</td>
+          <td>{{ entry.actorEmail ?? ('admin.audit.deletedUser' | translate) }}</td>
+          <td>
+            <span class="pill p-b">{{ entry.method }}</span>
+            <code class="path">{{ entry.target }}</code>
+          </td>
+          <td>
+            <span class="pill" [class.p-j]="!entry.failed" [class.p-r]="entry.failed">{{ entry.status }}</span>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="empty">{{ 'admin.audit.empty' | translate }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (totalPages() > 1) {
+    <app-pagination [rows]="pageSize" [first]="page() * pageSize" [totalRecords]="total()"
+                    [attr.aria-label]="'admin.audit.pagination' | translate" (pageChange)="goToPage($event.page ?? 0)" />
+  }
+
+</div>

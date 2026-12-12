@@ -28,14 +28,16 @@
 .logo {
   font-family: 'Gowun Batang', var(--hg-font-kr);
   font-weight: 700;
-  font-size: 24px;
+  font-size: 1.5rem;
   color: var(--hg-reward-deep);
   text-decoration: none;
   line-height: 1;
   flex-shrink: 0;
 }
 
-.mainnav { grid-area: nav; }
+.mainnav {
+  grid-area: nav;
+}
 
 .userbox {
   position: relative;
@@ -45,7 +47,9 @@
   flex-shrink: 0;
 }
 
-.adminlink { text-decoration: none; }
+.adminlink {
+  text-decoration: none;
+}
 
 :host ::ng-deep button.hg-native-button.hg-native-button.userbtn {
   display: flex;
@@ -59,7 +63,9 @@
   cursor: pointer;
   transition: border-color var(--hg-motion-nav);
 
-  &:hover { border-color: var(--hg-route); }
+  &:hover {
+    border-color: var(--hg-route);
+  }
 
   .av {
     width: 32px;
@@ -70,15 +76,29 @@
     display: grid;
     place-items: center;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 0.875rem;
     object-fit: cover;
   }
 
-  .uname { font-size: 13.5px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chev { color: var(--hg-text-muted); font-size: 11px; }
+  .uname {
+    font-size: 0.84375rem;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chev {
+    color: var(--hg-text-muted);
+    font-size: 0.6875rem;
+  }
 }
 
-.backdrop { position: fixed; inset: 0; z-index: 41; }
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+}
 
 .usermenu {
   position: absolute;
@@ -96,7 +116,7 @@
 
   a, button {
     text-align: left;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--hg-text);
     background: none;
     border: none;
@@ -107,20 +127,101 @@
     text-decoration: none;
     transition: background var(--hg-motion-feedback);
 
-    &:hover { background: var(--hg-surface-muted); }
+    &:hover {
+      background: var(--hg-surface-muted);
+    }
   }
 
-  .exit { color: var(--hg-danger); margin-inline-start: var(--hg-space-3); }
+  .exit {
+    color: var(--hg-danger);
+    margin-inline-start: var(--hg-space-3);
+  }
 }
 
-.content { grid-area: content; min-width: 0; padding: var(--hg-space-6) var(--hg-space-5) 0; }
+.mobile-nav {
+  display: none;
+}
+
+.content {
+  grid-area: content;
+  min-width: 0;
+  padding: var(--hg-space-6) var(--hg-space-5) 0;
+}
 
 @media (max-width: 767px) {
-  :host ::ng-deep .userbtn .uname { display: none; }
-  .topbar {
-    gap: var(--hg-space-2);
-    padding-inline: 64px var(--hg-space-3); // start leaves room for the sidebar's fixed ☰
+  :host {
+    display: flex;
+    flex-direction: column;
   }
 
-  .content { padding: var(--hg-space-5) var(--hg-space-3) 0; }
+  .mainnav,
+  :host ::ng-deep button.hg-native-button.hg-native-button.userbtn .uname {
+    display: none;
+  }
+
+  .topbar {
+    min-height: var(--hg-topbar-h);
+    height: auto;
+    gap: var(--hg-space-2);
+    padding-inline: var(--hg-space-3);
+  }
+
+  .logo {
+    font-size: min(1.5rem, 9vw);
+  }
+
+  .userbox {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .content {
+    flex: 1;
+    padding: var(--hg-space-3);
+  }
+
+  .mobile-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 35;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: var(--hg-space-1);
+    padding: var(--hg-space-1) env(safe-area-inset-right) calc(var(--hg-space-1) + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    border-top: 1px solid var(--hg-border);
+    background: var(--hg-surface);
+
+    a {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: var(--hg-space-1);
+      padding-block: var(--hg-space-2);
+      min-height: var(--hg-touch-min);
+      color: var(--hg-text-muted);
+      font-size: clamp(0.625rem, 3vw, var(--hg-fs-xs));
+      line-height: 1.4;
+      font-weight: 600;
+      text-align: center;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      border-radius: var(--hg-radius-block);
+      outline-offset: -2px;
+    }
+
+    i {
+      font-size: 18px;
+    }
+
+    .is-active {
+      color: var(--hg-route-text);
+      background: var(--hg-route-soft);
+      box-shadow: inset 0 3px var(--hg-route-text);
+    }
+  }
+
+  .content:has(hg-lesson-page, input:focus, textarea:focus, [contenteditable]:focus) + .mobile-nav {
+    position: static;
+  }
 }

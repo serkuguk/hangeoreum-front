@@ -1,0 +1,16 @@
+[Unit]
+Description=Hangeoreum API
+After=network.target
+ConditionPathExists=%h/projects/coreano-api/current/app.jar
+
+[Service]
+WorkingDirectory=%h/projects/coreano-api
+Environment=MANAGEMENT_HEALTH_MAIL_ENABLED=false
+EnvironmentFile=%h/projects/coreano-api/coreano-api.env
+ExecStart=/usr/bin/java -jar %h/projects/coreano-api/current/app.jar --spring.profiles.active=prod --server.address=127.0.0.1 --server.port=8082 --spring.flyway.enabled=false --app.storage.dir=%h/projects/coreano-api/shared/uploads
+UMask=0077
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

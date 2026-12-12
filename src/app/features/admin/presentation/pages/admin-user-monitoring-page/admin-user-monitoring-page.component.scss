@@ -48,7 +48,7 @@ li + li {
 
 .note {
   color: var(--hg-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .big {
@@ -76,13 +76,13 @@ app-button {
     padding-bottom: .5rem;
     text-align: left;
     color: var(--hg-muted);
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   td p {
     margin: .25rem 0 0;
     color: var(--hg-muted);
-    font-size: 12.5px;
+    font-size: 0.78125rem;
   }
 
   td app-button {

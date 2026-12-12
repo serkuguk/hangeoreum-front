@@ -16,6 +16,89 @@ export interface AdminMetrics {
   conversion: number;
 }
 
+export interface AdminDayPoint {
+  date: string;
+  activeUsers: number;
+  registrations: number;
+  lessonsCompleted: number;
+}
+
+export interface AdminOverview {
+  days: AdminDayPoint[];
+  retention: {d1Cohort: number; d1Returned: number; d7Cohort: number; d7Returned: number};
+  funnel: {registered: number; startedLesson: number; completedLesson: number; pro: number};
+}
+
+export interface AdminProblemLesson {
+  lessonId: string;
+  title: string;
+  startedUsers: number;
+  completedUsers: number;
+  answers: number;
+  wrongAnswers: number;
+}
+
+export interface AdminProblemExercise {
+  exerciseId: string;
+  lessonId: string;
+  lessonTitle: string;
+  kind: string;
+  position: number;
+  answers: number;
+  wrongAnswers: number;
+}
+
+export interface AdminProblems {
+  lessons: AdminProblemLesson[];
+  exercises: AdminProblemExercise[];
+}
+
+export const ReportStatus = {Open: 'OPEN', Resolved: 'RESOLVED'} as const;
+export type ReportStatus = typeof ReportStatus[keyof typeof ReportStatus];
+
+export interface AdminReport {
+  id: string;
+  lessonId: string;
+  lessonTitle: string | null;
+  exerciseId: string | null;
+  exercisePosition: number | null;
+  exerciseKind: string | null;
+  userEmail: string | null;
+  message: string;
+  status: ReportStatus;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface AdminAuditEntry {
+  id: number;
+  actorId: string | null;
+  actorEmail: string | null;
+  method: string;
+  path: string;
+  status: number;
+  createdAt: string;
+}
+
+export interface AdminUserFilter {
+  search: string;
+  role: string | null;
+  active: boolean | null;
+  pro: boolean | null;
+}
+
+export interface AdminWordFilter {
+  search: string;
+  topicId: string | null;
+  missingAudio: boolean;
+  missingImage: boolean;
+}
+
+export interface WordImportResult {
+  created: number;
+  skipped: number;
+}
+
 export interface WordRequest {
   hangul: string;
   romanization: string;
@@ -86,6 +169,7 @@ export interface AdminExercise {
 
 export interface AdminTip {
   id: string;
+  lessonId: string;
   title: string;
   bodyMd: string;
   examples: unknown;
@@ -141,6 +225,9 @@ export interface AdminUser {
   isActive: boolean;
   startLevel: string;
   createdAt: string;
+  /** only in the users list, not in PATCH responses */
+  isPro?: boolean;
+  lastSeenAt?: string | null;
 }
 
 export const ADMIN_PAGE_SIZE = 20;
@@ -218,11 +305,41 @@ export class AdminApi {
     return this.http.get<AdminMetrics>(`${this.base}/metrics`);
   }
 
+  overview(): Observable<AdminOverview> {
+    return this.http.get<AdminOverview>(`${this.base}/metrics/overview`);
+  }
+
+  problems(): Observable<AdminProblems> {
+    return this.http.get<AdminProblems>(`${this.base}/metrics/problems`);
+  }
+
+  // ---- жалобы и журнал ----
+  reports(status: ReportStatus, page: number): Observable<Page<AdminReport>> {
+    const params = new HttpParams().set('status', status).set('page', page).set('size', ADMIN_PAGE_SIZE);
+    return this.http.get<Page<AdminReport>>(`${this.base}/reports`, {params});
+  }
+
+  setReportStatus(id: string, status: ReportStatus): Observable<void> {
+    return this.http.patch<void>(`${this.base}/reports/${id}`, {status});
+  }
+
+  audit(page: number): Observable<Page<AdminAuditEntry>> {
+    const params = new HttpParams().set('page', page).set('size', ADMIN_PAGE_SIZE);
+    return this.http.get<Page<AdminAuditEntry>>(`${this.base}/audit`, {params});
+  }
+
   // ---- слова ----
-  words(search: string, page: number): Observable<Page<AdminWord>> {
+  words(filter: Partial<AdminWordFilter>, page: number): Observable<Page<AdminWord>> {
     let params = new HttpParams().set('page', page).set('size', ADMIN_PAGE_SIZE);
-    if (search) params = params.set('search', search);
+    if (filter.search) params = params.set('search', filter.search);
+    if (filter.topicId) params = params.set('topicId', filter.topicId);
+    if (filter.missingAudio) params = params.set('missingAudio', true);
+    if (filter.missingImage) params = params.set('missingImage', true);
     return this.http.get<Page<AdminWord>>(`${this.base}/words`, {params});
+  }
+
+  importWords(words: WordRequest[]): Observable<WordImportResult> {
+    return this.http.post<WordImportResult>(`${this.base}/words/import`, words);
   }
 
   createWord(request: WordRequest): Observable<AdminWord> {
@@ -444,9 +561,12 @@ export class AdminApi {
     return this.http.get<Page<MonitoringReviewAnswer>>(`${this.base}/users/${id}/monitoring/history`, {params});
   }
 
-  users(search: string, page: number): Observable<Page<AdminUser>> {
+  users(filter: AdminUserFilter, page: number): Observable<Page<AdminUser>> {
     let params = new HttpParams().set('page', page).set('size', ADMIN_PAGE_SIZE);
-    if (search) params = params.set('search', search);
+    if (filter.search) params = params.set('search', filter.search);
+    if (filter.role) params = params.set('role', filter.role);
+    if (filter.active !== null) params = params.set('active', filter.active);
+    if (filter.pro !== null) params = params.set('pro', filter.pro);
     return this.http.get<Page<AdminUser>>(`${this.base}/users`, {params});
   }
 

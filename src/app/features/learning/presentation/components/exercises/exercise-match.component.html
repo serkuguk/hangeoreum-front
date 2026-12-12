@@ -1,0 +1,13 @@
+<div class="q-kind">{{ 'learning.exercise.matchPairs' | translate }}</div>
+<div class="match">
+  @for (view of cellViews(); track view.key) {
+    <app-button
+      class="hg-native-host"
+      type="button"
+      [styleClass]="view.styleClass"
+      [disabled]="view.disabled"
+      [aria]="{'aria-pressed': view.selected}"
+      (click)="pick(view.cell)"
+    >{{ view.cell.text }}</app-button>
+  }
+</div>

@@ -7,21 +7,17 @@
   min-width: 9rem;
 }
 
-.role-static {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 40px;
-  padding: 0 .8rem;
-  border-radius: var(--hg-radius-control, .75rem);
-  background: var(--hg-card);
+.filter-select {
+  flex: 0 1 11rem;
+  min-width: 9rem;
 }
 
-.registered-date {
-  display: flex;
-  align-items: center;
-  height: 40px;
+.nowrap {
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--hg-muted);
 }
 
 .user-actions__buttons {
@@ -33,4 +29,9 @@
 
 :host .panel {
   overflow-x: auto;
+}
+
+.email {
+  font-size: .75rem;
+  word-break: break-all;
 }

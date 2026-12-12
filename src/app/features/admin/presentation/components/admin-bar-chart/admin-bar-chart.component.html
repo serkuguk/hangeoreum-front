@@ -1,0 +1,43 @@
+<figure class="chart">
+  <figcaption class="head">
+    <span class="title">{{ title() }}</span>
+
+    @if (showTotal()) {
+      <b class="total">{{ total() }}</b>
+    }
+
+  </figcaption>
+
+  <div class="plot" aria-hidden="true" (mouseleave)="hovered.set(null)">
+
+    @if (hoveredPoint(); as point) {
+      <div class="tooltip">{{ point.date | date: 'dd.MM' }} · {{ point.value }}</div>
+    }
+
+    <span class="max">{{ max() }}</span>
+
+    @for (point of points(); track point.date; let i = $index) {
+      <div class="slot" (mouseenter)="hovered.set(i)">
+        <div class="bar" [class.active]="hovered() === i" [style.height.%]="heightPercent(point.value)"></div>
+      </div>
+    }
+
+  </div>
+
+  <div class="axis" aria-hidden="true">
+    <span>{{ points()[0]?.date | date: 'dd.MM' }}</span>
+    <span>{{ points()[points().length - 1]?.date | date: 'dd.MM' }}</span>
+  </div>
+
+  <table class="sr-only">
+    <caption>{{ title() }}</caption>
+    <tbody>
+      @for (point of points(); track point.date) {
+        <tr>
+          <th scope="row">{{ point.date | date: 'dd.MM.yyyy' }}</th>
+          <td>{{ point.value }} {{ valueLabel() }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</figure>

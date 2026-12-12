@@ -35,4 +35,13 @@
   <router-outlet/>
 </main>
 
+<nav class="mobile-nav" [attr.aria-label]="'navigation.main' | translate">
+  @for (item of nav; track item.link) {
+    <a [routerLink]="item.link" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+      <i class="pi" [class]="item.icon" aria-hidden="true"></i>
+      <span>{{ (item.mobileLabel ?? item.label) | translate }}</span>
+    </a>
+  }
+</nav>
+
 <hg-paywall-dialog/>

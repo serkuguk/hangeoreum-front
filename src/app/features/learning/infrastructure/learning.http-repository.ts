@@ -15,6 +15,7 @@ import {
   LearningRepository,
   LessonSessionStartRequest,
   LetterLearnedResult,
+  ProblemReportRequest,
 } from '../domain/repositories/learning.repository';
 
 // @JsonRawValue на бэке — payload/examples приходят готовыми JSON-объектами, маппинг 1:1
@@ -61,5 +62,9 @@ export class LearningHttpRepository implements LearningRepository {
 
   markLetterLearned(letterId: string): Observable<LetterLearnedResult> {
     return this.http.post<LetterLearnedResult>(`${this.base}/alphabet/${letterId}/learned`, null);
+  }
+
+  reportProblem(lessonId: string, request: ProblemReportRequest): Observable<void> {
+    return this.http.post<void>(`${this.base}/lessons/${lessonId}/reports`, request);
   }
 }

@@ -3,7 +3,7 @@ import {signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {Router} from '@angular/router';
 import {jest} from '@jest/globals';
-import {AuthResponse, AuthService, AuthUser} from '@core/auth/auth.service';
+import {AuthResponse, AuthService, AuthUser, SessionNotice} from '@core/auth/auth.service';
 import {Subject, of, tap} from 'rxjs';
 import {ME_REPOSITORY} from '../me-repository.token';
 import {AuthFacade} from './auth.facade';
@@ -17,6 +17,8 @@ describe('AuthFacade', () => {
   let facade: AuthFacade;
   let auth: {
     currentUser: ReturnType<typeof signal<AuthUser | null>>;
+    sessionNotice: ReturnType<typeof signal<SessionNotice | null>>;
+    refreshAccessToken: jest.Mock;
     login: jest.Mock;
     register: jest.Mock;
     logout: jest.Mock;
@@ -31,6 +33,8 @@ describe('AuthFacade', () => {
   beforeEach(() => {
     auth = {
       currentUser: signal<AuthUser | null>(null),
+      sessionNotice: signal<SessionNotice | null>(null),
+      refreshAccessToken: jest.fn(),
       login: jest.fn(),
       register: jest.fn(),
       logout: jest.fn().mockReturnValue(of(null)),
@@ -53,6 +57,43 @@ describe('AuthFacade', () => {
   });
 
   afterEach(() => TestBed.resetTestingModule());
+
+  it('navigates to sign-in immediately while remote logout is still pending', () => {
+    auth.logout.mockReturnValue(new Subject<boolean>());
+    facade.logout();
+    expect(auth.logout).toHaveBeenCalledTimes(1);
+    expect(router.navigate).toHaveBeenCalledWith(['/auth/login']);
+  });
+
+  it('offers explicit recovery after refresh failure and permits retry after an error', () => {
+    auth.sessionNotice.set(SessionNotice.RefreshFailed);
+    const recovery = new Subject<AuthResponse>();
+    auth.refreshAccessToken.mockReturnValueOnce(recovery).mockReturnValueOnce(of({accessToken: 'token', user}));
+    expect(facade.canRetrySession()).toBe(true);
+    facade.retrySession();
+    facade.retrySession();
+    expect(auth.refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(auth.refreshAccessToken).toHaveBeenCalledWith(true);
+    expect(facade.recoveringSession()).toBe(true);
+    recovery.error(new HttpErrorResponse({status: 0}));
+    expect(facade.recoveringSession()).toBe(false);
+    facade.retrySession();
+    expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
+  });
+
+  it('cancels explicit recovery when leaving login and never restores a failed logout', () => {
+    auth.sessionNotice.set(SessionNotice.LogoutFailed);
+    expect(facade.canRetryLogout()).toBe(true);
+    facade.retrySession();
+    expect(auth.refreshAccessToken).not.toHaveBeenCalled();
+    auth.sessionNotice.set(SessionNotice.RefreshFailed);
+    const recovery = new Subject<AuthResponse>();
+    auth.refreshAccessToken.mockReturnValue(recovery);
+    facade.retrySession();
+    facade.endLogin();
+    expect(recovery.observed).toBe(false);
+    expect(facade.recoveringSession()).toBe(false);
+  });
 
   it('blocks duplicate login while the first request is pending', () => {
     const response$ = new Subject<AuthResponse>();

@@ -1,16 +1,26 @@
-:host { display: block; }
+:host {
+  display: block;
+}
 
 :host ::ng-deep {
-.abox { max-width: 860px; }
+.abox {
+  max-width: 860px;
+}
 
-.backlink { display: inline-block; margin-bottom: 16px; text-decoration: none; }
+.backlink {
+  display: inline-block;
+  margin-bottom: 16px;
+  text-decoration: none;
+}
 
 .loadpanel {
   text-align: center;
   padding: 40px;
   color: var(--hg-muted);
 
-  p { margin-bottom: 16px; }
+  p {
+    margin-bottom: 16px;
+  }
 }
 
 .proghead {
@@ -23,22 +33,31 @@
     align-items: baseline;
     margin-bottom: 10px;
 
-    b { font-size: 22px; font-weight: 700; }
-    span { color: var(--hg-muted); font-size: 13px; }
+    b {
+      font-size: 1.375rem;
+      font-weight: 700;
+    }
+
+    span {
+      color: var(--hg-muted);
+      font-size: 0.8125rem;
+    }
   }
 
   .progbar {
     height: 10px;
     background: var(--hg-card-2);
-    border-radius: 99px;
+    border-radius: var(--hg-radius-pill-new);
     overflow: hidden;
 
     i {
       display: block;
       height: 100%;
       background: linear-gradient(90deg, var(--hg-blue), var(--hg-jade));
-      border-radius: 99px;
-      transition: width .4s ease;
+      border-radius: var(--hg-radius-pill-new);
+      transform-origin: left;
+      transform: scaleX(calc(var(--hg-progress, 0) / 100));
+      transition: transform .4s ease-out;
     }
   }
 
@@ -46,28 +65,46 @@
     position: absolute;
     right: 20px;
     top: 14px;
-    font-size: 34px;
+    font-size: 2.125rem;
     animation: pop .5s;
   }
 
-  .congrats { margin-top: 12px; color: var(--hg-success-deep); font-weight: 600; font-size: 14px; }
+  .congrats {
+    margin-top: 12px;
+    color: var(--hg-success-deep);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
 }
 
 @keyframes pop {
-  0% { transform: scale(.3); }
-  70% { transform: scale(1.25); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(.3);
+  }
+
+  70% {
+    transform: scale(1.25);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 .lgroup {
   margin-bottom: 30px;
 
   h3 {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 600;
     margin-bottom: 14px;
 
-    .cnt { color: var(--hg-muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+    .cnt {
+      color: var(--hg-muted);
+      font-weight: 400;
+      font-size: 0.8125rem;
+      margin-left: 6px;
+    }
   }
 }
 
@@ -88,15 +125,28 @@ button.hg-native-button.hg-native-button.hg-native-button.tile {
   color: var(--hg-txt);
   text-align: center;
 
-  &:hover { border-color: var(--hg-text-muted); transform: translateY(-2px); }
+  &:hover {
+    border-color: var(--hg-text-muted);
+    transform: translateY(-2px);
+  }
 
   &.learned {
     border-color: var(--hg-success-deep);
     background: var(--hg-success-soft);
   }
 
-  .jamo { display: block; font-size: 40px; line-height: 1.1; }
-  .rom { display: block; font-size: 12px; color: var(--hg-muted); margin-top: 6px; }
+  .jamo {
+    display: block;
+    font-size: 2.5rem;
+    line-height: 1.1;
+  }
+
+  .rom {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--hg-muted);
+    margin-top: 6px;
+  }
 
   .check {
     position: absolute;
@@ -104,7 +154,7 @@ button.hg-native-button.hg-native-button.hg-native-button.tile {
     right: 10px;
     color: var(--hg-success-deep);
     font-weight: 700;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 }
 

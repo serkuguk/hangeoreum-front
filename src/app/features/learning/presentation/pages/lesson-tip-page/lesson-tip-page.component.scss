@@ -1,6 +1,10 @@
-:host { display: block; }
+:host {
+  display: block;
+}
 
-.tipbox { max-width: 640px; }
+.tipbox {
+  max-width: 640px;
+}
 
 .tipbox .cta {
   border-radius: 0.3rem;
@@ -30,14 +34,25 @@
   padding: 40px;
   color: var(--hg-muted);
 
-  p { margin-bottom: 16px; }
-  .cta { display: inline-block; text-decoration: none; color: #fff; }
+  p {
+    margin-bottom: 16px;
+  }
+
+  .cta {
+    display: inline-block;
+    text-decoration: none;
+    color: #fff;
+  }
 }
 
 .tipcard {
   padding: 34px;
 
-  .ghost { right: -20px; bottom: -50px; font-size: 200px; }
+  .ghost {
+    right: -20px;
+    bottom: -50px;
+    font-size: 12.5rem;
+  }
 }
 
 .loopy {
@@ -56,7 +71,7 @@
   border-radius: 16px;
   padding: 18px 20px;
   margin: 20px 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.7;
   white-space: pre-line; // ponytail: markdown рендерим как текст с переносами; md-парсер — если контент потребует
 }
@@ -64,12 +79,16 @@
 .ex-line {
   padding: 14px 0;
   border-bottom: 1px solid var(--hg-line);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.7;
 
-  &:last-of-type { border: none; }
+  &:last-of-type {
+    border: none;
+  }
 
-  .kr { font-size: 19px; }
+  .kr {
+    font-size: 1.1875rem;
+  }
 
   ::ng-deep .p {
     color: var(--hg-success-deep);
@@ -79,7 +98,12 @@
     padding: 0 4px;
   }
 
-  small { display: block; color: var(--hg-muted); font-size: 13px; margin-top: 4px; }
+  small {
+    display: block;
+    color: var(--hg-muted);
+    font-size: 0.8125rem;
+    margin-top: 4px;
+  }
 }
 
 .tipbtns {
@@ -108,7 +132,7 @@
   }
 
   h2.pagettl {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .tipbtns {

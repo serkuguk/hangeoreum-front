@@ -10,7 +10,7 @@
         @for (game of games; track game.mode) {
           <app-button class="hg-native-host" styleClass="hg-native-button panel gcard" type="button" (click)="start(game.mode)"
                   [disabled]="facade.loading()" [aria]="gameAria(game)">
-            <span class="gic">{{ game.icon }}</span>
+            <span class="gic" aria-hidden="true"><i [class]="game.icon"></i></span>
             <h3>{{ game.title }}</h3>
             <p>{{ game.hint }}</p>
           </app-button>
@@ -42,7 +42,7 @@
           @if (facade.currentWord(); as word) {
             <div class="listenbox">
               <div class="listenhead">
-                <hg-mascot class="listenmascot" imageSrc="assets/images/mascot-headphones.svg" [size]="88" [pedestal]="false" speech=""/>
+                <hg-mascot class="listenmascot" imageSrc="assets/images/tiger-listen.webp" [size]="88" [pedestal]="false" speech=""/>
                 <hg-audio-button [text]="word.word.hangul" [audioUrl]="word.word.audioUrl" size="lg"/>
               </div>
               <div class="opts">

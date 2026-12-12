@@ -35,9 +35,9 @@ import {TranslatePipe} from '@ngx-translate/core';
     }
   `,
   styles: `
-    .ghost { font-size: 180px; right: -30px; bottom: -60px; }
-    h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
-    p { color: var(--hg-muted); font-size: 14px; line-height: 1.6; margin-bottom: 22px; }
+    .ghost { font-size: 11.25rem; right: -30px; bottom: -60px; }
+    h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 10px; }
+    p { color: var(--hg-muted); font-size: 0.875rem; line-height: 1.6; margin-bottom: 22px; }
     .btns { display: flex; gap: 10px; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

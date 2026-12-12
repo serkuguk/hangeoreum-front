@@ -1,5 +1,5 @@
 import {ButtonComponent} from 'springest';
-import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, booleanAttribute, computed, inject, input, output, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, booleanAttribute, computed, effect, inject, input, output, signal} from '@angular/core';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ChapterDivider, ChapterState, CourseChapter, CourseNode, CourseNodeState, PlacedNode} from './course-path.model';
 
@@ -29,12 +29,14 @@ const DEAD = new Set<CourseNodeState>([CourseNodeState.LOCKED, CourseNodeState.F
 export class CoursePathComponent {
   readonly nodes = input.required<CourseNode[]>();
   readonly chapters = input.required<CourseChapter[]>();
+  readonly compact = input(false, {transform: booleanAttribute});
 
   /** Желаемая ширина холста: дашборд — 760, карта курса — 880. Реальная не больше контейнера, см. canvasWidth. */
   readonly width = input(760, {transform: (value: number) => Math.max(320, value || 760)});
 
   /** Width of the host box, measured — the page can't know it (side rail, paddings), so we never guess. */
   private readonly available = signal<number | null>(null);
+  private readonly contentHeights = signal<ReadonlyMap<string, number>>(new Map());
 
   readonly canvasWidth = computed(() => {
     const available = this.available();
@@ -44,8 +46,33 @@ export class CoursePathComponent {
   constructor() {
     if (typeof ResizeObserver === 'undefined') return;
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const observer = new ResizeObserver(([entry]) => this.available.set(Math.floor(entry.contentRect.width)));
-    afterNextRender(() => observer.observe(host));
+    const injector = inject(Injector);
+    const observer = new ResizeObserver(entries => {
+      const heights = new Map(this.contentHeights());
+      let changed = false;
+      for (const entry of entries) {
+        if (entry.target === host) {
+          this.available.set(Math.floor(entry.contentRect.width));
+          continue;
+        }
+        const key = entry.target.getAttribute('data-layout');
+        const height = Math.ceil(entry.target.getBoundingClientRect().height);
+        if (key && heights.get(key) !== height) {
+          heights.set(key, height);
+          changed = true;
+        }
+      }
+      if (changed) this.contentHeights.set(heights);
+    });
+    effect(() => {
+      this.nodes();
+      this.chapters();
+      afterNextRender(() => {
+        observer.disconnect();
+        observer.observe(host);
+        host.querySelectorAll('[data-layout]').forEach(element => observer.observe(element));
+      }, {injector});
+    });
     inject(DestroyRef).onDestroy(() => observer.disconnect());
   }
   /** Вертикальный шаг между узлами. */
@@ -58,28 +85,37 @@ export class CoursePathComponent {
   readonly nodeSelected = output<CourseNode>();
   readonly testOutSelected = output<CourseChapter>();
 
-  readonly compact = computed(() => this.canvasWidth() < COMPACT_MAX);
+  readonly isCompact = computed(() => this.compact() || this.canvasWidth() < COMPACT_MAX);
 
   readonly placed = computed<PlacedNode[]>(() => {
     const nodes = this.nodes();
     const width = this.canvasWidth();
-    const step = this.step();
+    const compact = this.isCompact();
+    const step = compact ? Math.min(this.step(), 136) : this.step();
     const gap = this.chapterGap();
-    const compact = this.compact();
-    let gaps = 0;
+    const heights = this.contentHeights();
+    let previous: PlacedNode | undefined;
 
     return nodes.map((node, index) => {
-      if (index > 0 && nodes[index - 1].chapterId !== node.chapterId) gaps += gap;
+      const newChapter = !previous || previous.chapterId !== node.chapterId;
+      const dividerSpace = Math.max(62, (heights.get(`chapter:${node.chapterId}`) ?? 40) + 22);
       const current = node.state === CourseNodeState.CURRENT || !!node.now;
       const sizes = compact ? [NODE_COMPACT, CURRENT_COMPACT] : [NODE, CURRENT_NODE];
       const size = sizes[current ? 1 : 0];
-      const x = Math.round(LANE[index % LANE.length] * width);
-      const y = TOP + index * step + gaps;
-      return {
+      const lane = compact ? (index % 2 ? 0.82 : 0.18) : LANE[index % LANE.length];
+      const x = Math.round(lane * width);
+      let y = previous ? previous.y + step + (newChapter ? gap : 0) : Math.max(TOP, dividerSpace + 20);
+      if (previous) {
+        const labelBottom = previous.labelTop + (heights.get(`node:${previous.id}`) ?? previous.size);
+        y = Math.max(y, labelBottom + (newChapter ? dividerSpace : 0) + 26);
+      }
+      const placed: PlacedNode = {
         ...node, x, y, size, side: x > width / 2 ? 'left' : 'right',
         left: x - size / 2,
         labelTop: isNowNode(node) ? y - 10 : y + 18,
       };
+      previous = placed;
+      return placed;
     });
   });
 
@@ -89,7 +125,7 @@ export class CoursePathComponent {
   readonly canvasHeight = computed(() => {
     const placed = this.placed();
     const last = placed.length ? placed[placed.length - 1] : null;
-    return (last ? last.y + last.size : TOP) + 110;
+    return (last ? Math.max(last.y + last.size, last.labelTop + (this.contentHeights().get(`node:${last.id}`) ?? 0)) : TOP) + 110;
   });
 
   /** Отрезок от блока над картой к первому узлу */
@@ -113,7 +149,7 @@ export class CoursePathComponent {
       if (seen.has(node.chapterId)) continue;
       seen.add(node.chapterId);
       const chapter = this.chapters().find(item => item.id === node.chapterId);
-      if (chapter) out.push({chapter, y: node.y - 62});
+      if (chapter) out.push({chapter, y: node.y - Math.max(62, (this.contentHeights().get(`chapter:${chapter.id}`) ?? 40) + 22)});
     }
     return out;
   });
@@ -158,12 +194,14 @@ export class CoursePathComponent {
   isMuted(node: PlacedNode): boolean { return this.isDead(node) || node.state === CourseNodeState.PRO; }
 
   labelLeft(node: PlacedNode): number | null {
-    return node.side === 'right' ? node.x + node.size / 2 + 26 : null;
+    return node.side === 'right' ? node.x + node.size / 2 + this.labelGap() : null;
   }
 
   labelRight(node: PlacedNode): number | null {
-    return node.side === 'left' ? this.canvasWidth() - node.x + node.size / 2 + 26 : null;
+    return node.side === 'left' ? this.canvasWidth() - node.x + node.size / 2 + this.labelGap() : null;
   }
+
+  private labelGap(): number { return this.isCompact() ? 14 : 26; }
 
   /** Room between the node and the canvas edge, so a label never pushes a narrow phone page sideways. */
   labelMaxWidth(node: PlacedNode): number {

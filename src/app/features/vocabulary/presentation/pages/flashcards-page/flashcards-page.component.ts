@@ -1,15 +1,17 @@
 import {ButtonComponent} from 'springest';
-import {ChangeDetectionStrategy, Component, HostListener, OnInit, computed, inject, input, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, HostListener, OnInit, computed, effect, inject, input, signal, untracked} from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
-import {HgAudioButtonComponent, HgSessionResultCardComponent, HgSessionStat} from '@shared/components/hg';
+import {HgAudioButtonComponent, HgSessionResultCardComponent, HgSessionStat, HgVoiceRecorderComponent} from '@shared/components/hg';
 import {ReviewFacade} from '@features/vocabulary/application/facades/review.facade';
 import {SrsQuality} from '@features/vocabulary/domain/entities/user-word.entity';
 import {FinishResult} from '@features/vocabulary/domain/repositories/vocabulary.repository';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {KoreanTtsService} from '@core/services/korean-tts.service';
+import {LearnerPrefsService} from '@core/services/learner-prefs.service';
 
 @Component({
   selector: 'hg-flashcards-page',
-  imports: [RouterLink, HgAudioButtonComponent, ButtonComponent, HgSessionResultCardComponent, TranslatePipe],
+  imports: [RouterLink, HgAudioButtonComponent, HgVoiceRecorderComponent, ButtonComponent, HgSessionResultCardComponent, TranslatePipe],
   templateUrl: './flashcards-page.component.html',
   styleUrl: './flashcards-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,8 +25,21 @@ export class FlashcardsPageComponent implements OnInit {
   readonly facade = inject(ReviewFacade);
   private router = inject(Router);
   private translate = inject(TranslateService);
+  private tts = inject(KoreanTtsService);
+  private learnerPrefs = inject(LearnerPrefsService);
 
+  readonly showRomanization = this.learnerPrefs.showRomanization;
   readonly isFlipped = signal(false);
+
+  constructor() {
+    // «Автозвук в карточках»: слово звучит, как только появляется новая карточка (смена настройки не перезапускает звук).
+    effect(() => {
+      const card = this.facade.current();
+      if (card && untracked(this.learnerPrefs.soundEnabled)) {
+        this.tts.speak(card.word.hangul, card.word.audioUrl);
+      }
+    });
+  }
   readonly counterLabel = computed(() => `${this.facade.index() + 1} / ${this.facade.total()}`);
   readonly progressPercent = computed(() => (this.facade.index() / this.facade.total()) * 100);
 

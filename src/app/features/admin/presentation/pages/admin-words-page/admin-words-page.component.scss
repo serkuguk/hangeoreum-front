@@ -58,3 +58,28 @@
   font-size: .85rem;
   margin-top: .5rem;
 }
+
+.filter-select {
+  flex: 0 1 11rem;
+  min-width: 9rem;
+}
+
+.csv-picker {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.hint {
+  color: var(--hg-muted);
+  font-size: .8125rem;
+  word-break: break-word;
+}
+
+.import-issues {
+  max-height: 12rem;
+  overflow-y: auto;
+  margin: .5rem 0;
+  padding-left: 1.2rem;
+  color: var(--hg-danger);
+  font-size: .8125rem;
+}

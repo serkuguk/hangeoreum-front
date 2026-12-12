@@ -23,6 +23,7 @@ import {
   ThemeService,
 } from '@core/services/theme.service';
 import {KoreanTtsService} from '@core/services/korean-tts.service';
+import {LearnerPrefsService} from '@core/services/learner-prefs.service';
 import {ButtonComponent, BasicInputComponent, PasswordInputComponent, SegmentedControlComponent, ToggleComponent, ControlItemInterface, Value} from 'springest';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {AuthFacade} from '@features/identity/application/facades/auth.facade';
@@ -48,6 +49,7 @@ export class SettingsPageComponent {
   private meRepository = inject(ME_REPOSITORY);
   private themeService = inject(ThemeService);
   private tts = inject(KoreanTtsService);
+  private learnerPrefs = inject(LearnerPrefsService);
   private destroyRef = inject(DestroyRef);
   private translate = inject(TranslateService);
 
@@ -135,6 +137,7 @@ export class SettingsPageComponent {
     this.meRepository.settings().subscribe({
       next: settings => {
         this.settings.set(settings);
+        this.learnerPrefs.sync(settings);
         // тема с сервера главнее локальной (синк между устройствами)
         const serverTheme = settings.theme as (Partial<ThemeChoice> & {mode?: ColorMode}) | null;
         if (serverTheme && typeof serverTheme === 'object') {
@@ -158,6 +161,7 @@ export class SettingsPageComponent {
     if (!current) return;
     const next = {...current, ...patch};
     this.settings.set(next);
+    this.learnerPrefs.sync(next);
     this.dirty.set(true);
     this.error.set(null);
     if (patch.playbackSpeed) this.tts.setRate(patch.playbackSpeed);

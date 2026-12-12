@@ -1,14 +1,27 @@
 // Общие стили форм входа/регистрации.
 // Внутренности контролов оформлены глобальными стилями springest; здесь ритм страницы.
-:host { display: block; width: 100%; }
+:host {
+  display: block;
+  width: 100%;
+}
 
 .formbox {
   width: 100%;
   max-width: 400px;
   margin: 0 auto;
 
-  h1 { font-size: var(--hg-fs-2xl); font-weight: 600; line-height: 1.15; margin-bottom: var(--hg-space-2); }
-  .sub { color: var(--hg-text-muted); font-size: var(--hg-fs-sm); margin-bottom: var(--hg-space-6); }
+  h1 {
+    font-size: var(--hg-fs-2xl);
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: var(--hg-space-2);
+  }
+
+  .sub {
+    color: var(--hg-text-muted);
+    font-size: var(--hg-fs-sm);
+    margin-bottom: var(--hg-space-6);
+  }
 
   // Фокус на заголовке ставится программно (a11y), рамка вокруг него не нужна.
   h1:focus,
@@ -40,7 +53,9 @@ form {
   gap: var(--hg-space-5);
 }
 
-.hg-auth-consent { margin-top: calc(0.2rem - var(--hg-space-5) + 0.5rem); }
+.hg-auth-consent {
+  margin-top: calc(0.2rem - var(--hg-space-5) + 0.5rem);
+}
 
 .consent-docs {
   margin: calc(-1 * var(--hg-space-4)) 0 0;
@@ -52,10 +67,14 @@ form {
   }
 }
 
-:host ::ng-deep app-checkbox .checkbox-wrapper { display: flex;}
+:host ::ng-deep app-checkbox .checkbox-wrapper {
+  display: flex;
+}
 
 // Сабмит отделяем от последнего поля сильнее, чем поля друг от друга.
-.btn { margin-top: var(--hg-space-2); }
+.btn {
+  margin-top: var(--hg-space-2);
+}
 
 .apierr {
   background: var(--hg-danger-soft);
@@ -80,7 +99,10 @@ form {
   color: var(--hg-text-muted);
   font-size: var(--hg-fs-sm);
 
-  a { color: var(--hg-route-text); font-weight: 600; }
+  a {
+    color: var(--hg-route-text);
+    font-weight: 600;
+  }
 }
 
 // Действие внутри текста (повторная отправка письма): выглядит как ссылка, но это кнопка.
@@ -99,6 +121,9 @@ form {
   font-size: var(--hg-fs-sm);
   color: var(--hg-text-muted);
 
-  a { color: var(--hg-route-text); font-weight: 600; }
+  a {
+    color: var(--hg-route-text);
+    font-weight: 600;
+  }
 }
 

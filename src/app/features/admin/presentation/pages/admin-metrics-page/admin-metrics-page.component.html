@@ -1,5 +1,6 @@
 <h2 class="pagettl">{{ 'admin.metrics.title' | translate }}</h2>
 <p class="pagesub">{{ 'admin.metrics.subtitle' | translate }}</p>
+
 @if (error()) {
   <div class="errbar">{{ 'admin.metrics.loadError' | translate }}</div>
 } @else if (metrics(); as m) {
@@ -8,7 +9,131 @@
     <div class="panel stat"><b class="j">{{ m.dau }}</b><span>{{ 'admin.metrics.dau' | translate }}</span></div>
     <div class="panel stat"><b class="bl">{{ m.lessonsCompletedToday }}</b><span>{{ 'admin.metrics.lessonsToday' | translate }}</span></div>
     <div class="panel stat"><b class="y">{{ m.activeSubscriptions }}</b><span>{{ 'admin.metrics.pro' | translate }}</span></div>
-    <div class="panel stat"><b class="r">{{ m.conversion | percent: '1.1-1' }}</b><span>{{ 'admin.metrics.conversion' | translate }}</span></div>
+    <div class="panel stat"><b>{{ m.conversion | percent: '1.1-1' }}</b><span>{{ 'admin.metrics.conversion' | translate }}</span></div>
+  </div>
+
+  <h3 class="section">{{ 'admin.metrics.charts.title' | translate }}</h3>
+  <div class="charts">
+
+    @for (chart of charts(); track chart.titleKey) {
+      <div class="panel">
+        <hg-admin-bar-chart [title]="chart.titleKey | translate" [valueLabel]="chart.unitKey | translate" [points]="chart.points"
+                            [showTotal]="chart.additive" />
+      </div>
+    }
+
+  </div>
+
+  <div class="split">
+    <section class="panel">
+      <h3 class="section">{{ 'admin.metrics.retention.title' | translate }}</h3>
+      <p class="note">{{ 'admin.metrics.retention.note' | translate }}</p>
+      <div class="retention">
+
+        @for (item of retention(); track item.labelKey) {
+          <div class="stat">
+
+            @if (item.rate !== null) {
+              <b>{{ item.rate | percent: '1.0-0' }}</b>
+            } @else {
+              <b class="muted">{{ 'admin.metrics.noValue' | translate }}</b>
+            }
+
+            <span>{{ item.labelKey | translate }}</span>
+            <small>{{ 'admin.metrics.retention.cohort' | translate: {count: item.cohort} }}</small>
+          </div>
+        }
+
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3 class="section">{{ 'admin.metrics.funnel.title' | translate }}</h3>
+
+      @for (step of funnel(); track step.labelKey) {
+        <div class="funnel-row">
+          <span class="funnel-label">{{ step.labelKey | translate }}</span>
+          <div class="funnel-track">
+            <div class="funnel-bar" [style.width.%]="step.rate * 100"></div>
+          </div>
+          <span class="funnel-value">{{ step.count }} · {{ step.rate | percent: '1.0-0' }}</span>
+        </div>
+      }
+
+    </section>
+  </div>
+
+  <h3 class="section">{{ 'admin.metrics.problems.lessonsTitle' | translate }}</h3>
+  <p class="note">{{ 'admin.metrics.problems.lessonsNote' | translate }}</p>
+  <div class="panel scroll">
+    <table class="atable">
+      <thead>
+        <tr>
+          <th>{{ 'admin.metrics.problems.lesson' | translate }}</th>
+          <th>{{ 'admin.metrics.problems.started' | translate }}</th>
+          <th>{{ 'admin.metrics.problems.completion' | translate }}</th>
+          <th>{{ 'admin.metrics.problems.errorRate' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (lesson of problemLessons(); track lesson.lessonId) {
+          <tr>
+            <td>{{ lesson.title }}</td>
+            <td>{{ lesson.startedUsers }}</td>
+            <td>{{ lesson.completionRate | percent: '1.0-0' }}</td>
+            <td>
+
+              @if (lesson.errorRate !== null) {
+                {{ lesson.errorRate | percent: '1.0-0' }}
+              } @else {
+                <span class="muted">{{ 'admin.metrics.noValue' | translate }}</span>
+              }
+
+            </td>
+            <td class="link-cell">
+              <a [routerLink]="['/admin/course/lessons', lesson.lessonId]">{{ 'admin.course.openConstructor' | translate }}</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">{{ 'admin.metrics.problems.empty' | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="section">{{ 'admin.metrics.problems.exercisesTitle' | translate }}</h3>
+  <div class="panel scroll">
+    <table class="atable">
+      <thead>
+        <tr>
+          <th>{{ 'admin.metrics.problems.lesson' | translate }}</th>
+          <th>{{ 'admin.metrics.problems.exercise' | translate }}</th>
+          <th>{{ 'admin.metrics.problems.answers' | translate }}</th>
+          <th>{{ 'admin.metrics.problems.errorRate' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (exercise of problemExercises(); track exercise.exerciseId) {
+          <tr>
+            <td>{{ exercise.lessonTitle }}</td>
+            <td>#{{ exercise.position }} · {{ exercise.kindKey | translate }}</td>
+            <td>{{ exercise.answers }}</td>
+            <td>{{ exercise.errorRate | percent: '1.0-0' }}</td>
+            <td class="link-cell">
+              <a [routerLink]="['/admin/course/lessons', exercise.lessonId]">{{ 'admin.course.openConstructor' | translate }}</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">{{ 'admin.metrics.problems.empty' | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
   </div>
 } @else {
   <div class="empty">{{ 'admin.metrics.loading' | translate }}</div>

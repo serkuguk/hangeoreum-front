@@ -1,5 +1,7 @@
 // Общие стили страниц админки
-:host { display: block; }
+:host {
+  display: block;
+}
 
 .toolbar {
   display: flex;
@@ -21,20 +23,27 @@
   flex-wrap: wrap;
   align-items: flex-end;
 
-  app-basic-input { flex: 1; min-width: 160px; }
-  app-basic-select { flex: 0 1 12rem; min-width: 160px; }
+  app-basic-input {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  app-basic-select {
+    flex: 0 1 12rem;
+    min-width: 160px;
+  }
 }
 
 .atable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
 
   th {
     text-align: left;
     color: var(--hg-muted);
     font-weight: 600;
-    font-size: 11.5px;
+    font-size: 0.71875rem;
     letter-spacing: 1px;
     text-transform: uppercase;
     padding: 10px 12px;
@@ -47,19 +56,41 @@
     vertical-align: middle;
   }
 
-  tr:last-child td { border: none; }
+  tr:last-child td {
+    border: none;
+  }
 
-  .kr { font-family: 'Gowun Batang', var(--hg-font-kr); font-weight: 400; font-size: 18px; letter-spacing: .04em; }
+  .kr {
+    font-family: 'Gowun Batang', var(--hg-font-kr);
+    font-weight: 400;
+    font-size: 1.125rem;
+    letter-spacing: .04em;
+  }
 }
 
-.empty { color: var(--hg-muted); font-size: 13.5px; padding: 20px; text-align: center; }
+.empty {
+  color: var(--hg-muted);
+  font-size: 0.84375rem;
+  padding: 20px;
+  text-align: center;
+}
 
 .errbar {
   background: rgba(255, 77, 94, .12);
   border: 1px solid rgba(255, 77, 94, .35);
   color: var(--hg-red);
-  border-radius: 12px;
+  border-radius: var(--hg-radius-block);
   padding: 10px 14px;
-  font-size: 13px;
+  font-size: 0.8125rem;
+  margin-bottom: 14px;
+}
+
+.okbar {
+  background: rgba(31, 199, 155, .12);
+  border: 1px solid rgba(31, 199, 155, .4);
+  color: var(--hg-jade);
+  border-radius: var(--hg-radius-block);
+  padding: 10px 14px;
+  font-size: 0.8125rem;
   margin-bottom: 14px;
 }

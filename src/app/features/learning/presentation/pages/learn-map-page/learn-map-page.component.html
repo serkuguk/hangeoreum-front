@@ -1,9 +1,14 @@
 <div class="mapbox">
   <header class="maphead">
     <div class="maphead-row">
-      <div class="maphead-title">
-        <div class="eyebrow">{{ 'learning.map.eyebrow' | translate }}</div>
-        <h2 class="pagettl">{{ mapTitle() }}</h2>
+      <div class="maphead-heading">
+        @if (facade.map()?.units?.length) {
+          <hg-mascot class="maphead-mascot" imageSrc="assets/images/tiger-walk.webp" [size]="72" [pedestal]="false" speech="" />
+        }
+        <div class="maphead-title">
+          <div class="eyebrow">{{ 'learning.map.eyebrow' | translate }}</div>
+          <h2 class="pagettl">{{ mapTitle() }}</h2>
+        </div>
       </div>
 
       <div class="maphead-chips">
@@ -20,6 +25,7 @@
           class="hg-native-host"
           [styleClass]="currentChapterClass()"
           type="button"
+          [aria]="{'aria-pressed': !showAll()}"
           (click)="focusCurrent()"
           >{{ 'learning.map.currentChapter' | translate }}</app-button
         >
@@ -27,6 +33,7 @@
           class="hg-native-host"
           [styleClass]="allChaptersClass()"
           type="button"
+          [aria]="{'aria-pressed': showAll()}"
           (click)="showAll.set(true)"
           >{{ 'learning.map.allChapters' | translate }}</app-button
         >
@@ -35,9 +42,13 @@
 
     <div
       class="mapbar"
+      role="progressbar"
+      [attr.aria-valuenow]="progress().percent"
+      aria-valuemin="0"
+      aria-valuemax="100"
       [attr.aria-label]="progressAria()"
     >
-      <i [style.width.%]="progress().percent"></i>
+      <i [style.--hg-progress]="progress().percent"></i>
     </div>
   </header>
 
@@ -85,7 +96,7 @@
   } @else if (facade.map(); as map) {
     @if (map.units.length === 0) {
       <div class="panel emptypanel">
-        <hg-mascot [speech]="'learning.map.mascotSpeech' | translate" [size]="150" />
+        <hg-mascot imageSrc="assets/images/tiger-walk.webp" [speech]="'learning.map.mascotSpeech' | translate" [size]="150" />
         <div>
           <h3>{{ 'learning.map.emptyTitle' | translate }}</h3>
           <p>
@@ -101,15 +112,16 @@
           class="hg-native-host"
           styleClass="hg-native-button unit-row done"
           type="button"
+          [aria]="{'aria-expanded': false}"
           (click)="expand(unit.id)"
         >
-          @if (sceneUrl(i); as scene) {
-            <img [src]="scene" alt="" width="44" height="44" />
+          @if (sceneUrl(unit.title); as scene) {
+            <img [src]="scene" alt="" width="44" height="44" loading="lazy" />
           } @else {
-            <span class="n han">{{ unit.title.charAt(0) }}</span>
+            <span class="n pi pi-book" aria-hidden="true"></span>
           }
           <span class="unit-row-body">
-            <b>{{ unit.title }}</b>
+            <b>{{ unitTitle(unit, i) }}</b>
             <small>
               {{ 'learning.map.unitProgress' | translate: { progress: unitProgress(unit.lessons) } }}
               @if (unitScore(unit.lessons); as score) {

@@ -34,7 +34,8 @@ export class LoginPageComponent implements OnDestroy {
     this.facade.endLogin();
   }
 
-  submit(): void {
+  submit(event: Event): void {
+    event.preventDefault();
     this.submitted.set(true);
     if (this.facade.loading()) return;
     if (this.form().invalid()) {

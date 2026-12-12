@@ -1,4 +1,7 @@
 <div class="wrap lessonbox">
+  @let backToMapLabel = 'learning.lesson.backToMap' | translate;
+  @let exitLabel = 'learning.lesson.exit' | translate;
+
   @if (!inExercise()) {
     <div class="loopy">
       <hg-mascot3d [size]="120" [animation]="loopyAnimation()" />
@@ -14,7 +17,7 @@
       <p>{{ messageKey | translate }}</p>
       <app-button
         styleClass="hg-button hg-button--ghost"
-        [label]="'learning.lesson.backToMap' | translate"
+        [label]="backToMapLabel"
         (click)="exit()"
       />
     </div>
@@ -23,7 +26,7 @@
       <p>{{ error }}</p>
       <app-button
         styleClass="hg-button hg-button--ghost"
-        [label]="'learning.lesson.backToMap' | translate"
+        [label]="backToMapLabel"
         (click)="exit()"
       />
     </div>
@@ -46,14 +49,21 @@
           </p>
         </div>
       }
-      <div result-actions>
+      @if (facade.mistakesCount() > 0) {
         <app-button
-          styleClass="hg-button"
-          class="grow"
-          [label]="'learning.lesson.backToMap' | translate"
-          (click)="exit()"
+          result-actions
+          styleClass="hg-button hg-button--ghost"
+          [label]="'learning.lesson.practiceMistakes' | translate: { count: facade.mistakesCount() }"
+          (click)="facade.practiceMistakes()"
         />
-      </div>
+      }
+
+      <app-button
+        result-actions
+        styleClass="hg-button"
+        [label]="backToMapLabel"
+        (click)="exit()"
+      />
     </hg-session-result-card>
   } @else if (facade.current(); as exercise) {
     <div class="l-top">
@@ -61,60 +71,73 @@
         styleClass="hg-button hg-button--ghost hg-button--sm"
         class="x"
         (click)="exit()"
-        [aria]="{ 'aria-label': 'learning.lesson.exit' | translate }"
+        [aria]="{ 'aria-label': exitLabel }"
         ><span aria-hidden="true">✕</span></app-button
       >
       <div class="segs">
-        @for (done of facade.progressSegments(); track $index) {
+        @for (item of progressItems(); track $index) {
           <i
-            [class.d]="done"
-            [class.c]="!done && $index === facade.solved()"
+            [class.d]="item.done"
+            [class.c]="item.current"
           ></i>
         }
       </div>
+      @if (facade.practicing()) {
+        <span class="pill p-y">{{ "learning.lesson.practiceLabel" | translate }}</span>
+      }
+
       <span class="pill p-b">{{ facade.solved() }} / {{ facade.total() }}</span>
+      <app-button
+        styleClass="hg-button hg-button--ghost hg-button--sm"
+        class="report"
+        (click)="openReport()"
+        [aria]="{ 'aria-label': 'learning.lesson.report.open' | translate }"
+        ><i class="pi pi-flag" aria-hidden="true"></i></app-button
+      >
     </div>
 
-    <!-- Один экземпляр на все упражнения: ветка не пересоздаётся при смене упражнения -->
-    <div class="loopy loopy--exercise" [class.loopy--beside]="loopyBesideHeader()">
-      <div class="loopy__stage">
-        <hg-mascot3d [size]="110" [animation]="loopyAnimation()" />
+    <!-- Для коротких заголовков маскот остаётся рядом с вопросом. -->
+    @if (loopyBesideHeader()) {
+      <div class="loopy loopy--exercise">
+        <div class="loopy__stage">
+          <hg-mascot3d [size]="110" [animation]="loopyAnimation()" />
+        </div>
       </div>
-    </div>
+    }
 
     @switch (exercise.kind) {
-      @case ("CHOICE") {
+      @case (exerciseKind.Choice) {
         <hg-exercise-choice
           [payload]="asChoice(exercise.payload)"
           (result)="facade.answered($event)"
         />
       }
-      @case ("LISTEN_CHOICE") {
+      @case (exerciseKind.ListenChoice) {
         <hg-exercise-listen
           [payload]="asListen(exercise.payload)"
           (result)="facade.answered($event)"
         />
       }
-      @case ("WORD_ORDER") {
+      @case (exerciseKind.WordOrder) {
         <hg-exercise-word-order
           [payload]="asWordOrder(exercise.payload)"
           (result)="facade.answered($event)"
         />
       }
-      @case ("FILL_BLANK") {
+      @case (exerciseKind.FillBlank) {
         <hg-exercise-fill-blank
           [payload]="asFillBlank(exercise.payload)"
           (result)="facade.answered($event)"
         />
       }
-      @case ("MATCH_PAIRS") {
+      @case (exerciseKind.MatchPairs) {
         <hg-exercise-match
           [payload]="asMatch(exercise.payload)"
           (pairChecked)="reactToPair($event)"
           (result)="facade.answered($event)"
         />
       }
-      @case ("TYPE_WORD") {
+      @case (exerciseKind.TypeWord) {
         <hg-exercise-type
           [payload]="asType(exercise.payload)"
           (result)="facade.answered($event)"
@@ -122,25 +145,32 @@
       }
     }
 
-    @if (facade.feedback(); as feedback) {
-      @let view = feedbackView()!;
+    @if (!loopyBesideHeader()) {
+      <div class="loopy loopy--exercise loopy--after">
+        <div class="loopy__stage">
+          <hg-mascot3d [size]="110" [animation]="loopyAnimation()" />
+        </div>
+      </div>
+    }
+
+    @if (feedbackView(); as view) {
       <div
         class="fb"
-        [class.ok]="feedback.correct"
-        [class.bad]="!feedback.correct"
+        [class.ok]="view.correct"
+        [class.bad]="!view.correct"
         role="status"
       >
-        <div>{{ view.icon }}</div>
+        <i [class]="view.icon" aria-hidden="true"></i>
         <div>
           <b>{{ view.titleKey | translate }}</b>
-          @if (view.showExpected) {
-            <small
-              >{{ "learning.lesson.correctAnswer" | translate }}:
-              <span class="kr">{{ feedback.expected }}</span
-              >. {{ "learning.lesson.retryAtEnd" | translate }}</small
-            >
-          } @else if (view.showRetryOnly) {
-            <small>{{ "learning.lesson.retryAtEnd" | translate }}</small>
+          @if (!view.correct) {
+            <small>
+              @if (view.expected) {
+                {{ "learning.lesson.correctAnswer" | translate }}:
+                <span class="kr">{{ view.expected }}</span>.
+              }
+              {{ "learning.lesson.retryAtEnd" | translate }}
+            </small>
           }
         </div>
         <app-button
@@ -151,12 +181,12 @@
         />
       </div>
     }
-  } @else if (facade.saveError()) {
+  } @else if (saveErrorView(); as view) {
     <div class="panel loadpanel" role="alert" aria-live="polite">
-      <p>{{ "learning.lesson.saveError" | translate }}</p>
+      <p>{{ view.messageKey | translate }}</p>
       <app-button
         styleClass="hg-button"
-        [label]="'common.retry' | translate"
+        [label]="view.actionKey | translate"
         (click)="facade.retryFinish()"
       />
     </div>
@@ -168,7 +198,50 @@
 
   <app-dialog
     [closeAriaLabel]="'common.closeDialog' | translate"
-    [header]="'learning.lesson.exit' | translate"
+    [header]="'learning.lesson.report.title' | translate"
+    [visible]="reportOpen()"
+    [closable]="!reportSending()"
+    (visibleChange)="$event || closeReport()"
+  >
+
+    @if (reportSent()) {
+      <p role="status">{{ "learning.lesson.report.sent" | translate }}</p>
+    } @else {
+      <p>{{ "learning.lesson.report.hint" | translate }}</p>
+      <app-textarea [label]="'learning.lesson.report.label' | translate" [formField]="reportField" />
+
+      @if (reportError()) {
+        <p class="report-error" role="alert">{{ "learning.lesson.report.error" | translate }}</p>
+      }
+
+    }
+
+    <div dialogActions>
+
+      @if (reportSent()) {
+        <app-button styleClass="hg-button" [label]="'common.close' | translate" (click)="closeReport()" />
+      } @else {
+        <app-button
+          styleClass="hg-button"
+          [label]="'learning.lesson.report.send' | translate"
+          [loading]="reportSending()"
+          [disabled]="!canSendReport()"
+          (click)="sendReport()"
+        />
+        <app-button
+          styleClass="hg-button hg-button--ghost"
+          [label]="'common.cancel' | translate"
+          [disabled]="reportSending()"
+          (click)="closeReport()"
+        />
+      }
+
+    </div>
+  </app-dialog>
+
+  <app-dialog
+    [closeAriaLabel]="'common.closeDialog' | translate"
+    [header]="exitLabel"
     [visible]="exitConfirmOpen()"
     (visibleChange)="exitConfirmOpen.set($event)"
   >

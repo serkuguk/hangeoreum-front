@@ -26,9 +26,9 @@ export class StoryPageComponent implements OnInit {
     const story = this.facade.story();
     return [
       ...(this.facade.hasVideo() ? [{value: StoryMode.WATCH, label: '▶ ' + this.translate.instant('learning.story.watch')}] : []),
-      {value: StoryMode.READ, label: '📖 ' + this.translate.instant('learning.story.read')},
+      {value: StoryMode.READ, label: this.translate.instant('learning.story.read')},
       ...((story?.clip?.audioUrl || this.facade.hasVideo())
-        ? [{value: StoryMode.LISTEN, label: '🎧 ' + this.translate.instant('learning.story.listen')}]
+        ? [{value: StoryMode.LISTEN, label: this.translate.instant('learning.story.listen')}]
         : []),
     ];
   });
@@ -36,7 +36,8 @@ export class StoryPageComponent implements OnInit {
 
   readonly loopyAnimation = computed<MascotAnimation>(() => {
     if (this.facade.completed()) return 'celebrate';
-    return this.facade.completionError() ? 'sad' : 'wave';
+    if (this.facade.completionError()) return 'sad';
+    return this.facade.mode() === StoryMode.LISTEN ? 'listen' : 'read';
   });
 
   readonly isWatchMode = computed(() => this.facade.mode() === StoryMode.WATCH);

@@ -1,0 +1,65 @@
+<h2 class="pagettl">{{ 'admin.reports.title' | translate }}</h2>
+<p class="pagesub">{{ 'admin.reports.subtitle' | translate }}</p>
+
+<div class="toolbar" role="group" [attr.aria-label]="'admin.reports.tabsAria' | translate">
+  <app-button [label]="'admin.reports.open' | translate" [styleClass]="tabClass(statuses.Open)" (click)="showStatus(statuses.Open)" />
+  <app-button [label]="'admin.reports.resolved' | translate" [styleClass]="tabClass(statuses.Resolved)" (click)="showStatus(statuses.Resolved)" />
+</div>
+
+@if (error()) {
+  <div class="errbar" role="alert">{{ error() }}</div>
+}
+
+<div class="panel scroll">
+  <table class="atable">
+    <thead>
+      <tr>
+        <th>{{ 'admin.reports.date' | translate }}</th>
+        <th>{{ 'admin.reports.lesson' | translate }}</th>
+        <th>{{ 'admin.reports.message' | translate }}</th>
+        <th>{{ 'admin.reports.author' | translate }}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (report of rows(); track report.id) {
+        <tr>
+          <td class="nowrap">{{ report.createdAt | date: 'dd-MM-yyyy HH:mm' }}</td>
+          <td>
+            <a [routerLink]="['/admin/course/lessons', report.lessonId]">
+              {{ report.lessonTitle ?? ('admin.reports.deletedLesson' | translate) }}
+            </a>
+
+            @if (report.exercisePosition !== null) {
+              <div class="muted">
+                {{ 'admin.reports.exercise' | translate: {position: report.exercisePosition} }}
+
+                @if (report.kindKey) {
+                  · {{ report.kindKey | translate }}
+                }
+
+              </div>
+            }
+
+          </td>
+          <td class="message">{{ report.message }}</td>
+          <td>{{ report.userEmail ?? ('admin.reports.deletedUser' | translate) }}</td>
+          <td class="nowrap">
+            <app-button [label]="toggleLabelKey() | translate" [loading]="busyId() === report.id"
+                        (click)="toggle(report)" styleClass="hg-button hg-button--secondary hg-button--sm" />
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="empty">{{ 'admin.reports.empty' | translate }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (totalPages() > 1) {
+    <app-pagination [rows]="pageSize" [first]="page() * pageSize" [totalRecords]="total()"
+                    [attr.aria-label]="'admin.reports.pagination' | translate" (pageChange)="goToPage($event.page ?? 0)" />
+  }
+
+</div>

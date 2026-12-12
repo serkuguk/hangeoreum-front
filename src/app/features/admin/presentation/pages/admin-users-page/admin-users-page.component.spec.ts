@@ -75,7 +75,7 @@ describe('AdminUsersPageComponent actions', () => {
   it('requires confirmation before changing USER to EDITOR and restores the selection on cancel', () => {
     api.patchUser.mockReturnValue(of({...user, role: 'EDITOR'}));
     component.openRoleAction(user, 'EDITOR');
-    expect(component.actionMessage()).toContain('EDITOR');
+    expect(component.actionMessage()).toContain('Редактор');
     expect(api.patchUser).not.toHaveBeenCalled();
     component.closeAction();
     expect(component.selectedRoles()[user.id]).toBeUndefined();
@@ -117,7 +117,25 @@ describe('AdminUsersPageComponent actions', () => {
     component.openAction(user, 'delete');
     component.confirmAction();
     expect(component.page()).toBe(0);
-    expect(api.users).toHaveBeenLastCalledWith('', 0);
+    expect(api.users).toHaveBeenLastCalledWith({search: '', role: null, active: null, pro: null}, 0);
     expect(component.action()).toBeNull();
+  });
+
+  it('maps the tri-state filters to API params, resets the page and keeps list-only fields after a patch', () => {
+    component.page.set(2);
+    component.onPlanFilter('YES');
+    component.onStatusFilter('NO');
+    component.onRoleFilter('EDITOR');
+    expect(component.page()).toBe(0);
+    expect(api.users).toHaveBeenLastCalledWith({search: '', role: 'EDITOR', active: false, pro: true}, 0);
+    component.onPlanFilter('ANY');
+    component.onRoleFilter('ANY');
+    expect(api.users).toHaveBeenLastCalledWith({search: '', role: null, active: false, pro: null}, 0);
+
+    component.users.set([{...user, isPro: true, lastSeenAt: '2026-12-01T10:00:00Z'}]);
+    api.patchUser.mockReturnValue(of({...user, isActive: false}));
+    component.openAction(component.users()[0], 'status');
+    component.confirmAction();
+    expect(component.users()[0]).toMatchObject({isActive: false, isPro: true, lastSeenAt: '2026-12-01T10:00:00Z'});
   });
 });

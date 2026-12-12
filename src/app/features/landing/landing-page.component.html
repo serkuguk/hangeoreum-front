@@ -1,38 +1,79 @@
+<main>
 <div class="land-hero">
   <div class="ghost kr">{{ "landing.brand" | translate }}</div>
-  <div class="eyebrow">{{ "landing.brandName" | translate }}</div>
-  <h1>{{ "landing.hero.title" | translate }}</h1>
-  <p>{{ "landing.hero.subtitle" | translate }}</p>
-  <div class="btns">
-    <a class="cta" routerLink="/auth/register">{{
-      "landing.hero.startFree" | translate
-    }}</a>
-    <a class="ghostbtn" routerLink="/auth/login">{{
-      "landing.hero.hasAccount" | translate
-    }}</a>
+
+  <div class="land-hero__copy">
+    <div class="eyebrow">{{ "landing.brandName" | translate }}</div>
+    <h1>{{ "landing.hero.title" | translate }}</h1>
+    <p>{{ "landing.hero.subtitle" | translate }}</p>
+    <div class="btns">
+      <a class="cta" routerLink="/auth/register">{{
+        "landing.hero.startFree" | translate
+      }}</a>
+      <a class="ghostbtn" routerLink="/auth/login">{{
+        "landing.hero.hasAccount" | translate
+      }}</a>
+    </div>
+    <div class="proverb kr">
+      {{ "landing.proverb.korean" | translate
+      }}<small>{{ "landing.proverb.translation" | translate }}</small>
+    </div>
   </div>
-  <div class="proverb kr">
-    {{ "landing.proverb.korean" | translate
-    }}<small>{{ "landing.proverb.translation" | translate }}</small>
-  </div>
+
+  <section class="demo" [attr.aria-label]="'landing.demo.label' | translate">
+    <div class="eyebrow">{{ "landing.demo.eyebrow" | translate }}</div>
+
+    <div class="demo__word">
+      <div>
+        <div class="demo__hangul han" lang="ko">{{ demoWord }}</div>
+        <div class="demo__roman">{{ demoRoman }}</div>
+      </div>
+      <hg-audio-button [text]="demoWord" />
+    </div>
+
+    <p class="demo__question">{{ "landing.demo.question" | translate }}</p>
+
+    <div class="demo__options">
+      @for (view of demoViews(); track view.option.label) {
+        <app-button
+          class="hg-native-host"
+          type="button"
+          [styleClass]="view.styleClass"
+          [disabled]="answered()"
+          (click)="pick(view.option)"
+        >{{ view.option.label | translate }}</app-button>
+      }
+    </div>
+
+    <div class="demo__feedback" aria-live="polite">
+      @if (answered()) {
+        <p [class.is-right]="answeredRight()">
+          @if (answeredRight()) {
+            {{ "landing.demo.right" | translate }}
+          } @else {
+            {{ "landing.demo.wrong" | translate }}
+          }
+        </p>
+        <a class="demo__next" routerLink="/auth/register">{{
+          "landing.demo.next" | translate
+        }}</a>
+      }
+    </div>
+  </section>
 </div>
 
 <div class="wrap">
-  <h2 class="secttl">{{ "landing.featuresHeading" | translate }}</h2>
-  <p class="secsub">{{ "landing.featuresSubheading" | translate }}</p>
-  <div class="feat3">
-    @for (feature of features; track feature.title) {
-      <div class="panel feat">
-        <div class="ghost kr">{{ feature.ghost }}</div>
-        <div class="ic" [class]="'ic c-' + feature.color">
-          {{ feature.icon }}
-        </div>
-        <h3>{{ feature.title | translate }}</h3>
-        <p>{{ feature.text | translate }}</p>
-        <div class="src">{{ feature.src | translate }}</div>
-      </div>
+  <h2 class="secttl">{{ "landing.stepsHeading" | translate }}</h2>
+  <p class="secsub">{{ "landing.stepsSubheading" | translate }}</p>
+  <ol class="steps">
+    @for (step of steps; track step.title) {
+      <li class="step">
+        <span class="step__glyph han" lang="ko" aria-hidden="true">{{ step.glyph }}</span>
+        <h3>{{ step.title | translate }}</h3>
+        <p>{{ step.text | translate }}</p>
+      </li>
     }
-  </div>
+  </ol>
 
   <h2 class="secttl">{{ "landing.pricing.heading" | translate }}</h2>
   <p class="secsub">{{ "landing.pricing.subheading" | translate }}</p>
@@ -73,7 +114,10 @@
       }}</a>
     </div>
   </div>
+</div>
+</main>
 
+<footer class="wrap">
   <div class="land-foot">
     <span>© {{ year }} {{ "landing.brandName" | translate }}</span
     ><span class="land-foot__links">
@@ -81,4 +125,4 @@
       <a routerLink="/privacy">{{ "landing.footer.privacy" | translate }}</a>
     </span>
   </div>
-</div>
+</footer>

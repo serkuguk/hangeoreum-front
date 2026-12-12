@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+.chart {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.title {
+  font-size: .8125rem;
+  color: var(--hg-muted);
+}
+
+.total {
+  font-size: 1.25rem;
+  color: var(--hg-text);
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 120px;
+  border-bottom: 1px solid var(--hg-line);
+}
+
+.max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: .6875rem;
+  color: var(--hg-muted);
+  pointer-events: none;
+}
+
+.slot {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  cursor: default;
+}
+
+.bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--hg-route);
+  opacity: .75;
+
+  &.active {
+    opacity: 1;
+  }
+}
+
+.tooltip {
+  position: absolute;
+  top: -.25rem;
+  right: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--hg-card);
+  color: var(--hg-text);
+  font-size: .75rem;
+  pointer-events: none;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .375rem;
+  font-size: .6875rem;
+  color: var(--hg-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

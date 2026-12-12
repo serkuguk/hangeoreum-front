@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
-import {RouterLink, RouterOutlet} from '@angular/router';
+import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
 import {AuthFacade} from '@features/identity/application/facades/auth.facade';
 import {PaywallDialogComponent} from '@features/billing/presentation/paywall-dialog/paywall-dialog.component';
 import {ButtonComponent} from 'springest';
@@ -10,10 +10,11 @@ import {HgSidebarComponent} from '@shared/components/sidebar/hg-sidebar.componen
 
 @Component({
   selector: 'hg-main-layout',
-  imports: [RouterOutlet, RouterLink, HgSidebarComponent, PaywallDialogComponent, ButtonComponent, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, HgSidebarComponent, PaywallDialogComponent, ButtonComponent, TranslatePipe],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'(document:keydown.escape)': 'menuOpen.set(false)'},
 })
 export class MainLayoutComponent {
   readonly facade = inject(AuthFacade);
@@ -26,10 +27,10 @@ export class MainLayoutComponent {
   readonly initial = computed(() => this.facade.user()?.name?.charAt(0)?.toUpperCase() ?? '?');
 
   readonly nav = [
-    {link: '/dashboard', label: 'navigation.dashboard', icon: 'pi-home'},
+    {link: '/dashboard', label: 'navigation.dashboard', mobileLabel: 'navigation.home', icon: 'pi-home'},
     {link: '/learn', label: 'navigation.learn', icon: 'pi-map'},
-    {link: '/review', label: 'navigation.review', icon: 'pi-refresh'},
-    {link: '/immerse', label: 'navigation.immerse', icon: 'pi-play-circle'},
+    {link: '/review', label: 'navigation.review', mobileLabel: 'navigation.repetition', icon: 'pi-refresh'},
+    {link: '/immerse', label: 'navigation.immerse', mobileLabel: 'navigation.video', icon: 'pi-play-circle'},
     {link: '/vocabulary', label: 'navigation.vocabulary', icon: 'pi-book'},
   ];
 

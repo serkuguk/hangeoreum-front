@@ -1,12 +1,12 @@
-:host { display: block; }
+:host {
+  display: block;
+}
 
 .lessonbox {
   max-width: var(--hg-content-lesson);
 }
 
-// Лупи: в загрузке/итоге — по центру сверху; в упражнении — отдельной строкой
-// справа между планкой прогресса и блоком урока. Без отрицательных отступов:
-// у шести упражнений шапки разной высоты, любой нахлёст где-то съезжает.
+// A dedicated row keeps the tiger clear of prompts and answers for all six exercise kinds.
 .loopy {
   position: relative;
   width: 120px;
@@ -17,47 +17,41 @@
 
 .loopy--exercise {
   width: 110px;
-  // Холст 110px, сам Лупи 80px (поля по 15px сверху/снизу): строка по высоте
-  // модели, пустые поля холста выходят за неё, чтобы зазоры были видимыми 0.5rem.
-  height: 80px;
-  // Планка прогресса по центру шапки (44px) — до её низа 18px пустоты;
-  // поднимаем строку на них, чтобы от линии до головы было 0.5rem.
-  margin: -18px 0 0.5rem auto;
-}
-
-// Выбор/аудирование: справа от слова задания пусто — Лупи встаёт туда,
-// строка не занимает места, и карточки поднимаются под шапку.
-.loopy--beside {
   height: 0;
-  margin: 0 0 0 auto;
-
-  .loopy__stage {
-    // Ноги на 0.5rem выше карточек: шапка задания (подпись + слово + романизация
-    // + отступ) ≈ 143px, модель 80px, поле холста 15px → 143 − 8 − 80 − 15 = 40px.
-    // ponytail: число под шапку «выбери перевод»; поменяется шапка — пересчитать.
-    top: 40px;
-  }
+  margin: 0 0 var(--hg-space-2) auto;
 }
 
-// absolute, а не margin-top: отрицательный margin схлопывался с родителем
-// и поднимал всю строку — Лупи наезжал на шапку задания.
 .loopy__stage {
   position: absolute;
-  top: -15px;
+  top: calc(100% + var(--hg-space-6));
   left: 0;
-  width: 110px;
+  width: 100%;
   height: 110px;
 }
 
-// На телефоне лишняя строка съедает место под задание.
+.loopy--after {
+  height: 110px;
+  margin: var(--hg-space-4) 0 0 auto;
+
+  .loopy__stage {
+    position: relative;
+    top: auto;
+    left: auto;
+    height: 100%;
+  }
+}
+
 @media (max-width: 767px) {
   .loopy--exercise {
-    display: none;
+    width: 88px;
   }
 
-  // Лупи скрыт — зазор под планкой возвращаем.
-  .lessonbox .l-top {
-    margin-bottom: var(--hg-space-6);
+  .loopy--after {
+    height: 88px;
+  }
+
+  .loopy__stage {
+    height: 88px;
   }
 }
 
@@ -66,7 +60,9 @@
   padding: 40px;
   color: var(--hg-text-muted);
 
-  p { margin-bottom: 16px; }
+  p {
+    margin-bottom: 16px;
+  }
 }
 
 .l-top {
@@ -79,7 +75,7 @@
     background: none;
     border: none;
     color: var(--hg-text-muted);
-    font-size: 22px;
+    font-size: 1.375rem;
     min-width: var(--hg-touch-min);
     min-height: var(--hg-touch-min);
     cursor: pointer;
@@ -97,8 +93,14 @@
     border-radius: var(--hg-radius-pill-new);
     background: var(--hg-surface-muted);
 
-    &.d { background: var(--hg-success); }
-    &.c { background: var(--hg-route); box-shadow: 0 0 10px var(--hg-route-soft); }
+    &.d {
+      background: var(--hg-success);
+    }
+
+    &.c {
+      background: var(--hg-route);
+      box-shadow: 0 0 10px var(--hg-route-soft);
+    }
   }
 }
 
@@ -112,21 +114,33 @@
   align-items: center;
   gap: var(--hg-space-3);
 
-  b { font-size: var(--hg-fs-md); }
-  small { color: var(--hg-text-muted); display: block; margin-top: 2px; font-size: var(--hg-fs-sm); }
+  b {
+    font-size: var(--hg-fs-md);
+  }
+
+  small {
+    color: var(--hg-text-muted);
+    display: block;
+    margin-top: 2px;
+    font-size: var(--hg-fs-sm);
+  }
 
   &.ok {
     background: var(--hg-success-soft);
     border: 1px solid var(--hg-success);
 
-    b { color: var(--hg-success); }
+    b {
+      color: var(--hg-success);
+    }
   }
 
   &.bad {
     background: var(--hg-danger-soft);
     border: 1px solid var(--hg-danger);
 
-    b { color: var(--hg-danger); }
+    b {
+      color: var(--hg-danger);
+    }
   }
 
   // Раскраска — через variant у hg-button: эти правила попадают на host-элемент,
@@ -159,4 +173,9 @@
   flex-wrap: wrap;
   justify-content: center;
   margin-bottom: var(--hg-space-4);
+}
+
+.report-error {
+  color: var(--hg-danger);
+  font-size: .8125rem;
 }

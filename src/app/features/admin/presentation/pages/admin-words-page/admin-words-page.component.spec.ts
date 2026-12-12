@@ -18,7 +18,7 @@ describe('AdminWords image saving', () => {
   let component: AdminWordsPageComponent;
   let api: {
     words: jest.Mock; topics: jest.Mock; createWord: jest.Mock;
-    updateWord: jest.Mock; uploadWordMedia: jest.Mock;
+    updateWord: jest.Mock; uploadWordMedia: jest.Mock; deleteWord: jest.Mock; importWords: jest.Mock;
   };
   let createPreview: jest.Mock;
   let revokePreview: jest.Mock;
@@ -32,6 +32,8 @@ describe('AdminWords image saving', () => {
       createWord: jest.fn().mockReturnValue(of(word)),
       updateWord: jest.fn().mockReturnValue(of(word)),
       uploadWordMedia: jest.fn().mockReturnValue(of({...word, imageUrl: '/uploads/new.png'})),
+      deleteWord: jest.fn().mockReturnValue(of(void 0)),
+      importWords: jest.fn().mockReturnValue(of({created: 1, skipped: 0})),
     };
     createPreview = jest.fn().mockReturnValue('blob:preview-1');
     revokePreview = jest.fn();
@@ -309,5 +311,43 @@ describe('AdminWords image saving', () => {
     component.words.set([{...word, imageUrl: '/uploads/replacement.png'}]);
     fixture.detectChanges();
     expect(thumbnail.getAttribute('src')).toBe('/uploads/replacement.png');
+  });
+
+  it('sends topic and missing-media filters and resets to the first page', () => {
+    component.page.set(3);
+    component.onTopicFilter('topic-1');
+    component.onMediaFilter('NO_AUDIO');
+    expect(component.page()).toBe(0);
+    expect(api.words).toHaveBeenLastCalledWith(
+      {search: '', topicId: 'topic-1', missingAudio: true, missingImage: false}, 0);
+    component.onTopicFilter('ANY');
+    component.onMediaFilter('NO_IMAGE');
+    expect(api.words).toHaveBeenLastCalledWith(
+      {search: '', topicId: null, missingAudio: false, missingImage: true}, 0);
+  });
+
+  it('deletes only after confirming in the dialog and keeps it open on failure', () => {
+    component.remove(word);
+    expect(api.deleteWord).not.toHaveBeenCalled();
+    api.deleteWord.mockReturnValueOnce(throwError(() => new Error('409')));
+    component.confirmDelete();
+    expect(component.deleteTarget()).toBe(word);
+    expect(component.deleteError()).toBeTruthy();
+    component.confirmDelete();
+    expect(api.deleteWord).toHaveBeenLastCalledWith('word-1');
+    expect(component.deleteTarget()).toBeNull();
+  });
+
+  it('previews a CSV and imports only its valid rows', async () => {
+    const content = 'hangul,romanization,translation\n물,mul,вода\n,x,y';
+    // jsdom's File has no text()
+    const csv = Object.assign(new File([content], 'words.csv', {type: 'text/csv'}), {text: () => Promise.resolve(content)});
+    await component.onCsvPicked([csv]);
+    expect(component.importPreview()?.rows).toHaveLength(1);
+    expect(component.importIssues()).toHaveLength(1);
+    component.confirmImport();
+    expect(api.importWords).toHaveBeenCalledWith([expect.objectContaining({hangul: '물', translation: 'вода'})]);
+    expect(component.importPreview()).toBeNull();
+    expect(component.importResult()).toEqual({created: 1, skipped: 0});
   });
 });

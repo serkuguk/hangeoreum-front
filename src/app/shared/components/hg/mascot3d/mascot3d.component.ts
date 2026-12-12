@@ -7,25 +7,19 @@ import type {MascotScene} from './mascot3d.scene';
 
 export const MASCOT_CLIPS = {
   idle: 'Idle', wave: 'Wave', walk: 'Walk', point: 'Point', celebrate: 'Celebrate', sad: 'Sad',
-  think: 'Wave', happy: 'Celebrate',
+  think: 'Think', happy: 'Happy', read: 'Read', listen: 'Listen',
 } as const;
 export type MascotAnimation = keyof typeof MASCOT_CLIPS;
 
-/**
- * Эмоции-позы: клип играется один раз и замирает на кадре (build_loopy.py, 48 кадров,
- * кадр f = (f-1)/47): think = Wave 24 — лапка у лица (в Point рука уходит в сторону),
- * happy = Celebrate 24 — лапки у щёк, sad = Sad 24 — голова опущена.
- * Sad в цикле читался бы как кивок «да».
- */
-const frame = (f: number): number => (f - 1) / 47;
+/** Emotional clips hold their matching static pose halfway through the clip. */
 const MASCOT_HOLDS: Partial<Record<MascotAnimation, number>> = {
-  think: frame(24), happy: frame(24), sad: frame(24),
+  think: 0.5, happy: 0.5, sad: 0.5,
 };
 
-/** 2D-кадр с той же эмоцией, пока грузится 3D (или если WebGL недоступен). */
+/** Matching tiger pose while loading or when WebGL is unavailable. */
 const MASCOT_FALLBACKS: Record<MascotAnimation, string> = {
-  idle: 'neutral', wave: 'hello', walk: 'neutral', point: 'pointing', celebrate: 'happy', sad: 'sad',
-  think: 'thinking', happy: 'happy',
+  idle: 'idle', wave: 'welcome', walk: 'walk', point: 'point', celebrate: 'victory', sad: 'sad',
+  think: 'think', happy: 'happy', read: 'read', listen: 'listen',
 };
 
 @Component({
@@ -42,7 +36,7 @@ const MASCOT_FALLBACKS: Record<MascotAnimation, string> = {
   },
 })
 export class Mascot3dComponent implements OnDestroy {
-  readonly src = input('assets/zanmang-loopy/3d/zanmang_loopy.glb');
+  readonly src = input('assets/images/tiger.glb');
   /** Пустая строка — кадр подбирается по `animation`. */
   readonly fallbackSrc = input('');
   readonly animation = input<MascotAnimation>('idle');
@@ -50,10 +44,11 @@ export class Mascot3dComponent implements OnDestroy {
   readonly allowRotation = input(false, {transform: booleanAttribute});
   readonly loaded = signal(false);
   readonly reducedMotion = signal(false);
+  readonly staticFallback = computed(() => this.reducedMotion() && !this.allowRotation());
   readonly position = signal({x: 0, y: 0});
   readonly displaySize = signal(240);
   readonly fallback = computed(() =>
-    this.fallbackSrc() || `assets/zanmang-loopy/2d/${MASCOT_FALLBACKS[this.animation()]}.webp`);
+    this.fallbackSrc() || `assets/images/tiger-${MASCOT_FALLBACKS[this.animation()]}.webp`);
   readonly translation = computed(() => `translate(${this.position().x}px, ${this.position().y}px)`);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -91,13 +86,15 @@ export class Mascot3dComponent implements OnDestroy {
     });
     effect(() => {
       const src = this.src();
-      if (this.initialized()) untracked(() => void this.load(src));
+      const staticFallback = this.staticFallback();
+      if (this.initialized() && !staticFallback) untracked(() => void this.load(src));
     });
     effect(() => {
       const visible = this.visible();
       const reduced = this.reducedMotion();
       const src = this.src();
-      if (visible && this.initialized() && !this.scene) untracked(() => void this.load(src));
+      const staticFallback = this.staticFallback();
+      if (visible && this.initialized() && !staticFallback && !this.scene) untracked(() => void this.load(src));
       this.scene?.setMotion(visible && !reduced);
     });
     effect(() => {

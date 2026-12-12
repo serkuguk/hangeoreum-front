@@ -2,7 +2,7 @@ import {TestBed} from '@angular/core/testing';
 import {provideHttpClient} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {JwtHelperService} from '@auth0/angular-jwt';
-import {AuthService} from './auth.service';
+import {AuthService, SessionNotice} from './auth.service';
 import {AuthTokenStorageService} from '@core/services/auth-token-storage.service';
 import {ENV} from '@core/tokens/environment.token';
 
@@ -50,6 +50,85 @@ describe('AuthService', () => {
     expect(requests.length).toBe(1);
     requests[0].flush({accessToken: 'new-token', user});
     expect(localStorage.getItem('access_token')).toBe('new-token');
+  });
+
+  it('clears locally immediately, cancels refresh, and persists failed logout across reload', () => {
+    localStorage.setItem('access_token', 'old');
+    service.refreshAccessToken().subscribe({error: () => {}});
+    const refresh = http.expectOne('/api/v1/auth/refresh');
+    service.logout().subscribe();
+    const logout = http.expectOne('/api/v1/auth/logout');
+    expect(refresh.cancelled).toBe(true);
+    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(service.currentUser()).toBeNull();
+    logout.flush(null, {status: 503, statusText: 'Unavailable'});
+    expect(service.sessionNotice()).toBe(SessionNotice.LogoutFailed);
+
+    const reloaded = TestBed.runInInjectionContext(() => new AuthService());
+    reloaded.refreshAccessToken().subscribe({error: () => {}});
+    reloaded.refreshAccessToken(true).subscribe({error: () => {}});
+    http.expectNone('/api/v1/auth/refresh');
+    expect(reloaded.sessionNotice()).toBe(SessionNotice.LogoutFailed);
+
+    reloaded.logout().subscribe();
+    http.expectOne('/api/v1/auth/logout').flush(null);
+    expect(reloaded.sessionNotice()).toBe(SessionNotice.SignedOut);
+  });
+
+  it('cancels old refresh when a new login starts and keeps the new session', () => {
+    service.refreshAccessToken().subscribe({error: () => {}});
+    const refresh = http.expectOne('/api/v1/auth/refresh');
+    service.login('new@user.test', 'password').subscribe();
+    expect(refresh.cancelled).toBe(true);
+    http.expectOne('/api/v1/auth/login').flush({accessToken: 'new-login', user});
+    expect(localStorage.getItem('access_token')).toBe('new-login');
+    expect(service.sessionNotice()).toBeNull();
+  });
+
+  it('waits for pending cookie logout before a new login', () => {
+    service.logout().subscribe();
+    const logout = http.expectOne('/api/v1/auth/logout');
+    service.login('new@user.test', 'password').subscribe();
+    http.expectNone('/api/v1/auth/login');
+    logout.flush(null, {status: 503, statusText: 'Unavailable'});
+    http.expectOne('/api/v1/auth/login').flush({accessToken: 'new-login', user});
+    expect(localStorage.getItem('access_token')).toBe('new-login');
+    expect(service.sessionNotice()).toBeNull();
+  });
+
+  it('persists refresh refusal after failure and recovers only on explicit retry', () => {
+    service.refreshAccessToken().subscribe({error: () => {}});
+    http.expectOne('/api/v1/auth/refresh').flush(null, {status: 503, statusText: 'Unavailable'});
+    const reloaded = TestBed.runInInjectionContext(() => new AuthService());
+    reloaded.refreshAccessToken().subscribe({error: () => {}});
+    http.expectNone('/api/v1/auth/refresh');
+    reloaded.refreshAccessToken(true).subscribe();
+    http.expectOne('/api/v1/auth/refresh').flush({accessToken: 'recovered', user});
+    expect(reloaded.sessionNotice()).toBeNull();
+    expect(localStorage.getItem('access_token')).toBe('recovered');
+  });
+
+  it('rejects a stale response even before the cross-tab storage event is delivered', () => {
+    const errors: unknown[] = [];
+    service.refreshAccessToken().subscribe({error: error => errors.push(error)});
+    const refresh = http.expectOne('/api/v1/auth/refresh');
+    localStorage.setItem('auth_session_version', 'other-tab-session');
+    localStorage.setItem('access_token', 'other-tab-token');
+    refresh.flush({accessToken: 'stale-token', user});
+    expect(errors).toHaveLength(1);
+    expect(localStorage.getItem('access_token')).toBe('other-tab-token');
+  });
+
+  it('cancels pending auth when another tab changes session', () => {
+    service.refreshAccessToken().subscribe({error: () => {}});
+    const refresh = http.expectOne('/api/v1/auth/refresh');
+    localStorage.setItem('auth_session_version', 'other-tab-session');
+    localStorage.setItem('auth_refresh_blocked', SessionNotice.SignedOut);
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'auth_session_version', storageArea: localStorage, newValue: 'other-tab-session',
+    }));
+    expect(refresh.cancelled).toBe(true);
+    expect(service.sessionNotice()).toBe(SessionNotice.SignedOut);
   });
 
   it('запрашивает восстановление пароля с правильным телом', () => {

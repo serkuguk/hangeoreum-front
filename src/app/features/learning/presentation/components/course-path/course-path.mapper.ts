@@ -3,13 +3,37 @@ type UnitNode = CoursePathInput['units'][number];
 type LessonNode = UnitNode['lessons'][number];
 import {ChapterState, CourseChapter, CourseNode, CourseNodeState} from './course-path.model';
 
-// ponytail: статический маппинг сцен первого курса по позиции юнита;
-// серверное поле situation появится вместе с read model из lessons plan
-const CHAPTER_SCENES = ['intro', 'cafe', 'metro', 'shop', 'home', 'university'];
+// ponytail: recognise explicit themes in titles until the API supplies a scene key;
+// unknown themes keep the neutral lesson-type icon instead of guessing by position.
+const CHAPTER_SCENES: Array<[RegExp, string]> = [
+  [/приветств|знакомств|인사|greeting|introduction/iu, 'intro'],
+  [/кафе|кофейн|카페|café|\bcafe\b/iu, 'cafe'],
+  [/метро|지하철|\bmetro\b|\bsubway\b/iu, 'metro'],
+  [/магазин|покупк|가게|쇼핑|\bshop(?:ping)?\b/iu, 'shop'],
+  [/(?:^|[^\p{L}])(?:дом|дома|집|home)(?:$|[^\p{L}])/iu, 'home'],
+  [/университет|대학교|\buniversity\b/iu, 'university'],
+];
+const LESSON_ICONS = {
+  ALPHABET: 'pi pi-language', GRAMMAR: 'pi pi-list', LESSON: 'pi pi-book', STORY: 'pi pi-play',
+} as const;
+type Translate = (key: string, params?: Record<string, unknown>) => string;
 
-export function chapterSceneUrl(unitIndex: number): string | null {
-  const scene = CHAPTER_SCENES[unitIndex];
+export function chapterSceneUrl(title: string): string | null {
+  const scene = CHAPTER_SCENES.find(([theme]) => theme.test(title))?.[1];
   return scene ? `assets/illustrations/chapters/${scene}.svg` : null;
+}
+
+export function lessonTypeIcon(type: LessonNode['type']): string {
+  return LESSON_ICONS[type];
+}
+
+/** Strip only a chapter/unit prefix, keeping numbers belonging to the actual topic. */
+export function chapterTitle(title: string, index: number, translate: Translate, done = false): string {
+  const prefix = /^(?:глава|юнит|chapter|unit)\s+(\d+)(?:\s*[·:—–.\-]\s*|\s*$)/iu.exec(title.trim());
+  const topic = (prefix ? title.trim().slice(prefix[0].length) : title).trim();
+  const number = prefix ? Number(prefix[1]) : index + 1;
+  const key = topic ? (done ? 'chapterDone' : 'chapter') : (done ? 'chapterNumberDone' : 'chapterNumber');
+  return translate(`learning.map.${key}`, {number, title: topic.toLocaleUpperCase('ru')});
 }
 
 export interface CoursePathView {
@@ -29,12 +53,14 @@ export function toCoursePath(map: CoursePathInput | null, translate: (key: strin
   if (!map) return {chapters: [], nodes: []};
 
   const chapters = map.units.map((unit, index) => chapterOf(unit, index, translate));
-  const all = map.units.flatMap((unit, unitIndex) =>
-    unit.lessons.map((lesson, i) => nodeOf(lesson, unit, i === 0 ? unitIndex : null, translate)));
+  const all = map.units.flatMap(unit =>
+    unit.lessons.map(lesson => nodeOf(lesson, unit, translate)));
 
   // Первый доступный урок — единственный «current», остальные доступные идут как «bonus».
   const currentId = all.find(node => node.state === 'available')?.id;
-  const nodes = takeWindow(all, all.findIndex(node => node.state === 'available'), limit)
+  const nextIndex = all.findIndex(node => node.state === 'available');
+  const windowIndex = nextIndex >= 0 ? nextIndex : all.findIndex(node => node.state === CourseNodeState.PRO);
+  const nodes = takeWindow(all, windowIndex, limit)
     .map(node => ({...node, state: settle(node, currentId)}));
 
   const used = new Set(nodes.map(node => node.chapterId));
@@ -57,8 +83,8 @@ function chapterOf(unit: UnitNode, index: number, translate: (key: string, param
   const done = unit.lessons.every(l => l.status === 'COMPLETED');
   return {
     id: unit.id,
-    title: translate(done ? 'learning.map.chapterDone' : 'learning.map.chapter', {number: index + 1, title: unit.title.toUpperCase()}),
-    icon: chapterSceneUrl(index),
+    title: chapterTitle(unit.title, index, translate, done),
+    icon: chapterSceneUrl(unit.title),
     state: chapterState(unit, done),
     // ponytail: TEST OUT ждёт бэкенда — плашку рисуем, когда в CourseMap появится флаг
   };
@@ -69,16 +95,16 @@ function chapterState(unit: UnitNode, done: boolean): CourseChapter['state'] {
   return unit.lessons.some(l => l.status !== 'LOCKED') ? ChapterState.CURRENT : ChapterState.LOCKED;
 }
 
-/** `sceneIndex` не null только у первого урока главы — иллюстрация ставится один раз. */
-function nodeOf(lesson: LessonNode, unit: UnitNode, sceneIndex: number | null, translate: (key: string, params?: Record<string, unknown>) => string): RawNode {
+function nodeOf(lesson: LessonNode, unit: UnitNode, translate: Translate): RawNode {
   return {
     id: lesson.id,
     chapterId: unit.id,
-    glyph: lesson.type === 'STORY' ? '▶' : lesson.title.charAt(0),
+    glyph: '',
+    typeIcon: lessonTypeIcon(lesson.type),
     title: lesson.title,
     subtitle: subtitleOf(lesson, translate),
     state: rawState(lesson),
-    icon: sceneIndex === null ? undefined : chapterSceneUrl(sceneIndex) ?? undefined,
+    icon: chapterSceneUrl(unit.title) ?? undefined,
   };
 }
 
@@ -92,7 +118,7 @@ function subtitleOf(lesson: LessonNode, translate: (key: string, params?: Record
   if (lesson.status === 'COMPLETED') {
     return lesson.score !== null ? translate('learning.map.nodeScore', {score: lesson.score}) : translate('learning.map.done');
   }
-  if (!lesson.hasAccess) return translate('learning.map.nodePro');
   if (lesson.status === 'LOCKED') return translate('learning.map.nodeLocked');
+  if (!lesson.hasAccess) return translate('learning.map.nodePro');
   return lesson.type === 'STORY' ? translate('learning.map.nodeStory') : translate('learning.map.nodeXp', {xp: lesson.xpReward});
 }

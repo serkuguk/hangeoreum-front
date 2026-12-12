@@ -71,7 +71,7 @@
     <div class="fc-top">
       <span class="cnt">{{ counterLabel() }}</span>
       <div class="bar">
-        <i [style.width.%]="progressPercent()"></i>
+        <i [style.--hg-progress]="progressPercent()"></i>
       </div>
       <span class="pill p-j">{{ accuracy() }}%</span>
     </div>
@@ -94,11 +94,17 @@
             <img class="ill" [src]="card.word.imageUrl" alt="" />
           }
           <div class="big kr">{{ card.word.hangul }}</div>
-          <div class="rom">{{ card.word.romanization }}</div>
-          <hg-audio-button
-            [text]="card.word.hangul"
-            [audioUrl]="card.word.audioUrl"
-          />
+          @if (showRomanization()) {
+            <div class="rom">{{ card.word.romanization }}</div>
+          }
+
+          <div class="sound-row">
+            <hg-audio-button
+              [text]="card.word.hangul"
+              [audioUrl]="card.word.audioUrl"
+            />
+            <hg-voice-recorder [text]="card.word.hangul" />
+          </div>
         </div>
         <div class="flip-face flip-face--back">
           <div class="mean">{{ card.word.translation }}</div>

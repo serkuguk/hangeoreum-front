@@ -2,7 +2,9 @@
 // Общая оболочка всех 6 exercise-компонентов: одна сетка, один набор
 // idle/selected/correct/incorrect состояний, никаких буквальных цветов —
 // только семантические --hg-* токены, чтобы light/dark темы работали одинаково.
-:host { display: block; }
+:host {
+  display: block;
+}
 
 .q-kind {
   color: var(--hg-text-muted);
@@ -18,8 +20,16 @@
   gap: var(--hg-space-4);
   margin-bottom: var(--hg-space-6);
 
-  .w { font-family: 'Gowun Batang', var(--hg-font-kr); font-weight: 700; font-size: var(--hg-fs-display-sm); }
-  .r { color: var(--hg-text-muted); font-size: var(--hg-fs-sm); }
+  .w {
+    font-family: 'Gowun Batang', var(--hg-font-kr);
+    font-weight: 700;
+    font-size: var(--hg-fs-display-sm);
+  }
+
+  .r {
+    color: var(--hg-text-muted);
+    font-size: var(--hg-fs-sm);
+  }
 }
 
 // ---------- Карточка-подсказка задания (перевод/фраза над упражнением) ----------
@@ -50,15 +60,35 @@ button.hg-native-button.hg-native-button.hg-native-button.opt {
   font-weight: 500;
   color: var(--hg-text);
 
-  &:hover:not(:disabled) { border-color: var(--hg-route); transform: translateY(-2px); }
-  &:disabled { cursor: default; }
+  &:hover:not(:disabled) {
+    border-color: var(--hg-route);
+    transform: translateY(-2px);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
 
   // correct
-  &.pick { border-color: var(--hg-success); background: var(--hg-success-soft); color: var(--hg-success); }
-  // incorrect
-  &.wrong { border-color: var(--hg-danger); background: var(--hg-danger-soft); color: var(--hg-danger); animation: shake .3s; }
+  &.pick {
+    border-color: var(--hg-success);
+    background: var(--hg-success-soft);
+    color: var(--hg-success);
+  }
 
-  .oi { display: block; font-size: 34px; margin-bottom: var(--hg-space-2); }
+  // incorrect
+  &.wrong {
+    border-color: var(--hg-danger);
+    background: var(--hg-danger-soft);
+    color: var(--hg-danger);
+    animation: shake .3s;
+  }
+
+  .oi {
+    display: block;
+    font-size: 2.125rem;
+    margin-bottom: var(--hg-space-2);
+  }
 }
 
 // ---------- Токены слов (word-order: собранное предложение + банк) ----------
@@ -73,12 +103,20 @@ button.hg-native-button.hg-native-button.hg-native-button.wtok {
   cursor: pointer;
   transition: border-color var(--hg-motion-feedback);
 
-  &:hover:not(:disabled) { border-color: var(--hg-route); }
-  &:disabled { cursor: default; opacity: .7; }
+  &:hover:not(:disabled) {
+    border-color: var(--hg-route);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: .7;
+  }
 }
 
 // ---------- Кнопка "Проверить" (word-order, type) — тот же .cta, локальный отступ ----------
-.checkbtn { margin-top: var(--hg-space-5); }
+.checkbtn {
+  margin-top: var(--hg-space-5);
+}
 
 // ---------- type: ряд «Проверить» + переключатель экранной клавиатуры ----------
 .kbdrow {
@@ -120,21 +158,33 @@ button.hg-native-button.hg-native-button.hg-native-button.kbdtoggle {
   border: none;
   background: var(--hg-route);
   color: var(--hg-on-route);
-  font-size: 28px;
+  font-size: 1.75rem;
   cursor: pointer;
   transition: transform var(--hg-motion-feedback);
 
-  &:hover { transform: scale(1.05); }
+  &:hover {
+    transform: scale(1.05);
+  }
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
+  0%, 100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-5px);
+  }
+
+  75% {
+    transform: translateX(5px);
+  }
 }
 
 @media (max-width: 880px) {
-  .opts { grid-template-columns: 1fr; }
+  .opts {
+    grid-template-columns: 1fr;
+  }
 }
 
 }

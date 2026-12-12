@@ -60,7 +60,8 @@ export class ThemeService {
     } else {
       root.setProperty('--hg-blue', theme.accent);
     }
-    root.setProperty('--hg-fs-base', `${15 * theme.fontScale}px`);
+    // Все размеры шрифта в rem, поэтому масштаб — это корневой шрифт; 100% оставляет и настройку браузера пользователя.
+    root.setProperty('font-size', `${Math.round(theme.fontScale * 100)}%`);
     root.setProperty('--hg-radius-lg', theme.radius);
     localStorage.setItem(THEME_KEY, JSON.stringify(theme));
   }

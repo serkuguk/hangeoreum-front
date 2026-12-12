@@ -24,28 +24,28 @@ import {ReviewFacade} from '@features/vocabulary/application/facades/review.faca
       <div class="dojo">
         <a class="panel dtile" routerLink="/review/flashcards">
           <div class="ghost kr">뒤</div>
-          <div class="ic c-b">🎴</div>
+          <div class="ic c-b"><i class="pi pi-clone" aria-hidden="true"></i></div>
           <h3>{{ 'vocabulary.hub.cardsTitle' | translate }}</h3>
           <p>{{ 'vocabulary.hub.cardsDescription' | translate }}</p>
           <span class="pill p-b cnt">{{ 'vocabulary.hub.cardsWaiting' | translate:{count: facade.summary()?.dueCount ?? '…'} }}</span>
         </a>
         <a class="panel dtile" routerLink="/review/games">
           <div class="ghost kr">놀</div>
-          <div class="ic c-y">🎮</div>
+          <div class="ic c-y"><i class="pi pi-th-large" aria-hidden="true"></i></div>
           <h3>{{ 'vocabulary.hub.gamesTitle' | translate }}</h3>
           <p>{{ 'vocabulary.hub.gamesDescription' | translate }}</p>
           <span class="pill p-y cnt">{{ 'vocabulary.hub.goal' | translate }}</span>
         </a>
         <a class="panel dtile" routerLink="/review/flashcards" [queryParams]="{quick: 1}">
           <div class="ghost kr">빠</div>
-          <div class="ic c-j">⚡</div>
+          <div class="ic c-j"><i class="pi pi-bolt" aria-hidden="true"></i></div>
           <h3>{{ 'vocabulary.hub.quickTitle' | translate }}</h3>
           <p>{{ 'vocabulary.hub.quickDescription' | translate }}</p>
           <span class="pill p-j cnt">{{ 'vocabulary.hub.duration' | translate }}</span>
         </a>
         <a class="panel dtile" routerLink="/review/flashcards" [queryParams]="{difficult: 1}">
           <div class="ghost kr">어</div>
-          <div class="ic c-r">🔥</div>
+          <div class="ic c-r"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i></div>
           <h3>{{ 'vocabulary.hub.hardTitle' | translate }}</h3>
           <p>{{ 'vocabulary.hub.hardDescription' | translate }}</p>
           <span class="pill p-r cnt">{{ 'vocabulary.hub.hardWaiting' | translate:{count: facade.summary()?.difficultCount ?? '…'} }}</span>
@@ -69,7 +69,7 @@ import {ReviewFacade} from '@features/vocabulary/application/facades/review.faca
 
       &:hover { transform: translateY(-4px); border-color: var(--hg-route); }
 
-      .ghost { right: -16px; bottom: -40px; font-size: 150px; }
+      .ghost { right: -16px; bottom: -40px; font-size: 9.375rem; }
 
       .ic {
         width: 52px;
@@ -77,7 +77,7 @@ import {ReviewFacade} from '@features/vocabulary/application/facades/review.faca
         border-radius: var(--hg-radius-block);
         display: grid;
         place-items: center;
-        font-size: 25px;
+        font-size: 1.5625rem;
         margin-bottom: var(--hg-space-5);
 
         &.c-b { background: var(--hg-route-soft); }
@@ -86,8 +86,8 @@ import {ReviewFacade} from '@features/vocabulary/application/facades/review.faca
         &.c-r { background: var(--hg-danger-soft); }
       }
 
-      h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
-      p { font-size: 13.5px; color: var(--hg-text-muted); line-height: 1.55; }
+      h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 8px; }
+      p { font-size: 0.84375rem; color: var(--hg-text-muted); line-height: 1.55; }
       .cnt { margin-top: var(--hg-space-4); }
     }
 

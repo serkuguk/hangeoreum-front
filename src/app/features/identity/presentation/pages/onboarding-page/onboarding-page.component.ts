@@ -24,7 +24,6 @@ interface LevelOption {
 
 interface GoalOption {
   xp: number;
-  icon: string;
   color: 'jade' | 'blue' | 'yellow';
   title: string;
   hint: string;
@@ -80,14 +79,12 @@ export class OnboardingPageComponent {
   readonly goals: GoalOption[] = [
     {
       xp: DAILY_GOAL_XP.Calm,
-      icon: '🌱',
       color: 'jade',
       title: this.translate.instant('identity.onboarding.goals.calm.title'),
       hint: this.translate.instant('identity.onboarding.goals.calm.hint'),
     },
     {
       xp: DAILY_GOAL_XP.Confident,
-      icon: '🎯',
       color: 'blue',
       title: this.translate.instant(
         'identity.onboarding.goals.confident.title',
@@ -96,7 +93,6 @@ export class OnboardingPageComponent {
     },
     {
       xp: DAILY_GOAL_XP.Serious,
-      icon: '🔥',
       color: 'yellow',
       title: this.translate.instant('identity.onboarding.goals.serious.title'),
       hint: this.translate.instant('identity.onboarding.goals.serious.hint'),
@@ -111,7 +107,7 @@ export class OnboardingPageComponent {
   }));
   readonly goalOptions = this.goals.map((option) => ({
     value: option.xp,
-    label: `${option.icon} ${option.title} · ${option.xp} XP`,
+    label: `${option.title} · ${option.xp} XP`,
     description: option.hint,
   }));
   readonly timeOptions = this.times.map((value) => ({ value, label: value }));

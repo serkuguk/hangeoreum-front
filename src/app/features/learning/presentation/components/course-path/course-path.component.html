@@ -1,4 +1,4 @@
-<div class="hg-path" [class.is-compact]="compact()" [style.width.px]="canvasWidth()" [style.height.px]="canvasHeight()">
+<div class="hg-path" [class.is-compact]="isCompact()" [style.width.px]="canvasWidth()" [style.height.px]="canvasHeight()">
   <span class="hg-path__watermark hg-path__watermark--start" aria-hidden="true">韓</span>
   <span class="hg-path__watermark hg-path__watermark--end" aria-hidden="true">歩</span>
 
@@ -12,12 +12,13 @@
   </svg>
 
   @for (divider of dividers(); track divider.chapter.id) {
-    <div class="hg-path__divider" [style.top.px]="divider.y" [attr.data-chapter]="divider.chapter.id">
+    <div class="hg-path__divider" [style.top.px]="divider.y" [attr.data-chapter]="divider.chapter.id"
+         [attr.data-layout]="'chapter:' + divider.chapter.id">
       @if (divider.chapter.icon; as icon) {
-        <img [src]="icon" alt="" width="40" height="40"
+        <img [src]="icon" alt="" width="40" height="40" loading="lazy"
              [class.is-locked]="isLockedChapter(divider.chapter)">
       } @else {
-        <span class="hg-path__glyph" aria-hidden="true">章</span>
+        <span class="hg-path__glyph pi pi-book" aria-hidden="true"></span>
       }
       <i></i>
       <span class="hg-path__chapter">
@@ -42,11 +43,18 @@
       <app-button class="hg-native-host" [styleClass]="btnClass(node)" type="button"
               [disabled]="isDead(node)"
               [attr.data-node]="node.id"
-              (click)="select(node)" [aria]="{'aria-label': nodeAria(node)}">{{ node.glyph }}</app-button>
+              (click)="select(node)" [aria]="{'aria-label': nodeAria(node)}">
+        @if (node.typeIcon) {
+          <i [class]="node.typeIcon" aria-hidden="true"></i>
+        } @else {
+          <span aria-hidden="true">{{ node.glyph }}</span>
+        }
+      </app-button>
       @if (isPro(node)) { <span class="hg-path__badge">{{ 'learning.coursePath.pro' | translate }}</span> }
     </div>
 
     <div class="hg-path__label"
+         [attr.data-layout]="'node:' + node.id"
          [class.is-left]="isLeft(node)"
          [class.is-now]="isNow(node)"
          [style.top.px]="node.labelTop"
@@ -54,14 +62,14 @@
          [style.right.px]="labelRight(node)"
          [style.max-width.px]="labelMaxWidth(node)">
       @if (isNow(node) && node.icon) {
-        <img [src]="node.icon" alt="" width="56" height="56">
+        <img [src]="node.icon" alt="" width="56" height="56" loading="lazy">
       }
       <div class="hg-path__labeltext">
         @if (isNow(node)) { <span class="hg-path__eyebrow">{{ 'learning.coursePath.nowLabel' | translate }}</span> }
         <b [class.is-muted]="isMuted(node)">{{ node.title }}</b>
         <small [class]="subtitleClass(node)">{{ node.subtitle }}</small>
         @if (node.progress != null) {
-          <div class="hg-path__progress"><i [style.width.%]="node.progress"></i></div>
+          <div class="hg-path__progress"><i [style.--hg-progress]="node.progress"></i></div>
         }
       </div>
     </div>

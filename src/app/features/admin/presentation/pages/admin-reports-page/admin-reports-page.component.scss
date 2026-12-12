@@ -1,0 +1,17 @@
+.scroll {
+  overflow-x: auto;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--hg-muted);
+  font-size: .75rem;
+}
+
+.message {
+  max-width: 28rem;
+  white-space: pre-line;
+}

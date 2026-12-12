@@ -22,7 +22,7 @@ type PendingDeletion = {kind: DeletionKind.Unit; unit: AdminUnit}
       padding: 18px 22px;
       margin-bottom: 16px;
 
-      h3 { flex: 1; font-size: 17px; }
+      h3 { flex: 1; font-size: 1.0625rem; }
     }
 
     .unit {
@@ -34,7 +34,7 @@ type PendingDeletion = {kind: DeletionKind.Unit; unit: AdminUnit}
         align-items: center;
         gap: 10px;
 
-        b { flex: 1; font-size: 15px; }
+        b { flex: 1; font-size: 0.9375rem; }
       }
 
       .lessons { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -46,11 +46,11 @@ type PendingDeletion = {kind: DeletionKind.Unit; unit: AdminUnit}
         background: var(--hg-card-2);
         border-radius: 12px;
         padding: 10px 14px;
-        font-size: 13.5px;
+        font-size: 0.84375rem;
 
         .ttl { flex: 1; }
-        .meta { color: var(--hg-muted); font-size: 11.5px; }
-        a { color: var(--hg-blue); text-decoration: none; font-size: 12.5px; }
+        .meta { color: var(--hg-muted); font-size: 0.71875rem; }
+        a { color: var(--hg-blue); text-decoration: none; font-size: 0.78125rem; }
       }
     }
 
@@ -86,7 +86,7 @@ type PendingDeletion = {kind: DeletionKind.Unit; unit: AdminUnit}
       padding-top: 16px;
 
       h3 {
-        font-size: 14px;
+        font-size: 0.875rem;
         margin: 0;
       }
     }

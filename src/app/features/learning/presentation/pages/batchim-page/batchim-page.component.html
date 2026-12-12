@@ -9,7 +9,7 @@
       {{ 'learning.batchim.titleSound' | translate }} <span class="kr accent">{{ 'learning.batchim.titleAccent' | translate }}</span>.
     </h1>
     <p>{{ 'learning.batchim.intro' | translate }}</p>
-    <div class="rule-badge">💡 <span>{{ 'learning.batchim.rule' | translate }}</span></div>
+    <div class="rule-badge"><i class="pi pi-lightbulb" aria-hidden="true"></i> <span>{{ 'learning.batchim.rule' | translate }}</span></div>
   </div>
 
   <div class="tabs" role="tablist">
@@ -45,7 +45,7 @@
                 <app-button class="hg-native-host" styleClass="hg-native-button exbtn" type="button" (click)="speak(example.word)">
                   <span class="w han">{{ example.word }}</span>
                   <span class="mid"><span class="ipa">[{{ example.ipa }}]</span><span class="tr"> · {{ example.meaning }}</span></span>
-                  <span class="sp" aria-hidden="true">🔊</span>
+                  <span class="sp" aria-hidden="true"><i class="pi pi-volume-up"></i></span>
                 </app-button>
               }
             </div>
@@ -73,7 +73,7 @@
               type="button"
               (click)="speak(item.word)"
               [aria]="{ 'aria-label': 'learning.batchim.listen' | translate }"
-            >🔊</app-button>
+            ><i class="pi pi-volume-up" aria-hidden="true"></i></app-button>
           </div>
         }
       </div>
@@ -98,7 +98,7 @@
               type="button"
               (click)="speak(item.spoken)"
               [aria]="{ 'aria-label': 'learning.batchim.listen' | translate }"
-            >🔊</app-button>
+            ><i class="pi pi-volume-up" aria-hidden="true"></i></app-button>
           </div>
         }
       </div>

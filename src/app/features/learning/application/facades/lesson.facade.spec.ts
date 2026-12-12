@@ -1,3 +1,4 @@
+import {AuthService} from '@core/auth/auth.service';
 import {TestBed} from '@angular/core/testing';
 import {jest} from '@jest/globals';
 import {Subject, delay, of, throwError} from 'rxjs';
@@ -55,6 +56,7 @@ describe('LessonFacade', () => {
     TestBed.configureTestingModule({
       providers: [
         LessonFacade,
+        {provide: AuthService, useValue: {currentUser: () => ({id: 'user-1'})}},
         {provide: LEARNING_REPOSITORY, useValue: repository},
         {provide: LearnMapFacade, useValue: map},
       ],
@@ -176,20 +178,21 @@ describe('LessonFacade', () => {
       repository.lesson.mockReturnValue(of({...lesson, exercises: [{...lesson.exercises[0], kind}]}));
       facade.start(lesson.id);
       const sessionId = repository.startSession.mock.calls[0][1].sessionId;
-      facade.answered({correct: false, expected: 'expected', mistakes: 2});
-      facade.answered({correct: true});
+      facade.answered({correct: false, values: ['1'], expected: 'expected', mistakes: 2});
+      facade.answered({correct: true, values: ['0']});
       expect(facade.feedback()?.correct).toBe(false);
       expect(repository.recordExerciseResult.mock.calls).toEqual([[lesson.id, sessionId, {
         sequence: 1, exerciseId: 'exercise-1', correct: false, expected: 'expected',
         ...(kind === 'MATCH_PAIRS' ? {mistakes: 2} : {}),
       }]]);
       facade.next();
-      facade.answered({correct: true});
+      facade.answered({correct: true, values: ['0']});
       jest.advanceTimersByTime(0);
-      facade.answered({correct: true});
+      facade.answered({correct: true, values: ['0']});
       facade.next();
       expect(repository.recordExerciseResult.mock.calls[1][2].sequence).toBe(2);
-      expect(repository.complete.mock.calls[0][1]).toEqual({lessonId: lesson.id, attemptId: sessionId, score: 0, accuracy: 50});
+      expect(repository.complete.mock.calls[0][1]).toEqual({lessonId: lesson.id, attemptId: sessionId, score: 0, accuracy: 50,
+        answers: [{exerciseId: 'exercise-1', values: ['1']}, {exerciseId: 'exercise-1', values: ['0']}]});
     });
 
   it('restores legacy completion without a fabricated start', () => {
@@ -200,16 +203,27 @@ describe('LessonFacade', () => {
     expect(repository.complete.mock.calls[0][1].attemptId).toBe('legacy');
   });
 
+  it('offers a fresh attempt when the server cannot verify a legacy completion', () => {
+    sessionStorage.setItem('hangeoreum.pending-lesson-completion', JSON.stringify({lessonId: lesson.id, attemptId: 'legacy', score: 75, accuracy: 80}));
+    repository.complete.mockReturnValue(throwError(() => ({status: 409, error: {code: 'LESSON_RESTART_REQUIRED'}})));
+    facade.start(lesson.id);
+    facade.retryFinish();
+    expect(facade.restartRequired()).toBe(true);
+    facade.retryFinish();
+    expect(facade.phase()).toBe('active');
+    expect(repository.startSession.mock.calls[0][1].sessionId).not.toBe('legacy');
+  });
+
   it('serializes start before results and retries results with stable sequences', () => {
     const start = new Subject<void>();
     repository.startSession.mockReturnValue(start);
     repository.recordExerciseResult.mockReturnValueOnce(throwError(() => ({status: 0})))
       .mockReturnValueOnce(throwError(() => ({status: 500}))).mockReturnValue(of(undefined));
     facade.start(lesson.id);
-    facade.answered({correct: false});
+    facade.answered({correct: false, values: ['1']});
     facade.next();
     jest.advanceTimersByTime(0);
-    facade.answered({correct: true});
+    facade.answered({correct: true, values: ['0']});
     expect(repository.recordExerciseResult).not.toHaveBeenCalled();
     start.complete();
     expect(repository.recordExerciseResult).toHaveBeenCalledTimes(1);
@@ -232,7 +246,7 @@ describe('LessonFacade', () => {
     repository.startSession.mockReturnValueOnce(start);
     facade.start(lesson.id);
     for (let i = 0; i < 101; i++) {
-      facade.answered({correct: false});
+      facade.answered({correct: false, values: ['1']});
       facade.next();
       jest.advanceTimersByTime(0);
     }
@@ -240,10 +254,10 @@ describe('LessonFacade', () => {
     expect(repository.recordExerciseResult).toHaveBeenCalledTimes(100);
     const held = new Subject<void>();
     repository.recordExerciseResult.mockReturnValueOnce(held);
-    facade.answered({correct: false});
+    facade.answered({correct: false, values: ['1']});
     facade.next();
     jest.advanceTimersByTime(0);
-    facade.answered({correct: false});
+    facade.answered({correct: false, values: ['1']});
     facade.start('next-lesson');
     expect(held.observed).toBe(false);
     held.complete();
@@ -273,9 +287,39 @@ describe('LessonFacade', () => {
     expect(repository.startSession).toHaveBeenCalledTimes(1);
   });
 
+  it('replays only first-try mistakes after the result, without tracking or saving again', () => {
+    const second = {...lesson.exercises[0], id: 'exercise-2', position: 2};
+    repository.lesson.mockReturnValue(of({...lesson, exercises: [...lesson.exercises, second]}));
+    facade.start(lesson.id);
+    // exercise-1 wrong (goes to the end), exercise-2 right, exercise-1 right on retry
+    for (const correct of [false, true, true]) {
+      facade.answered({correct, values: [correct ? '0' : '1']});
+      facade.next();
+      jest.advanceTimersByTime(0);
+    }
+    expect(facade.result()).toEqual(result);
+    expect(facade.mistakesCount()).toBe(1);
+    const recorded = repository.recordExerciseResult.mock.calls.length;
+
+    facade.practiceMistakes();
+    expect(facade.practicing()).toBe(true);
+    expect(facade.inProgress).toBe(false);
+    expect(facade.current()?.id).toBe('exercise-1');
+    expect(facade.total()).toBe(1);
+
+    facade.answered({correct: true, values: ['0']});
+    facade.next();
+
+    expect(facade.practicing()).toBe(false);
+    expect(facade.result()).toEqual(result);
+    expect(facade.phase()).toBe('completed');
+    expect(repository.complete).toHaveBeenCalledTimes(1);
+    expect(repository.recordExerciseResult.mock.calls.length).toBe(recorded);
+  });
+
   function finishLesson(): void {
     facade.start(lesson.id);
-    facade.answered({correct: true});
+    facade.answered({correct: true, values: ['0']});
     facade.next();
   }
 });
