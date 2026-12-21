@@ -7,15 +7,6 @@
   max-width: var(--hg-content-lesson);
 }
 
-.loopy {
-  float: right;
-  position: relative;
-  width: 104px;
-  height: 104px;
-  margin-left: var(--hg-space-4);
-  pointer-events: none;
-}
-
 .loadpanel {
   text-align: center;
   padding: 40px;
@@ -34,7 +25,7 @@
 }
 
 .modes {
-  display: flex;
+  display: grid;
   gap: var(--hg-space-2);
   margin-bottom: var(--hg-space-5);
 
@@ -89,26 +80,38 @@
 }
 
 .lines {
-  padding: var(--hg-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hg-space-3);
 }
 
 .dline {
-  border-radius: var(--hg-radius-block);
-  transition: background var(--hg-motion-feedback);
+  width: min(100%, 85%);
+  border: 2px solid transparent;
+  border-radius: var(--hg-radius-lg) var(--hg-radius-lg) var(--hg-radius-lg) 6px;
+  background: var(--hg-surface);
+  transition: border-color var(--hg-motion-feedback);
+
+  &.reply {
+    align-self: flex-end;
+    border-radius: var(--hg-radius-lg) var(--hg-radius-lg) 6px var(--hg-radius-lg);
+    background: var(--hg-route-soft);
+  }
 
   &.open {
-    background: var(--hg-surface-muted);
+    border-color: var(--hg-border);
   }
 
   &.active {
-    outline: 2px solid var(--hg-route-soft);
+    border-color: var(--hg-sunset);
   }
 }
 
-.dline-toggle {
+button.hg-native-button.hg-native-button.hg-native-button.dline-toggle {
   width: 100%;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--hg-space-4);
   padding: var(--hg-space-4);
   min-height: var(--hg-touch-min);
@@ -120,10 +123,6 @@
   transition: background var(--hg-motion-feedback);
   color: var(--hg-text);
 
-  &:hover {
-    background: var(--hg-surface-muted);
-  }
-
   .av {
     width: 38px;
     height: 38px;
@@ -133,12 +132,13 @@
     place-items: center;
     font-weight: 700;
     font-size: 0.9375rem;
-    background: var(--hg-route-soft);
-    color: var(--hg-route-text);
+    background: var(--hg-sunset);
+    color: var(--hg-on-sunset);
   }
 
   .kr {
-    font-size: 1.0625rem;
+    font-size: 1.25rem;
+    word-break: keep-all;
     line-height: 1.55;
   }
 }

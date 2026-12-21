@@ -3,7 +3,7 @@
 }
 
 .tipbox {
-  max-width: 640px;
+  max-width: 820px;
 }
 
 .tipbox .cta {
@@ -45,64 +45,43 @@
   }
 }
 
-.tipcard {
-  padding: 34px;
-
-  .ghost {
-    right: -20px;
-    bottom: -50px;
-    font-size: 12.5rem;
-  }
-}
-
-.loopy {
-  float: right;
-  position: relative;
-  width: 120px;
-  height: 120px;
-  margin: -12px -12px var(--hg-space-2) var(--hg-space-4);
-  pointer-events: none;
-  transform: scaleX(-1); // клип Point тянет руку вправо — отражаем, чтобы Лупи указывал на правило слева
+// клип Point тянет руку вправо, отражаем: тигр указывает на правило слева
+.tiger {
+  transform: scaleX(-1);
 }
 
 .rule {
-  background: var(--hg-card-2);
-  border: 1px solid var(--hg-line);
-  border-radius: 16px;
-  padding: 18px 20px;
-  margin: 20px 0;
-  font-size: 0.9375rem;
-  line-height: 1.7;
+  max-width: 68ch;
+  margin: var(--hg-space-6) 0;
+  font-size: 1.1875rem;
+  line-height: 1.65;
   white-space: pre-line; // ponytail: markdown рендерим как текст с переносами; md-парсер — если контент потребует
 }
 
 .ex-line {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--hg-line);
-  font-size: 0.9375rem;
-  line-height: 1.7;
-
-  &:last-of-type {
-    border: none;
-  }
+  padding: var(--hg-space-5) 0;
+  border-top: 1px solid var(--hg-border);
 
   .kr {
-    font-size: 1.1875rem;
+    font-family: var(--hg-font-display);
+    font-size: clamp(1.5rem, 4vw, 2.125rem);
+    font-weight: 700;
+    line-height: 1.4;
+    word-break: keep-all;
   }
 
   ::ng-deep .p {
-    color: var(--hg-success-deep);
-    font-weight: 700;
-    background: var(--hg-success-soft);
-    border-radius: 6px;
-    padding: 0 4px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: var(--hg-sunset);
+    color: var(--hg-on-sunset);
   }
 
   small {
     display: block;
-    color: var(--hg-muted);
-    font-size: 0.8125rem;
     margin-top: 4px;
+    color: var(--hg-text-muted);
+    font-size: 1rem;
   }
 }
 
@@ -121,20 +100,6 @@
 
 // Phone: stacked full-width actions with centred labels, like a native bottom action group.
 @media (max-width: 560px) {
-  // smaller mascot and padding: beside the 120px float the title had ~120px and broke mid-word
-  .tipcard {
-    padding: 24px 20px;
-  }
-
-  .loopy {
-    width: 84px;
-    height: 84px;
-  }
-
-  h2.pagettl {
-    font-size: 1.375rem;
-  }
-
   .tipbtns {
     flex-direction: column;
   }

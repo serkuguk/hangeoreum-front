@@ -1,7 +1,7 @@
 @if (facade.loading()) {
   <div class="hg-main" [attr.aria-label]="'common.loading' | translate" aria-busy="true">
     <div class="hg-hero hg-hero--skeleton skeleton"></div>
-    <div class="hg-card hg-course hg-course--skeleton skeleton"></div>
+    <div class="hg-course hg-course--skeleton skeleton"></div>
   </div>
   <aside class="hg-side" aria-hidden="true">
     <div class="hg-card hg-side--skeleton skeleton"></div>
@@ -14,13 +14,12 @@
   </div>
 } @else if (facade.data(); as dash) {
   <section class="hg-hero">
-    <span class="hg-hero__watermark" aria-hidden="true">한</span>
     <div class="hg-hero__intro">
       <div class="hg-hero__copy">
         <div class="hg-eyebrow">{{ today }}</div>
         <h1>{{ 'dashboard.welcomeBack' | translate: {name: facade.user()?.name} }}</h1>
       </div>
-      <hg-mascot class="hg-mascot--compact" [imageSrc]="goalReached() ? 'assets/images/tiger-victory.webp' : 'assets/images/tiger-welcome.webp'" [size]="160" [pedestal]="false"
+      <hg-mascot class="hg-mascot--compact" [imageSrc]="goalReached() ? 'assets/images/tiger-victory.webp' : 'assets/images/tiger-welcome.webp'" [size]="230" [pedestal]="false"
         [speech]="(goalReached() ? 'dashboard.koreanWellDone' : 'dashboard.koreanCheer') | translate" />
     </div>
     <div class="hg-hero__progress">
@@ -80,16 +79,37 @@
   </section>
 
   <aside class="hg-side">
-    <div class="hg-card hg-goal">
-      @if (hasGoal()) {
-        <hg-progress-ring [percent]="goalPercent()" [size]="88" [stroke]="10" color="var(--hg-success)">
-          <div class="hg-goal__value"><b>{{ goalPercent() }}%</b><span>{{ 'dashboard.dailyGoal' | translate }}</span></div>
-        </hg-progress-ring>
-      }
-      <div class="hg-goal__rows">
-        <span>{{ 'dashboard.xpToday' | translate }}</span>
-        <b>{{ dash.goal.earnedXp | number }}@if (hasGoal()) { / {{ dash.goal.goalXp | number }}}</b>
+    <div class="hg-card hg-today">
+      <h2 class="hg-today__title">{{ 'dashboard.todayHeading' | translate }}</h2>
+      <div class="hg-goal">
+        @if (hasGoal()) {
+          <hg-progress-ring [percent]="goalPercent()" [size]="88" [stroke]="10" color="var(--hg-success)">
+            <div class="hg-goal__value"><b>{{ goalPercent() }}%</b><span>{{ 'dashboard.dailyGoal' | translate }}</span></div>
+          </hg-progress-ring>
+        }
+        <div class="hg-goal__rows">
+          <span>{{ 'dashboard.xpToday' | translate }}</span>
+          <b>{{ dash.goal.earnedXp | number }}@if (hasGoal()) { / {{ dash.goal.goalXp | number }}}</b>
+          @if (hasStreak()) {
+            <span class="hg-goal__streak">{{ streakKey() | translate: {count: dash.streak} }}</span>
+          }
+        </div>
       </div>
+
+      <section class="hg-week">
+        <div class="hg-eyebrow">{{ 'dashboard.weekXp' | translate }}</div>
+        @if (hasWeekActivity()) {
+          <div class="hg-week__chart">
+            @for (bar of weekBars(); track $index) {
+              <div class="hg-week__bar" [class.is-today]="bar.isToday" [title]="'dashboard.xpValue' | translate: {value: bar.xp}">
+                <i [style.height.%]="bar.height"></i><span>{{ bar.label }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="hg-week__empty">{{ 'dashboard.firstActivity' | translate }}</p>
+        }
+      </section>
     </div>
     @if (dash.wordOfDay; as word) {
       <div class="hg-card hg-word">
@@ -121,13 +141,8 @@
         <span class="hg-word__watermark" aria-hidden="true">{{ word.hangul.charAt(0) }}</span>
       </div>
     }
-    @if (hasStreak()) {
-      <div class="hg-card hg-streak">
-        <b>{{ streakKey() | translate: {count: dash.streak} }}</b>
-      </div>
-    }
   </aside>
-  <section class="hg-card hg-course">
+  <section class="hg-course">
     <header class="hg-course__head">
       <div>
         <div class="hg-eyebrow">{{ 'dashboard.coursePath' | translate }}</div>
@@ -152,20 +167,6 @@
         {{ 'dashboard.emptyCourseMap' | translate }}
         <a class="hg-chip hg-chip--success" routerLink="/learn/alphabet">{{ 'dashboard.toAlphabet' | translate }}</a>
       </div>
-    }
-  </section>
-  <section class="hg-card hg-week">
-    <div class="hg-eyebrow">{{ 'dashboard.weekXp' | translate }}</div>
-    @if (hasWeekActivity()) {
-      <div class="hg-week__chart">
-        @for (bar of weekBars(); track $index) {
-          <div class="hg-week__bar" [class.is-today]="bar.isToday" [title]="'dashboard.xpValue' | translate: {value: bar.xp}">
-            <i [style.height.%]="bar.height"></i><span>{{ bar.label }}</span>
-          </div>
-        }
-      </div>
-    } @else {
-      <p class="hg-week__empty">{{ 'dashboard.firstActivity' | translate }}</p>
     }
   </section>
 }

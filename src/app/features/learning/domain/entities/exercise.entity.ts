@@ -11,12 +11,6 @@ export enum LessonExerciseKind {
 
 export type ExerciseKind = `${LessonExerciseKind}`;
 
-/** Упражнения, где под заголовком только слово (без панели на всю ширину) — справа от него есть место. */
-export const WORD_HEADER_EXERCISE_KINDS: ReadonlySet<ExerciseKind> = new Set([
-  LessonExerciseKind.Choice,
-  LessonExerciseKind.ListenChoice,
-]);
-
 // Конвенция payload по kind (бэк проверяет только обязательные ключи,
 // admin/lesson-builder создаёт эти же формы)
 export interface ChoiceOption {

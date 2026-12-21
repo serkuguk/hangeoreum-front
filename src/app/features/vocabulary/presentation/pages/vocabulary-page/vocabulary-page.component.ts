@@ -8,6 +8,7 @@ import {HgAudioButtonComponent} from '@shared/components/hg';
 import {VocabularyFacade} from '@features/vocabulary/application/facades/vocabulary.facade';
 import {UserWord} from '@features/vocabulary/domain/entities/user-word.entity';
 import {Deck} from '@features/vocabulary/domain/repositories/vocabulary.repository';
+import {Mascot3dComponent} from '@shared/components/hg/mascot3d/mascot3d.component';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 
 const PAGE_SIZE = 20;
@@ -28,6 +29,7 @@ type VocabularyTab = typeof VocabularyTab[keyof typeof VocabularyTab];
     PaginationComponent,
     SegmentedControlComponent,
     TranslatePipe,
+    Mascot3dComponent,
   ],
   templateUrl: './vocabulary-page.component.html',
   styleUrl: './vocabulary-page.component.scss',
@@ -127,6 +129,12 @@ export class VocabularyPageComponent {
     if (typeof level !== 'number') return;
     this.level.set(level === ALL_LEVELS ? null : level);
     this.page.set(0);
+  }
+
+  private readonly plurals = new Intl.PluralRules('ru');
+
+  wordCountKey(count: number): string {
+    return `vocabulary.wordForms.${this.plurals.select(count)}`;
   }
 
   difficultLabelKey(word: UserWord): string {

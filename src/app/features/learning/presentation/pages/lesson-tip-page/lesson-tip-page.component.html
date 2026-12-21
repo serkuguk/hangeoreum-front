@@ -7,18 +7,21 @@
       <a class="cta" [routerLink]="['/learn', id()]">{{ 'learning.lessonTip.startNow' | translate }}</a>
     </div>
   } @else if (facade.tip(); as tip) {
-    <div class="panel tipcard">
-      <div class="loopy">
-        <hg-mascot3d [size]="120" animation="point" />
-      </div>
-      <div class="ghost kr">{{ tip.title.charAt(0) }}</div>
-      <div class="eyebrow">{{ 'learning.lessonTip.eyebrow' | translate }}</div>
-      <h2 class="pagettl">{{ tip.title }}</h2>
-      <p class="pagesub">{{ 'learning.lessonTip.subtitle' | translate }}</p>
+    <article>
+      <header class="hg-scene">
+        <div class="eyebrow">{{ 'learning.lessonTip.eyebrow' | translate }}</div>
+        <h2 class="hg-scene__title">{{ tip.title }}</h2>
+        <p class="hg-scene__text">{{ 'learning.lessonTip.subtitle' | translate }}</p>
+        <div class="hg-scene__tiger tiger">
+          <hg-mascot3d [size]="220" animation="point" />
+        </div>
+      </header>
+
       <div class="rule">{{ tip.bodyMd }}</div>
+
       @for (example of tip.examples ?? []; track example.ko) {
         <div class="ex-line">
-          <span class="kr" [innerHTML]="highlighted(example)"></span>
+          <span class="kr" lang="ko" [innerHTML]="highlighted(example)"></span>
           @if (example.translation || example.note) {
             <small
               >{{ example.translation }}
@@ -29,6 +32,7 @@
           }
         </div>
       }
+
       <div class="tipbtns">
         <a class="cta" [routerLink]="['/learn', id()]">{{ 'learning.lessonTip.startLesson' | translate }}</a>
         <app-button
@@ -37,6 +41,6 @@
           (click)="back()"
         />
       </div>
-    </div>
+    </article>
   }
 </div>

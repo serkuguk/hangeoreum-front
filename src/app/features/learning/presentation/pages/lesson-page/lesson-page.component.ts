@@ -2,6 +2,7 @@ import {ButtonComponent, DialogComponent, TextareaComponent} from 'springest';
 import {FormField, form} from '@angular/forms/signals';
 import {finalize} from 'rxjs';
 import {ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal} from '@angular/core';
+import {NgTemplateOutlet} from '@angular/common';
 import {Router} from '@angular/router';
 import {HgSessionResultCardComponent, HgSessionStat} from '@shared/components/hg';
 import {LessonFacade} from '@features/learning/application/facades/lesson.facade';
@@ -12,7 +13,6 @@ import {
   ListenChoicePayload,
   MatchPairsPayload,
   TypeWordPayload,
-  WORD_HEADER_EXERCISE_KINDS,
   WordOrderPayload,
 } from '@features/learning/domain/entities/exercise.entity';
 import {ExerciseChoiceComponent} from '@features/learning/presentation/components/exercises/exercise-choice.component';
@@ -28,6 +28,7 @@ import {Mascot3dComponent, MascotAnimation} from '@shared/components/hg/mascot3d
 @Component({
   selector: 'hg-lesson-page',
   imports: [
+    NgTemplateOutlet,
     DialogComponent,
     TextareaComponent,
     FormField,
@@ -86,12 +87,6 @@ export class LessonPageComponent implements OnInit {
   readonly paywallMessageKey = computed(() => {
     const reason = this.facade.blockedBy();
     return reason ? `learning.lesson.paywallBlocked.${reason}` : null;
-  });
-
-  /** Для выбора перевода справа от заголовка есть свободное место под маскота. */
-  readonly loopyBesideHeader = computed(() => {
-    const kind = this.facade.current()?.kind;
-    return !!kind && WORD_HEADER_EXERCISE_KINDS.has(kind);
   });
 
   /** Короткая реакция на пару в «сопоставь пары» — итог там приходит только в конце. */

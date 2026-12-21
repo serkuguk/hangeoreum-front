@@ -3,6 +3,7 @@
 }
 
 .hg-path {
+  container-type: inline-size;
   position: relative;
   margin: 8px auto 0;
 
@@ -63,6 +64,7 @@
     img {
       border-radius: 11px;
       flex-shrink: 0;
+      object-fit: cover;
 
       &.is-locked {
         opacity: .55;
@@ -136,6 +138,71 @@
     }
   }
 
+  // ---------- Место: глава как сцена на карте курса ----------
+  &__place {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--hg-radius-lg);
+    background: var(--hg-dusk);
+    color: var(--hg-on-dusk);
+
+    img {
+      display: block;
+      width: 100%;
+      height: clamp(120px, 22cqw, 194px);
+      object-fit: cover;
+    }
+
+    // закрытая глава — ночь: место видно, но свет ещё не зажгли
+    &.is-locked img {
+      filter: brightness(.55) saturate(.45);
+    }
+  }
+
+  &__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 14px 22px 16px;
+
+    b {
+      min-width: 0;
+      font-size: 1.125rem;
+      letter-spacing: .02em;
+      overflow-wrap: anywhere;
+    }
+
+    span {
+      font-weight: 700;
+      color: var(--hg-sunset);
+    }
+
+    small {
+      flex-basis: 100%;
+      font-size: var(--hg-fs-sm);
+    }
+  }
+
+  // Тигр стоит рядом с текущим узлом, с противоположной от подписи стороны.
+  &__tiger {
+    position: absolute;
+    right: calc(100% + 6px);
+    bottom: -10px;
+    width: 132px;
+    height: 132px;
+    pointer-events: none;
+    animation: hg-stroll 2.4s ease-in-out infinite;
+
+    &.is-right {
+      right: auto;
+      left: calc(100% + 6px);
+    }
+  }
+
   // ---------- Узел ----------
   &__node {
     position: absolute;
@@ -192,7 +259,7 @@
     }
 
     &.is-now {
-      width: 300px;
+      width: fit-content;
       padding: 14px 18px;
       border-radius: var(--hg-radius-scene);
       background: var(--hg-route-soft);
@@ -203,6 +270,7 @@
     img {
       border-radius: 14px;
       flex-shrink: 0;
+      object-fit: cover;
     }
 
     b {
@@ -279,6 +347,22 @@
 
   // ---------- Компактный режим (телефон): узлы и подписи меньше ----------
   &.is-compact {
+    .hg-path__caption {
+      padding: 10px 16px 12px;
+
+      b {
+        font-size: 0.9375rem;
+      }
+    }
+
+    .hg-path__tiger {
+      right: auto;
+      bottom: calc(100% - 12px);
+      left: calc(50% - 41px);
+      width: 82px;
+      height: 82px;
+    }
+
     .hg-path__watermark {
       display: none;
     }
@@ -328,6 +412,16 @@
       width: 32px;
       height: 32px;
     }
+  }
+}
+
+@keyframes hg-stroll {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-5px) rotate(2deg);
   }
 }
 

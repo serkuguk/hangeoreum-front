@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  text-align: left;
+}
+
+.finale {
+  min-height: 340px;
+
+  .hg-scene__tiger {
+    width: 260px;
+    height: 260px;
+  }
+}
+
+.korean {
+  margin-bottom: var(--hg-space-3);
+  color: var(--hg-sunset);
+  font-family: var(--hg-font-display);
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  word-break: keep-all;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hg-space-4) var(--hg-space-7);
+  margin: 0 0 var(--hg-space-5);
+}
+
+dd,
+dt {
+  margin: 0;
+}
+
+dd {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+dt {
+  color: var(--hg-text-muted);
+  font-size: var(--hg-fs-sm);
+}
+
+[data-tone=reward] dd {
+  color: var(--hg-reward-deep);
+}
+
+[data-tone=success] dd {
+  color: var(--hg-success-deep);
+}
+
+[data-tone=danger] dd {
+  color: var(--hg-danger);
+}
+
+[data-tone=info] dd {
+  color: var(--hg-route-text);
+}
+
+.details:empty,
+.actions:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hg-space-3);
+  margin-top: var(--hg-space-5);
+}
+
+@media (max-width: 767px) {
+  .finale {
+    justify-content: flex-start;
+    min-height: 330px;
+    padding: 20px 20px 160px;
+
+    .hg-scene__tiger {
+      width: 170px;
+      height: 170px;
+    }
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  dd {
+    font-size: 2rem;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+}

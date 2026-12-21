@@ -10,15 +10,18 @@ import {TranslatePipe} from '@ngx-translate/core';
   selector: 'hg-exercise-choice',
   imports: [ButtonComponent, HgAudioButtonComponent, TranslatePipe],
   template: `
-    <div class="q-kind">{{ 'learning.exercise.chooseTranslation' | translate }}</div>
-    <div class="q-word">
-      <hg-audio-button [text]="payload().question" [audioUrl]="payload().audioUrl ?? null"/>
-      <div>
-        <div class="w kr">{{ payload().question }}</div>
-        @if (payload().romanization) {
-          <div class="r">{{ payload().romanization }}</div>
-        }
+    <div class="stage">
+      <div class="q-kind">{{ 'learning.exercise.chooseTranslation' | translate }}</div>
+      <div class="q-word">
+        <hg-audio-button [text]="payload().question" [audioUrl]="payload().audioUrl ?? null"/>
+        <div>
+          <div class="w kr">{{ payload().question }}</div>
+          @if (payload().romanization) {
+            <div class="r">{{ payload().romanization }}</div>
+          }
+        </div>
       </div>
+      <ng-content/>
     </div>
     <div class="opts">
       @for (option of options(); track option.text) {

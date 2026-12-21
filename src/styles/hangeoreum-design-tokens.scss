@@ -48,7 +48,7 @@ $hg-radius-lg:   22px;  // основные панели/карты (--radius в
 // ---------- Типографика ----------
 $hg-font-display: "Gowun Batang", "Noto Sans KR", sans-serif; // крупная хангыль: логотип, слово дня
 $hg-font-kr:      "Noto Sans KR", sans-serif;                    // корейский текст в теле
-$hg-font-ui:      "Space Grotesk", "Noto Sans KR", sans-serif;   // латиница / UI / цифры
+$hg-font-ui:      "Onest", "Noto Sans KR", sans-serif;   // кириллица, латиница, цифры одним шрифтом
 
 $hg-fs-2xs:  0.6875rem;  // eyebrow, лейблы
 $hg-fs-xs:   0.75rem;  // подписи, romanization
@@ -150,6 +150,14 @@ $hg-shadow-card: 0 8px 22px rgba(59,107,255,.4);
   --hg-danger-soft:   oklch(93% 0.040 25);
 
   --hg-focus:         oklch(58% 0.205 250);
+
+  // Закат из assets/img/fondo.webp: коралл неба и сумерки воды. Одинаковы в обеих темах —
+  // это цвета сцены, а не интерфейса. Коралл светлее danger, поэтому текст на нём тёмный (6:1).
+  --hg-sunset:        oklch(73% 0.155 35);
+  --hg-sunset-hover:  oklch(79% 0.125 40);
+  --hg-on-sunset:     oklch(24% 0.070 290);
+  --hg-dusk:          oklch(24% 0.070 290);
+  --hg-on-dusk:       oklch(97% 0.016 88);
 
   // spacing / radius / content-width / motion (общая шкала для нового дизайна)
   --hg-space-1: 4px;  --hg-space-2: 8px;  --hg-space-3: 12px; --hg-space-4: 16px;

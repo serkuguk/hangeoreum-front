@@ -43,6 +43,12 @@ export class FlashcardsPageComponent implements OnInit {
   readonly counterLabel = computed(() => `${this.facade.index() + 1} / ${this.facade.total()}`);
   readonly progressPercent = computed(() => (this.facade.index() / this.facade.total()) * 100);
 
+  private readonly plurals = new Intl.PluralRules('ru');
+
+  updatedKey(count: number): string {
+    return `vocabulary.flashcards.updatedForms.${this.plurals.select(count)}`;
+  }
+
   ratingClass(rating: {cls: string}): string {
     return `hg-native-button ${rating.cls}`;
   }

@@ -12,10 +12,13 @@ import {TranslatePipe} from '@ngx-translate/core';
   selector: 'hg-exercise-listen',
   imports: [ButtonComponent, HgAudioButtonComponent, TranslatePipe],
   template: `
-    <div class="q-kind">{{ 'learning.exercise.listenChoose' | translate }}</div>
-    <div class="q-word">
-      <hg-audio-button [text]="payload().text ?? ''" [audioUrl]="payload().audioUrl" size="lg"/>
-      <div class="r">{{ 'learning.exercise.listenAgain' | translate }}</div>
+    <div class="stage">
+      <div class="q-kind">{{ 'learning.exercise.listenChoose' | translate }}</div>
+      <div class="q-word">
+        <hg-audio-button [text]="payload().text ?? ''" [audioUrl]="payload().audioUrl" size="lg"/>
+        <div class="r">{{ 'learning.exercise.listenAgain' | translate }}</div>
+      </div>
+      <ng-content/>
     </div>
     <div class="opts">
       @for (option of options(); track option.text) {

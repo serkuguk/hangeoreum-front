@@ -11,56 +11,44 @@
   gap: var(--hg-space-4);
 }
 
-// ---------- Шапка карты: прогресс курса всегда на виду ----------
+// ---------- Шапка карты: та же закатная Корея, что на входе и главной ----------
+.mapscene {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 250px;
+  padding: 28px 32px;
+  border-radius: var(--hg-radius-lg);
+  background:
+    linear-gradient(95deg, var(--hg-dusk) 8%, color-mix(in oklab, var(--hg-dusk) 74%, transparent) 42%, transparent 80%),
+    var(--hg-dusk) url('/assets/img/fondo.webp') 50% 34% / cover no-repeat;
+  color: var(--hg-on-dusk);
+
+  .eyebrow {
+    margin-bottom: var(--hg-space-2);
+    color: inherit;
+  }
+
+  .pagettl {
+    margin: 0 0 var(--hg-space-4);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Прогресс курса всегда на виду
 .maphead {
   position: sticky;
   top: var(--hg-topbar-h, 69px);
   z-index: 30;
-  background: var(--hg-bg);
-  padding: var(--hg-space-2) 0 var(--hg-space-3);
-  border-bottom: 1px solid var(--hg-border);
-}
-
-.maphead-row {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--hg-space-5);
-  flex-wrap: wrap;
-}
-
-.maphead-heading {
   display: flex;
   align-items: center;
-  gap: var(--hg-space-3);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.maphead-heading .maphead-mascot {
-  --hg-mascot-body-offset: 0px;
-  flex: 0 0 72px;
-  width: 72px;
-  height: 72px;
-}
-
-.maphead-title {
-  min-width: 0;
-  overflow-wrap: anywhere;
-
-  .eyebrow {
-    font-size: var(--hg-fs-2xs);
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: var(--hg-text-muted);
-    margin-bottom: var(--hg-space-2);
-  }
-
-  .pagettl {
-    font-size: var(--hg-fs-2xl);
-    font-weight: 600;
-    margin: 0;
-    line-height: 1.15;
-  }
+  gap: var(--hg-space-5);
+  padding: var(--hg-space-2) 0;
+  background: var(--hg-bg);
 }
 
 .maphead-chips {
@@ -69,7 +57,6 @@
   max-width: 100%;
   align-items: center;
   gap: var(--hg-space-2);
-  margin-bottom: 4px;
 }
 
 .pill {
@@ -100,7 +87,7 @@
 }
 
 .seg {
-  margin-left: auto;
+  flex-shrink: 0;
   display: flex;
   max-width: 100%;
   gap: 4px;
@@ -122,8 +109,9 @@
     border-radius: var(--hg-radius-pill-new);
     background: transparent;
     color: var(--hg-text-muted);
-    font-size: 0.78125rem;
+    font-size: 0.875rem;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     transition: background var(--hg-motion-nav), color var(--hg-motion-nav);
 
@@ -136,8 +124,8 @@
 }
 
 .mapbar {
-  margin-top: var(--hg-space-4);
-  height: 6px;
+  flex: 1;
+  height: 12px;
   border-radius: var(--hg-radius-pill-new);
   background: var(--hg-surface-muted);
   overflow: hidden;
@@ -146,58 +134,41 @@
     display: block;
     height: 100%;
     border-radius: var(--hg-radius-pill-new);
-    background: linear-gradient(90deg, var(--hg-success), var(--hg-route));
+    background: var(--hg-sunset);
     transform-origin: left;
     transform: scaleX(calc(var(--hg-progress, 0) / 100));
     transition: transform 400ms ease-out;
   }
 }
 
-// ---------- Алфавит ----------
+// ---------- Алфавит: три плиты с крупными буквами, цвета сцены ----------
 .abc-unit {
-  border-radius: var(--hg-radius-scene);
-  background: var(--hg-surface);
-  border: 1px solid var(--hg-border);
-  box-shadow: 0 4px 0 var(--hg-border);
-  padding: 18px 22px;
+  margin-top: var(--hg-space-4);
 }
 
 .abc-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--hg-space-4);
+  gap: var(--hg-space-3) var(--hg-space-4);
+  margin-bottom: var(--hg-space-4);
   color: var(--hg-text);
   text-decoration: none;
 
-  .fglyph {
-    width: 54px;
-    height: 54px;
-    border-radius: var(--hg-radius-block);
-    background: var(--hg-success-soft);
-    color: var(--hg-success-deep);
-    display: grid;
-    place-items: center;
-    font-family: var(--hg-font-display);
-    font-weight: 700;
-    font-size: 1.625rem;
-    flex-shrink: 0;
-  }
-
   .fbody {
-    flex: 1;
     min-width: 8rem;
   }
 
   b {
     display: block;
-    font-size: var(--hg-fs-md);
-    margin-bottom: 3px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
 
   small {
     display: block;
-    font-size: 0.78125rem;
+    font-size: var(--hg-fs-sm);
     color: var(--hg-text-muted);
   }
 
@@ -206,120 +177,89 @@
   }
 }
 
-// Вертикальная трасса с точками, как в прототипе «Дерево уроков»
 .abc-path {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--hg-space-3);
-  margin: var(--hg-space-4) 0 0 26px;
-  padding-left: 30px;
-
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    border-left: 2px dashed var(--hg-border);
-  }
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--hg-space-4);
 }
 
 .abc-node {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 18px;
-  border-radius: var(--hg-radius-block);
-  background: var(--hg-surface-muted);
-  border: 1px solid var(--hg-border);
-  color: var(--hg-text);
+  align-items: flex-end;
+  gap: var(--hg-space-3);
+  min-height: 168px;
+  padding: 20px 22px;
+  overflow: hidden;
+  border-radius: var(--hg-radius-lg);
+  background: oklch(45% 0.190 257);
+  color: var(--hg-on-route);
   text-decoration: none;
-  transition: transform var(--hg-motion-feedback), border-color var(--hg-motion-feedback);
+  transition: transform var(--hg-motion-nav) cubic-bezier(0.22, 1, 0.36, 1);
 
-  &::before {
-    content: '';
-    position: absolute;
-    left: -37px;
-    top: 50%;
-    width: 14px;
-    height: 14px;
-    margin-top: -7px;
-    border-radius: 50%;
-    background: var(--hg-border);
+  &:nth-child(2) {
+    background: var(--hg-sunset);
+    color: var(--hg-on-sunset);
+  }
+
+  &:nth-child(3) {
+    background: var(--hg-dusk);
+    color: var(--hg-on-dusk);
   }
 
   &:hover {
-    transform: translateX(3px);
-    border-color: var(--hg-route);
+    transform: translateY(-4px);
   }
 
   .nic {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--hg-radius-block);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    font-family: var(--hg-font-kr);
-    font-size: 1.25rem;
-    background: var(--hg-card-2);
-    color: var(--hg-text-muted);
+    position: absolute;
+    top: 14px;
+    right: 22px;
+    font-family: var(--hg-font-display);
+    font-size: 5.5rem;
+    line-height: 1;
   }
 
   .nbody {
+    position: relative;
     flex: 1;
     min-width: 0;
   }
 
   b {
     display: block;
-    font-size: 0.9375rem;
+    font-size: 1.25rem;
   }
 
   small {
     display: block;
-    font-size: 0.78125rem;
-    color: var(--hg-text-muted);
+    margin-top: 2px;
+    font-size: var(--hg-fs-sm);
   }
 
   .st {
-    color: var(--hg-text-muted);
+    font-size: 1.25rem;
     font-weight: 700;
-  }
-
-  &.done {
-    &::before {
-      background: var(--hg-success);
-    }
-
-    .nic {
-      background: var(--hg-success-soft);
-      color: var(--hg-success-deep);
-    }
-
-    .st {
-      color: var(--hg-success);
-    }
   }
 }
 
-@media (max-width: 520px) {
-  .abc-unit {
-    padding: 14px;
-  }
-
+@media (max-width: 767px) {
   .abc-path {
-    margin-left: 8px;
-    padding-left: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--hg-space-3);
   }
 
   .abc-node {
-    padding: 10px 12px;
+    align-items: center;
+    min-height: 84px;
+    padding: 14px 18px;
 
-    &::before {
-      left: -27px;
+    .nic {
+      position: static;
+      order: -1;
+      width: 56px;
+      font-size: 2.75rem;
+      text-align: center;
     }
   }
 }
@@ -349,6 +289,7 @@ button.hg-native-button.hg-native-button.hg-native-button.unit-row {
   img {
     border-radius: 13px;
     flex-shrink: 0;
+    object-fit: cover;
   }
 
   .n {
@@ -514,10 +455,18 @@ button.hg-native-button.hg-native-button.hg-native-button.unit-row {
 @media (max-width: 767px) {
   .maphead {
     position: static;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--hg-space-3);
   }
 
-  .seg {
-    margin-left: 0;
+  .mapscene {
+    min-height: 220px;
+    padding: 20px;
+  }
+
+  .mapbar {
+    flex: none;
   }
 
   button.hg-native-button.hg-native-button.hg-native-button.unit-row {

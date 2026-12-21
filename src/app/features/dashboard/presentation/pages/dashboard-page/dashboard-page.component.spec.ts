@@ -31,8 +31,8 @@ describe('Dashboard first screen', () => {
 
     expect(image.getAttribute('src')).toBe('assets/images/tiger-welcome.webp');
     expect(speech.textContent).toBe(translate.instant('dashboard.koreanCheer'));
-    expect(image.getAttribute('width')).toBe('160');
-    expect(image.getAttribute('height')).toBe('160');
+    expect(image.getAttribute('width')).toBe('230');
+    expect(image.getAttribute('height')).toBe('230');
     expect(image.alt).toBe(translate.instant('mascot.ariaLabel'));
     expect(element.querySelector('hg-mascot .hg-mascot__pedestal')).toBeNull();
 

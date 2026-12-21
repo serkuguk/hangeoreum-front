@@ -95,6 +95,111 @@ h2.pagettl {
   overflow: hidden;
 }
 
+// ---------- Закатная сцена: шапка раздела, итог, сообщение урока ----------
+.hg-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 250px;
+  margin-bottom: var(--hg-space-5);
+  padding: 28px 280px 28px 32px;
+  border-radius: var(--hg-radius-lg);
+  background:
+    linear-gradient(95deg, var(--hg-dusk) 14%, color-mix(in oklab, var(--hg-dusk) 80%, transparent) 50%, transparent 86%),
+    var(--hg-dusk) url('/assets/img/fondo.webp') 50% 32% / cover no-repeat;
+  color: var(--hg-on-dusk);
+
+  .eyebrow {
+    margin-bottom: var(--hg-space-2);
+    color: inherit;
+  }
+}
+
+.hg-scene .hg-scene__title {
+  margin: 0;
+  font-size: clamp(1.625rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.hg-scene__text {
+  max-width: 46ch;
+  margin: var(--hg-space-3) 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.hg-scene__cta {
+  display: inline-block;
+  margin-top: var(--hg-space-5);
+  padding: 15px 28px;
+  border-radius: 14px;
+  background: var(--hg-sunset);
+  color: var(--hg-on-sunset);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background var(--hg-motion-nav);
+
+  &:hover {
+    background: var(--hg-sunset-hover);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--hg-on-dusk);
+    outline-offset: 3px;
+  }
+}
+
+.hg-scene__tiger {
+  position: absolute;
+  right: 28px;
+  bottom: 8px;
+  width: 220px;
+  height: 220px;
+  pointer-events: none;
+}
+
+.hg-scene--status {
+  min-height: 340px;
+
+  app-button {
+    margin-top: var(--hg-space-5);
+  }
+}
+
+@media (max-width: 767px) {
+  .hg-scene {
+    min-height: 200px;
+    padding: 20px 124px 20px 20px;
+  }
+
+  .hg-scene__tiger {
+    right: 4px;
+    bottom: 4px;
+    width: 120px;
+    height: 120px;
+  }
+
+  // текст во всю ширину, тигр под ним: темнота идёт сверху вниз, а не слева направо
+  .hg-scene--tall {
+    background:
+      linear-gradient(180deg, var(--hg-dusk) 30%, color-mix(in oklab, var(--hg-dusk) 82%, transparent) 62%, transparent),
+      var(--hg-dusk) url('/assets/img/fondo.webp') 60% 40% / cover no-repeat;
+  }
+
+  .hg-scene--status {
+    justify-content: flex-start;
+    min-height: 320px;
+    padding: 20px 20px 136px;
+  }
+}
+
 .eyebrow {
   font-size: var(--hg-fs-2xs);
   letter-spacing: 2.5px;

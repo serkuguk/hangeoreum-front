@@ -6,11 +6,12 @@ import {KoreanTtsService} from '@core/services/korean-tts.service';
 import {HgAudioButtonComponent, HgSessionResultCardComponent, HgSessionStat, MascotComponent} from '@shared/components/hg';
 import {FinishResult, ReviewMode} from '@features/vocabulary/domain/repositories/vocabulary.repository';
 import {AnswerResult, GamePhase, GameMode, GamesFacade, MatchCell, MatchSide} from '@features/vocabulary/application/facades/games.facade';
+import {Mascot3dComponent} from '@shared/components/hg/mascot3d/mascot3d.component';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 
 @Component({
   selector: 'hg-games-page',
-  imports: [RouterLink, DragDropModule, HgAudioButtonComponent, MascotComponent, ButtonComponent, HgSessionResultCardComponent, TranslatePipe],
+  imports: [RouterLink, DragDropModule, HgAudioButtonComponent, MascotComponent, ButtonComponent, HgSessionResultCardComponent, Mascot3dComponent, TranslatePipe],
   templateUrl: './games-page.component.html',
   styleUrl: './games-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,10 +29,10 @@ export class GamesPageComponent {
     return {'aria-label': `${game.title}: ${game.hint}`};
   }
 
-  readonly games: {mode: GameMode; icon: string; title: string; hint: string}[] = [
-    {mode: ReviewMode.MATCH, icon: 'pi pi-th-large', title: this.translate.instant('vocabulary.games.match.title'), hint: this.translate.instant('vocabulary.games.match.hint')},
-    {mode: ReviewMode.LISTEN, icon: 'pi pi-volume-up', title: this.translate.instant('vocabulary.games.listen.title'), hint: this.translate.instant('vocabulary.games.listen.hint')},
-    {mode: ReviewMode.SPELL, icon: '⌨️', title: this.translate.instant('vocabulary.games.spell.title'), hint: this.translate.instant('vocabulary.games.spell.hint')},
+  readonly games: {mode: GameMode; glyph: string; title: string; hint: string}[] = [
+    {mode: ReviewMode.MATCH, glyph: '짝', title: this.translate.instant('vocabulary.games.match.title'), hint: this.translate.instant('vocabulary.games.match.hint')},
+    {mode: ReviewMode.LISTEN, glyph: '귀', title: this.translate.instant('vocabulary.games.listen.title'), hint: this.translate.instant('vocabulary.games.listen.hint')},
+    {mode: ReviewMode.SPELL, glyph: '글', title: this.translate.instant('vocabulary.games.spell.title'), hint: this.translate.instant('vocabulary.games.spell.hint')},
   ];
 
   readonly clock = computed(() => {

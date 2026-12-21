@@ -1,6 +1,12 @@
 <div class="wrap vbox">
-  <h2 class="pagettl">{{ 'vocabulary.title' | translate }}</h2>
-  <p class="pagesub">{{ 'vocabulary.wordCount' | translate:{count: facade.totalElements()} }}</p>
+  <header class="hg-scene">
+    <div class="eyebrow">{{ 'vocabulary.title' | translate }}</div>
+    <h2 class="hg-scene__title">{{ wordCountKey(facade.totalElements()) | translate:{count: facade.totalElements()} }}</h2>
+    <p class="hg-scene__text">{{ 'vocabulary.subtitle' | translate }}</p>
+    <div class="hg-scene__tiger">
+      <hg-mascot3d [size]="220" animation="read" />
+    </div>
+  </header>
 
   <app-segmented-control class="tabs" [label]="'vocabulary.sectionLabel' | translate" [items]="tabs()" [value]="tab()" (valueChange)="setTab($event)"/>
 
@@ -30,8 +36,10 @@
             <div class="card-main">
               <app-button class="hg-native-host" styleClass="hg-native-button rowmain" type="button" (click)="toggleExpand(word)"
                     [aria]="rowAria(word)">
-                <img class="word-image" loading="lazy" [src]="imageUrl(word.word.imageUrl)" (error)="onImageError(word.word.imageUrl)"
-                     alt="" width="80" height="80" loading="lazy" decoding="async"/>
+                <span class="word-plate">
+                  <img class="word-image" loading="lazy" decoding="async" alt="" width="112" height="112"
+                       [src]="imageUrl(word.word.imageUrl)" (error)="onImageError(word.word.imageUrl)"/>
+                </span>
                 <span class="word-copy">
                   <span class="kr wh" lang="ko">{{ word.word.hangul }}</span>
                   <span class="rom">{{ word.word.romanization }}</span>
@@ -78,7 +86,7 @@
       <div class="panel deckrow">
         <div>
           <b>{{ deck.title }}</b>
-          <small>{{ 'vocabulary.wordCount' | translate:{count: deck.wordCount} }}</small>
+          <small>{{ wordCountKey(deck.wordCount) | translate:{count: deck.wordCount} }}</small>
         </div>
 
         @if (canStudy(deck)) {

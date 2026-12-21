@@ -1,78 +1,130 @@
 <main>
-<div class="land-hero">
-  <div class="ghost kr">{{ "landing.brand" | translate }}</div>
+<section class="land-hero">
+  <img class="land-hero__scene" src="assets/img/fondo.webp" alt="" width="1289" height="1220" fetchpriority="high">
 
-  <div class="land-hero__copy">
-    <div class="eyebrow">{{ "landing.brandName" | translate }}</div>
-    <h1>{{ "landing.hero.title" | translate }}</h1>
-    <p>{{ "landing.hero.subtitle" | translate }}</p>
-    <div class="btns">
-      <a class="cta" routerLink="/auth/register">{{
-        "landing.hero.startFree" | translate
-      }}</a>
-      <a class="ghostbtn" routerLink="/auth/login">{{
-        "landing.hero.hasAccount" | translate
-      }}</a>
+  <header class="land-top">
+    <span class="land-top__brand han" lang="ko">{{ "landing.brand" | translate }}</span>
+    <a class="land-top__login" routerLink="/auth/login">{{ "landing.login" | translate }}</a>
+  </header>
+
+  <div class="land-hero__body">
+    <div class="land-hero__copy">
+      <h1>{{ "landing.hero.title" | translate }}</h1>
+      <p>{{ "landing.hero.subtitle" | translate }}</p>
+      <a class="sunbtn" routerLink="/auth/register">{{ "landing.hero.startFree" | translate }}</a>
     </div>
-    <div class="proverb kr">
-      {{ "landing.proverb.korean" | translate
-      }}<small>{{ "landing.proverb.translation" | translate }}</small>
+
+    <div class="land-hero__demo">
+      <div class="land-hero__tiger">
+        <hg-mascot3d [animation]="demoMascot()" [size]="210" />
+      </div>
+
+      <section class="demo" [attr.aria-label]="'landing.demo.label' | translate">
+        <div class="eyebrow">{{ "landing.demo.eyebrow" | translate }}</div>
+
+        <div class="demo__word">
+          <div>
+            <div class="demo__hangul han" lang="ko">{{ demoWord }}</div>
+            <div class="demo__roman">{{ demoRoman }}</div>
+          </div>
+          <hg-audio-button [text]="demoWord" />
+        </div>
+
+        <p class="demo__question">{{ "landing.demo.question" | translate }}</p>
+
+        <div class="demo__options">
+          @for (view of demoViews(); track view.option.label) {
+            <app-button
+              class="hg-native-host"
+              type="button"
+              [styleClass]="view.styleClass"
+              [disabled]="answered()"
+              (click)="pick(view.option)"
+            >{{ view.option.label | translate }}</app-button>
+          }
+        </div>
+
+        <div class="demo__feedback" aria-live="polite">
+          @if (answered()) {
+            <p [class.is-right]="answeredRight()">
+              @if (answeredRight()) {
+                {{ "landing.demo.right" | translate }}
+              } @else {
+                {{ "landing.demo.wrong" | translate }}
+              }
+            </p>
+            <a class="demo__next" routerLink="/auth/register">{{
+              "landing.demo.next" | translate
+            }}</a>
+          }
+        </div>
+      </section>
     </div>
   </div>
-
-  <section class="demo" [attr.aria-label]="'landing.demo.label' | translate">
-    <div class="eyebrow">{{ "landing.demo.eyebrow" | translate }}</div>
-
-    <div class="demo__word">
-      <div>
-        <div class="demo__hangul han" lang="ko">{{ demoWord }}</div>
-        <div class="demo__roman">{{ demoRoman }}</div>
-      </div>
-      <hg-audio-button [text]="demoWord" />
-    </div>
-
-    <p class="demo__question">{{ "landing.demo.question" | translate }}</p>
-
-    <div class="demo__options">
-      @for (view of demoViews(); track view.option.label) {
-        <app-button
-          class="hg-native-host"
-          type="button"
-          [styleClass]="view.styleClass"
-          [disabled]="answered()"
-          (click)="pick(view.option)"
-        >{{ view.option.label | translate }}</app-button>
-      }
-    </div>
-
-    <div class="demo__feedback" aria-live="polite">
-      @if (answered()) {
-        <p [class.is-right]="answeredRight()">
-          @if (answeredRight()) {
-            {{ "landing.demo.right" | translate }}
-          } @else {
-            {{ "landing.demo.wrong" | translate }}
-          }
-        </p>
-        <a class="demo__next" routerLink="/auth/register">{{
-          "landing.demo.next" | translate
-        }}</a>
-      }
-    </div>
-  </section>
-</div>
+</section>
 
 <div class="wrap">
   <h2 class="secttl">{{ "landing.stepsHeading" | translate }}</h2>
   <p class="secsub">{{ "landing.stepsSubheading" | translate }}</p>
+
   <ol class="steps">
-    @for (step of steps; track step.title) {
-      <li class="step">
-        <span class="step__glyph han" lang="ko" aria-hidden="true">{{ step.glyph }}</span>
-        <h3>{{ step.title | translate }}</h3>
-        <p>{{ step.text | translate }}</p>
-      </li>
-    }
+    <li class="step">
+      <div class="step__copy">
+        <h3>{{ "landing.steps.understanding.title" | translate }}</h3>
+        <p>{{ "landing.steps.understanding.text" | translate }}</p>
+      </div>
+      <div class="scene scene--route">
+        <div class="phrase">
+          <div class="phrase__ko han" lang="ko">{{ grammarPhrase.topic }}<mark>{{ grammarPhrase.particle }}</mark> {{ grammarPhrase.rest }}</div>
+          <div class="phrase__ru">{{ "landing.steps.understanding.phraseTranslation" | translate }}</div>
+          <div class="phrase__note">{{ "landing.steps.understanding.particleNote" | translate }}</div>
+        </div>
+        <img class="scene__tiger" src="assets/images/tiger-read.webp" alt="" width="320" height="320" loading="lazy">
+      </div>
+    </li>
+
+    <li class="step">
+      <div class="step__copy">
+        <h3>{{ "landing.steps.practice.title" | translate }}</h3>
+        <p>{{ "landing.steps.practice.text" | translate }}</p>
+      </div>
+      <div class="scene scene--sunset">
+        <div class="fan">
+          @for (card of practiceCards; track card.hangul) {
+            <div class="fan__card">
+              <span class="han" lang="ko">{{ card.hangul }}</span>
+              <small>{{ card.translation | translate }}</small>
+            </div>
+          }
+        </div>
+      </div>
+    </li>
+
+    <li class="step">
+      <div class="step__copy">
+        <h3>{{ "landing.steps.speech.title" | translate }}</h3>
+        <p>{{ "landing.steps.speech.text" | translate }}</p>
+      </div>
+      <div class="scene scene--dusk">
+        <div class="talk">
+          <div class="talk__line">
+            <hg-audio-button [text]="dialog.question" />
+            <div>
+              <div class="talk__ko" lang="ko">{{ dialog.question }}</div>
+              <small>{{ "landing.steps.speech.dialog.question" | translate }}</small>
+            </div>
+          </div>
+          <div class="talk__line">
+            <hg-audio-button [text]="dialog.answer" />
+            <div>
+              <div class="talk__ko" lang="ko">{{ dialog.answer }}</div>
+              <small>{{ "landing.steps.speech.dialog.answer" | translate }}</small>
+            </div>
+          </div>
+        </div>
+        <img class="scene__tiger" src="assets/images/tiger-listen.webp" alt="" width="320" height="320" loading="lazy">
+      </div>
+    </li>
   </ol>
 
   <h2 class="secttl">{{ "landing.pricing.heading" | translate }}</h2>
@@ -115,6 +167,15 @@
     </div>
   </div>
 </div>
+
+<section class="closing">
+  <img class="closing__tiger" src="assets/images/tiger-walk.webp" alt="" width="320" height="320" loading="lazy">
+  <div>
+    <p class="closing__proverb han" lang="ko">{{ "landing.proverb.korean" | translate }}</p>
+    <p class="closing__translation">{{ "landing.proverb.translation" | translate }}</p>
+    <a class="sunbtn" routerLink="/auth/register">{{ "landing.closing.cta" | translate }}</a>
+  </div>
+</section>
 </main>
 
 <footer class="wrap">

@@ -1,16 +1,22 @@
 <div class="wrap gamebox">
   @switch (facade.phase()) {
     @case (gamePhase.PICK) {
-      <h2 class="pagettl">{{ 'vocabulary.games.title' | translate }}</h2>
-      <p class="pagesub">{{ 'vocabulary.games.subtitle' | translate }}</p>
+      <header class="hg-scene">
+        <h2 class="hg-scene__title">{{ 'vocabulary.games.title' | translate }}</h2>
+        <p class="hg-scene__text">{{ 'vocabulary.games.subtitle' | translate }}</p>
+        <div class="hg-scene__tiger">
+          <hg-mascot3d [size]="220" animation="wave" />
+        </div>
+      </header>
+
       @if (facade.loadError(); as error) {
         <div class="panel errpanel">{{ error }} <a routerLink="/billing">{{ 'common.openPro' | translate }}</a></div>
       }
       <div class="gpick">
         @for (game of games; track game.mode) {
-          <app-button class="hg-native-host" styleClass="hg-native-button panel gcard" type="button" (click)="start(game.mode)"
+          <app-button class="hg-native-host" styleClass="hg-native-button gcard" type="button" (click)="start(game.mode)"
                   [disabled]="facade.loading()" [aria]="gameAria(game)">
-            <span class="gic" aria-hidden="true"><i [class]="game.icon"></i></span>
+            <span class="gic" lang="ko" aria-hidden="true">{{ game.glyph }}</span>
             <h3>{{ game.title }}</h3>
             <p>{{ game.hint }}</p>
           </app-button>

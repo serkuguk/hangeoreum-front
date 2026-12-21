@@ -2,33 +2,30 @@
   @let backToMapLabel = 'learning.lesson.backToMap' | translate;
   @let exitLabel = 'learning.lesson.exit' | translate;
 
-  @if (!inExercise()) {
-    <div class="loopy">
-      <hg-mascot3d [size]="120" [animation]="loopyAnimation()" />
-    </div>
-  }
-
   @if (facade.loading()) {
-    <div class="panel loadpanel">
-      {{ "learning.lesson.loading" | translate }}
+    <div class="hg-scene hg-scene--tall hg-scene--status" role="status">
+      <h2 class="hg-scene__title">{{ "learning.lesson.loading" | translate }}</h2>
+      <ng-container [ngTemplateOutlet]="statusMascot" />
     </div>
   } @else if (paywallMessageKey(); as messageKey) {
-    <div class="panel loadpanel">
-      <p>{{ messageKey | translate }}</p>
+    <div class="hg-scene hg-scene--tall hg-scene--status">
+      <p class="message">{{ messageKey | translate }}</p>
       <app-button
-        styleClass="hg-button hg-button--ghost"
+        styleClass="hg-button"
         [label]="backToMapLabel"
         (click)="exit()"
       />
+      <ng-container [ngTemplateOutlet]="statusMascot" />
     </div>
   } @else if (facade.error(); as error) {
-    <div class="panel loadpanel">
-      <p>{{ error }}</p>
+    <div class="hg-scene hg-scene--tall hg-scene--status">
+      <p class="message">{{ error }}</p>
       <app-button
-        styleClass="hg-button hg-button--ghost"
+        styleClass="hg-button"
         [label]="backToMapLabel"
         (click)="exit()"
       />
+      <ng-container [ngTemplateOutlet]="statusMascot" />
     </div>
   } @else if (facade.result(); as result) {
     <!-- Экран награды -->
@@ -96,105 +93,119 @@
       >
     </div>
 
-    <!-- Для коротких заголовков маскот остаётся рядом с вопросом. -->
-    @if (loopyBesideHeader()) {
-      <div class="loopy loopy--exercise">
-        <div class="loopy__stage">
-          <hg-mascot3d [size]="110" [animation]="loopyAnimation()" />
-        </div>
-      </div>
-    }
+    <div class="exercise">
+      @switch (exercise.kind) {
+        @case (exerciseKind.Choice) {
+          <hg-exercise-choice
+            [payload]="asChoice(exercise.payload)"
+            (result)="facade.answered($event)"
+          >
+            <ng-container [ngTemplateOutlet]="stageMascot" />
+          </hg-exercise-choice>
+        }
+        @case (exerciseKind.ListenChoice) {
+          <hg-exercise-listen
+            [payload]="asListen(exercise.payload)"
+            (result)="facade.answered($event)"
+          >
+            <ng-container [ngTemplateOutlet]="stageMascot" />
+          </hg-exercise-listen>
+        }
+        @case (exerciseKind.WordOrder) {
+          <hg-exercise-word-order
+            [payload]="asWordOrder(exercise.payload)"
+            (result)="facade.answered($event)"
+          >
+            <ng-container [ngTemplateOutlet]="stageMascot" />
+          </hg-exercise-word-order>
+        }
+        @case (exerciseKind.FillBlank) {
+          <hg-exercise-fill-blank
+            [payload]="asFillBlank(exercise.payload)"
+            (result)="facade.answered($event)"
+          >
+            <ng-container [ngTemplateOutlet]="stageMascot" />
+          </hg-exercise-fill-blank>
+        }
+        @case (exerciseKind.MatchPairs) {
+          <hg-exercise-match
+            [payload]="asMatch(exercise.payload)"
+            (pairChecked)="reactToPair($event)"
+            (result)="facade.answered($event)"
+          >
+            <ng-container [ngTemplateOutlet]="stageMascot" />
+          </hg-exercise-match>
+        }
+        @case (exerciseKind.TypeWord) {
+          <hg-exercise-type
+            [payload]="asType(exercise.payload)"
+            (result)="facade.answered($event)"
+          >
+            <ng-container [ngTemplateOutlet]="stageMascot" />
+          </hg-exercise-type>
+        }
+      }
+    </div>
 
-    @switch (exercise.kind) {
-      @case (exerciseKind.Choice) {
-        <hg-exercise-choice
-          [payload]="asChoice(exercise.payload)"
-          (result)="facade.answered($event)"
-        />
-      }
-      @case (exerciseKind.ListenChoice) {
-        <hg-exercise-listen
-          [payload]="asListen(exercise.payload)"
-          (result)="facade.answered($event)"
-        />
-      }
-      @case (exerciseKind.WordOrder) {
-        <hg-exercise-word-order
-          [payload]="asWordOrder(exercise.payload)"
-          (result)="facade.answered($event)"
-        />
-      }
-      @case (exerciseKind.FillBlank) {
-        <hg-exercise-fill-blank
-          [payload]="asFillBlank(exercise.payload)"
-          (result)="facade.answered($event)"
-        />
-      }
-      @case (exerciseKind.MatchPairs) {
-        <hg-exercise-match
-          [payload]="asMatch(exercise.payload)"
-          (pairChecked)="reactToPair($event)"
-          (result)="facade.answered($event)"
-        />
-      }
-      @case (exerciseKind.TypeWord) {
-        <hg-exercise-type
-          [payload]="asType(exercise.payload)"
-          (result)="facade.answered($event)"
-        />
-      }
-    }
-
-    @if (!loopyBesideHeader()) {
-      <div class="loopy loopy--exercise loopy--after">
-        <div class="loopy__stage">
-          <hg-mascot3d [size]="110" [animation]="loopyAnimation()" />
+    <div class="fbslot">
+      @if (feedbackView(); as view) {
+        <div
+          class="fb"
+          [class.ok]="view.correct"
+          [class.bad]="!view.correct"
+          role="status"
+        >
+          <i [class]="view.icon" aria-hidden="true"></i>
+          <div>
+            <b>{{ view.titleKey | translate }}</b>
+            @if (!view.correct) {
+              <small>
+                @if (view.expected) {
+                  {{ "learning.lesson.correctAnswer" | translate }}:
+                  <span class="kr">{{ view.expected }}</span>.
+                }
+                {{ "learning.lesson.retryAtEnd" | translate }}
+              </small>
+            }
+          </div>
+          <app-button
+            [styleClass]="view.buttonClass"
+            class="next"
+            [label]="'common.next' | translate"
+            (click)="facade.next()"
+          />
         </div>
-      </div>
-    }
-
-    @if (feedbackView(); as view) {
-      <div
-        class="fb"
-        [class.ok]="view.correct"
-        [class.bad]="!view.correct"
-        role="status"
-      >
-        <i [class]="view.icon" aria-hidden="true"></i>
-        <div>
-          <b>{{ view.titleKey | translate }}</b>
-          @if (!view.correct) {
-            <small>
-              @if (view.expected) {
-                {{ "learning.lesson.correctAnswer" | translate }}:
-                <span class="kr">{{ view.expected }}</span>.
-              }
-              {{ "learning.lesson.retryAtEnd" | translate }}
-            </small>
-          }
-        </div>
-        <app-button
-          [styleClass]="view.buttonClass"
-          class="next"
-          [label]="'common.next' | translate"
-          (click)="facade.next()"
-        />
-      </div>
-    }
+      }
+    </div>
   } @else if (saveErrorView(); as view) {
-    <div class="panel loadpanel" role="alert" aria-live="polite">
-      <p>{{ view.messageKey | translate }}</p>
+    <div class="hg-scene hg-scene--tall hg-scene--status" role="alert" aria-live="polite">
+      <p class="message">{{ view.messageKey | translate }}</p>
       <app-button
         styleClass="hg-button"
         [label]="view.actionKey | translate"
         (click)="facade.retryFinish()"
       />
+      <ng-container [ngTemplateOutlet]="statusMascot" />
     </div>
   } @else if (facade.finishing()) {
-    <div class="panel loadpanel" aria-live="polite">
-      {{ "learning.lesson.saving" | translate }}
+    <div class="hg-scene hg-scene--tall hg-scene--status" aria-live="polite">
+      <h2 class="hg-scene__title">{{ "learning.lesson.saving" | translate }}</h2>
+      <ng-container [ngTemplateOutlet]="statusMascot" />
     </div>
   }
+
+  <ng-template #statusMascot>
+    <div class="hg-scene__tiger">
+      <hg-mascot3d [size]="220" [animation]="loopyAnimation()" />
+    </div>
+  </ng-template>
+
+  <!-- Тигр стоит внутри сцены задания: упражнение само отводит ему место справа. -->
+  <ng-template #stageMascot>
+    <div class="stage-mascot">
+      <hg-mascot3d [size]="230" [animation]="loopyAnimation()" />
+    </div>
+  </ng-template>
 
   <app-dialog
     [closeAriaLabel]="'common.closeDialog' | translate"
