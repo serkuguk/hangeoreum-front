@@ -1,4 +1,5 @@
 :host {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: var(--hg-space-5);
@@ -19,7 +20,7 @@
 
 .hg-side {
   grid-column: 2;
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 2;
   position: sticky;
   top: 88px;
 }
@@ -77,29 +78,45 @@
   grid-column: 1;
   grid-row: 1;
   position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 420px;
   overflow: hidden;
   border-radius: var(--hg-radius-lg);
-  padding: 24px 28px;
-  background: linear-gradient(140deg, var(--hg-route), var(--hg-violet));
-  color: var(--hg-on-route);
+  padding: 32px;
+  background: var(--hg-dusk) url('/assets/img/fondo.webp') 50% 22% / cover no-repeat;
+  color: var(--hg-on-dusk);
+
+  // сумерки слева держат текст, справа остаются небо, гора и тигр
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(95deg, var(--hg-dusk) 12%, color-mix(in oklab, var(--hg-dusk) 82%, transparent) 46%, transparent 82%);
+  }
 
   .hg-eyebrow {
     color: inherit;
   }
 
   &__intro {
-    position: relative;
     display: flex;
     align-items: center;
     gap: 16px;
   }
 
   hg-mascot {
-    width: 160px;
-    height: 160px;
-    --hg-mascot-size: 160px;
+    position: absolute;
+    right: 28px;
+    bottom: 12px;
+    width: 230px;
+    height: 230px;
+    --hg-mascot-size: 230px;
     --hg-mascot-body-offset: 0px;
-    --hg-mascot-speech-size: 0.6875rem;
+    --hg-mascot-speech-size: 0.875rem;
   }
 
   &__copy {
@@ -107,10 +124,12 @@
     min-width: 0;
 
     h1 {
-      font-size: 1.875rem;
-      font-weight: 600;
-      line-height: 1.2;
-      margin: 0;
+      max-width: 11em;
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
       overflow-wrap: anywhere;
     }
   }
@@ -147,21 +166,14 @@
       min-width: 0;
     }
   }
-
-  &__watermark {
-    position: absolute;
-    right: -24px;
-    bottom: -40px;
-    font-family: var(--hg-font-display);
-    font-size: 15rem;
-    opacity: 0.09;
-    pointer-events: none;
-  }
 }
 
+// Путь лежит прямо на странице, без рамки: это дорога, а не ещё одна карточка.
 .hg-course {
   grid-column: 1;
   grid-row: 2;
+  min-width: 0;
+  padding-top: 20px;
 
   hg-course-path {
     display: block;
@@ -176,8 +188,9 @@
     margin-bottom: 12px;
 
     h2 {
-      font-size: 1.5rem;
-      font-weight: 600;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       margin: 0;
       overflow-wrap: anywhere;
     }
@@ -208,16 +221,21 @@
   }
 }
 
+.hg-today__title {
+  margin-bottom: 16px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 .hg-week {
-  grid-column: 1;
-  grid-row: 3;
+  margin-top: 22px;
 
   &__chart {
     display: flex;
     align-items: flex-end;
-    gap: 14px;
-    height: 150px;
-    margin-top: 18px;
+    gap: 8px;
+    height: 110px;
+    margin-top: 12px;
   }
 
   &__bar {
@@ -266,6 +284,13 @@
     color: var(--hg-text-muted);
   }
 
+  // после «span» ниже: строка серии — значение, а не подпись
+  &__rows &__streak {
+    margin: 8px 0 0;
+    color: var(--hg-text);
+    font-weight: 600;
+  }
+
   &__rows {
     min-width: 0;
     font-size: var(--hg-fs-sm);
@@ -282,8 +307,8 @@
   position: relative;
   overflow: hidden;
   border: none;
-  background: linear-gradient(150deg, var(--hg-reward), oklch(68% 0.160 55));
-  color: var(--hg-on-reward);
+  background: var(--hg-sunset);
+  color: var(--hg-on-sunset);
 
   .hg-eyebrow {
     color: inherit;
@@ -357,13 +382,13 @@
   }
 }
 
-// Springest owns the button element; theme tokens preserve contrast on the reward surface.
+// Springest owns the button element; theme tokens preserve contrast on the sunset surface.
 .hg-word app-button {
   position: relative;
   z-index: 1;
   min-height: 44px;
-  --hg-text: var(--hg-on-reward);
-  --hg-text-muted: var(--hg-on-reward);
+  --hg-text: var(--hg-on-sunset);
+  --hg-text-muted: var(--hg-on-sunset);
 }
 
 .skeleton {
@@ -371,7 +396,7 @@
 }
 
 .hg-hero--skeleton {
-  min-height: 350px;
+  min-height: 420px;
 }
 
 .hg-course--skeleton {
@@ -392,6 +417,14 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+// Узкий герой (планшет, раскрытое меню): тигр поднимается над кнопками, чтобы их не закрывать.
+@container (max-width: 1060px) {
+  .hg-hero hg-mascot {
+    top: 28px;
+    bottom: auto;
+  }
+}
+
 @media (max-width: 1080px) {
   :host {
     grid-template-columns: minmax(0, 1fr) 260px;
@@ -403,13 +436,14 @@ a:focus-visible {
   }
 
   .hg-hero hg-mascot {
-    width: 96px;
-    height: 96px;
-    --hg-mascot-size: 96px;
+    right: 12px;
+    width: 170px;
+    height: 170px;
+    --hg-mascot-size: 170px;
   }
 
   .hg-hero__copy h1 {
-    font-size: 1.5rem;
+    font-size: 2rem;
   }
 }
 
@@ -419,18 +453,25 @@ a:focus-visible {
     gap: 14px;
   }
 
-  .hg-main, .hg-side {
+  .hg-main, .hg-side, .hg-today {
     display: contents;
   }
 
-  .hg-hero, .hg-course, .hg-week {
+  .hg-hero, .hg-course {
     grid-column: auto;
     grid-row: auto;
   }
 
   .hg-hero {
     order: 0;
-    padding: 16px;
+    min-height: 460px;
+    padding: 20px;
+    background-position: 72% 0;
+    background-size: auto 420px;
+
+    &::before {
+      background: linear-gradient(to bottom, transparent 90px, color-mix(in oklab, var(--hg-dusk) 86%, transparent) 210px, var(--hg-dusk) 380px);
+    }
   }
 
   .hg-hero__intro {
@@ -439,10 +480,13 @@ a:focus-visible {
   }
 
   .hg-hero hg-mascot {
-    width: 80px;
-    height: 88px;
-    --hg-mascot-size: 80px;
-    --hg-mascot-speech-size: 0.5625rem;
+    top: 20px;
+    right: 16px;
+    bottom: auto;
+    width: 140px;
+    height: 140px;
+    --hg-mascot-size: 140px;
+    --hg-mascot-speech-size: 0.75rem;
   }
 
   .hg-hero .hg-eyebrow {
@@ -452,7 +496,8 @@ a:focus-visible {
   }
 
   .hg-hero__copy h1 {
-    font-size: 1.25rem;
+    font-size: 1.75rem;
+    margin-bottom: 8px;
   }
 
   .hg-hero__progress {
@@ -503,7 +548,7 @@ a:focus-visible {
     padding: 16px;
   }
 
-  .hg-goal, .hg-streak {
+  .hg-goal, .hg-today__title {
     display: none;
   }
 
@@ -533,14 +578,15 @@ a:focus-visible {
 
   .hg-week {
     order: 3;
+    margin-top: 0;
   }
 
   .hg-hero--skeleton {
-    min-height: 330px;
+    min-height: 460px;
   }
 }
 
 :host ::ng-deep .hg-word button.hg-button {
   min-height: 44px;
-  color: var(--hg-on-reward);
+  color: var(--hg-on-sunset);
 }

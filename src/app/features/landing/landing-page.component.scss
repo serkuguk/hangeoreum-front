@@ -1,103 +1,145 @@
-// Hero, demo и шаги маршрута — две колонки на десктопе, одна на телефоне.
+// Страница живёт в той же закатной Корее, что и экран входа (assets/img/fondo.webp).
 :host {
   display: block;
 }
 
-.cta,
 .ghostbtn {
-  border-radius: 0.3rem;
+  border-radius: var(--hg-radius-block);
 }
 
-.land-hero {
-  min-height: 78vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+.sunbtn {
+  display: inline-flex;
   align-items: center;
-  gap: 56px;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 32px;
+  border-radius: var(--hg-radius-block);
+  background: var(--hg-sunset);
+  color: var(--hg-on-sunset);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition: background-color var(--hg-motion-nav) ease-out;
+
+  &:hover {
+    background: var(--hg-sunset-hover);
+  }
+}
+
+// ---------- Первый экран ----------
+.land-hero {
   position: relative;
-  // clip, not hidden: a hidden box is still scrollable, and focusing a demo button scrolled the overflowing watermark into view
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100dvh, 720px);
   overflow: clip;
-  max-width: 1100px;
+  background: var(--hg-dusk);
+  color: var(--hg-on-dusk);
+
+  // сумерки поднимаются от воды: текст читается, дворец и небо остаются открытыми
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, var(--hg-dusk) 8%, color-mix(in oklab, var(--hg-dusk) 82%, transparent) 42%, transparent 78%),
+      linear-gradient(to bottom, color-mix(in oklab, var(--hg-dusk) 55%, transparent), transparent 18%);
+  }
+}
+
+.land-hero__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 12%;
+}
+
+.land-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 40px 24px 0;
+  padding: 20px 24px;
+}
 
-  .ghost {
-    right: -60px;
-    top: -40px;
-    font-size: 26.25rem;
+.land-top__brand {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.land-top__login {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hg-touch-min);
+  padding: 0 20px;
+  border-radius: var(--hg-radius-block);
+  background: var(--hg-dusk);
+  color: var(--hg-on-dusk);
+  font-weight: 600;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
+}
 
-  .eyebrow {
-    color: var(--hg-reward-deep);
-  }
-
-  h1 {
-    font-size: clamp(38px, 5.4vw, 60px);
-    font-weight: 600;
-    line-height: 1.12;
-    max-width: 640px;
-  }
-
-  p {
-    color: var(--hg-muted);
-    font-size: 1.0625rem;
-    max-width: 520px;
-    margin: 22px 0 34px;
-    line-height: 1.6;
-  }
-
-  .btns {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-
-  .cta,
-  .ghostbtn {
-    display: inline-block;
-    text-align: center;
-  }
-
-  .cta {
-    color: var(--hg-on-route);
-    transition: none;
-
-    &:hover {
-      background: var(--hg-route-soft);
-      color: var(--hg-route-text);
-      transform: none;
-      box-shadow: none;
-    }
-  }
-
-  .ghostbtn {
-    color: var(--hg-txt);
-  }
+.land-hero__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  align-items: end;
+  gap: 64px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
 }
 
 .land-hero__copy {
-  position: relative;
+  h1 {
+    max-width: 12em;
+    font-size: clamp(2.25rem, 4.6vw, 3.875rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    max-width: 34em;
+    margin: 20px 0 30px;
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
 }
 
-.proverb {
-  margin-top: 60px;
-  font-family: var(--hg-font-display);
-  font-size: 1.625rem;
+// Высота карточки с ответом зарезервирована: варианты не уезжают из-под курсора после клика.
+.land-hero__demo {
+  position: relative;
+  min-height: 662px;
+  padding-top: 176px;
+}
 
-  small {
-    display: block;
-    font-family: var(--hg-font-ui);
-    font-size: 0.8125rem;
-    color: var(--hg-muted);
-    margin-top: 6px;
-  }
+// тигр стоит на верхней кромке карточки с вопросом
+.land-hero__tiger {
+  position: absolute;
+  top: 0;
+  right: 28px;
+  width: 210px;
+  height: 210px;
+  pointer-events: none;
 }
 
 .demo {
   position: relative;
   background: var(--hg-surface);
-  border: 1px solid var(--hg-border);
   border-radius: var(--hg-radius-scene);
+  color: var(--hg-text);
   padding: 28px;
 
   .eyebrow {
@@ -164,12 +206,14 @@
     border-color: var(--hg-success);
     color: var(--hg-success-deep);
     font-weight: 600;
+    opacity: 1;
   }
 
   &.is-wrong {
     background: var(--hg-danger-soft);
     border-color: var(--hg-danger);
     color: var(--hg-danger);
+    opacity: 1;
   }
 }
 
@@ -196,52 +240,192 @@
   color: var(--hg-route-text);
 }
 
+.wrap {
+  max-width: 1200px;
+}
+
+// ---------- Как проходит урок ----------
 .secttl {
-  font-size: 1.625rem;
-  font-weight: 600;
-  margin: 50px 0 8px;
+  margin: 96px 0 10px;
+  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .secsub {
+  margin-bottom: 40px;
   color: var(--hg-muted);
-  font-size: 0.875rem;
-  margin-bottom: 24px;
+  font-size: 1.0625rem;
 }
 
-// Шаги урока — маршрут, а не сетка карточек: номер-слог, заголовок, текст, тонкая линия пути сверху.
 .steps {
-  list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
-  margin: 40px 0 56px;
-  padding-top: 28px;
-  border-top: 2px dashed var(--hg-border);
+  gap: 28px;
+  list-style: none;
 }
 
 .step {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 56px;
+
+  &:nth-child(even) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+
+    .step__copy {
+      order: 1;
+    }
+  }
+
   h3 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
   p {
-    font-size: 0.875rem;
-    color: var(--hg-muted);
-    line-height: 1.6;
     max-width: 34ch;
+    color: var(--hg-muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
 }
 
-.step__glyph {
-  display: block;
-  font-size: 3.5rem;
-  line-height: 1;
-  color: var(--hg-route-text);
-  margin-bottom: 16px;
+.scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 320px;
+  padding: 40px;
+  overflow: hidden;
+  border-radius: var(--hg-radius-lg);
+
+  &--route {
+    background: oklch(45% 0.190 257);
+    color: var(--hg-on-route);
+  }
+
+  &--sunset {
+    justify-content: center;
+    background: var(--hg-sunset);
+    color: var(--hg-on-sunset);
+  }
+
+  &--dusk {
+    background: var(--hg-dusk);
+    color: var(--hg-on-dusk);
+  }
 }
 
+.scene__tiger {
+  position: absolute;
+  right: 12px;
+  bottom: -14px;
+  width: 230px;
+  height: 230px;
+}
+
+.phrase {
+  position: relative;
+  z-index: 1;
+}
+
+.phrase__ko {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.25;
+
+  mark {
+    padding: 0 0.08em;
+    border-radius: 0.15em;
+    background: var(--hg-reward);
+    color: var(--hg-on-reward);
+  }
+}
+
+.phrase__ru {
+  margin: 8px 0 28px;
+  font-size: 1.125rem;
+}
+
+.phrase__note {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.fan {
+  display: flex;
+  justify-content: center;
+}
+
+.fan__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 168px;
+  height: 220px;
+  margin: 0 -14px;
+  border-radius: var(--hg-radius-scene);
+  background: var(--hg-on-dusk);
+  color: var(--hg-dusk);
+  box-shadow: 0 14px 30px color-mix(in oklab, var(--hg-dusk) 28%, transparent);
+  transition: transform var(--hg-motion-route) cubic-bezier(0.22, 1, 0.36, 1);
+
+  span {
+    font-size: 3rem;
+    line-height: 1.1;
+  }
+
+  small {
+    font-size: 1rem;
+  }
+
+  &:nth-child(1) {
+    transform: rotate(-8deg) translateY(8px);
+  }
+
+  &:nth-child(2) {
+    z-index: 1;
+  }
+
+  &:nth-child(3) {
+    transform: rotate(8deg) translateY(8px);
+  }
+
+  &:hover {
+    transform: translateY(-10px);
+  }
+}
+
+.talk {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 28px;
+
+  small {
+    font-size: 0.9375rem;
+  }
+}
+
+.talk__line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.talk__ko {
+  font-family: var(--hg-font-kr);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+// ---------- Тарифы ----------
 .plans {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -252,10 +436,10 @@
 .plan {
   padding: 30px;
 
-  // Pro is the one filled card: deep route blue in both themes, light ink on it.
+  // Pro is the one filled card: scene dusk in both themes, light ink on it.
   &.pro {
-    border-color: var(--hg-route-deep);
-    background: var(--hg-route-deep);
+    border-color: var(--hg-dusk);
+    background: var(--hg-dusk);
     color: var(--hg-on-route);
     --hg-muted: color-mix(in oklab, var(--hg-on-route) 74%, transparent);
     --hg-line: color-mix(in oklab, var(--hg-on-route) 18%, transparent);
@@ -265,9 +449,9 @@
     }
 
     .ghostbtn {
-      background: var(--hg-on-route);
-      border-color: var(--hg-on-route);
-      color: var(--hg-route-deep);
+      background: var(--hg-sunset);
+      border-color: var(--hg-sunset);
+      color: var(--hg-on-sunset);
       font-weight: 700;
     }
   }
@@ -332,6 +516,7 @@
 .land-foot {
   border-top: 1px solid var(--hg-line);
   padding: 26px 0;
+  align-items: center;
   display: flex;
   justify-content: space-between;
   color: var(--hg-muted);
@@ -356,26 +541,152 @@
   }
 }
 
+// ---------- Финал: пословица про первый шаг ----------
+.closing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  padding: 72px 24px;
+  background: var(--hg-dusk);
+  color: var(--hg-on-dusk);
+}
+
+.closing__tiger {
+  width: 260px;
+  height: 260px;
+}
+
+.closing__proverb {
+  font-size: clamp(1.75rem, 4.4vw, 3.5rem);
+  line-height: 1.2;
+  word-break: keep-all;
+}
+
+.closing__translation {
+  margin: 10px 0 30px;
+  font-size: 1.125rem;
+}
+
+footer.wrap {
+  padding-bottom: 0;
+}
+
+.land-foot {
+  border-top: none;
+}
+
+// Сцены выезжают при прокрутке; без поддержки view() они просто стоят на месте.
+@supports (animation-timeline: view()) {
+  .scene {
+    animation: scene-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(48px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (max-width: 880px) {
-  .land-hero,
-  .steps,
+  .land-hero__body,
+  .step,
+  .step:nth-child(even),
   .plans {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .land-hero {
-    gap: 40px;
-    padding-bottom: 24px;
+  .land-hero__body {
+    gap: 24px;
+    padding: 200px 20px 40px;
   }
 
-  // stacked full-width hero actions, like a native app
-  .land-hero .btns {
+  .land-hero__scene {
+    height: 560px;
+    object-position: 22% 0;
+  }
+
+  .land-hero::before {
+    background:
+      linear-gradient(to bottom, color-mix(in oklab, var(--hg-dusk) 55%, transparent), transparent 90px),
+      linear-gradient(to bottom, transparent 120px, color-mix(in oklab, var(--hg-dusk) 84%, transparent) 300px, var(--hg-dusk) 560px);
+  }
+
+  .land-hero__copy .sunbtn {
+    width: 100%;
+  }
+
+  .land-hero__demo {
+    min-height: 0;
+    padding-top: 138px;
+  }
+
+  .land-hero__tiger {
+    right: 12px;
+    width: 165px;
+    height: 165px;
+  }
+
+  .secttl {
+    margin-top: 64px;
+  }
+
+  .steps {
+    gap: 48px;
+  }
+
+  .step {
+    gap: 20px;
+
+    &:nth-child(even) .step__copy {
+      order: 0;
+    }
+  }
+
+  .scene {
+    min-height: 280px;
+    padding: 24px;
+  }
+
+  .scene--route,
+  .scene--dusk {
+    align-items: flex-start;
+    min-height: 340px;
+  }
+
+  .scene__tiger {
+    width: 170px;
+    height: 170px;
+  }
+
+  .fan__card {
+    width: 118px;
+    height: 164px;
+    margin: 0 -8px;
+
+    span {
+      font-size: 2.125rem;
+    }
+  }
+
+  .closing {
     flex-direction: column;
+    gap: 16px;
+    padding: 48px 20px;
+    text-align: center;
   }
 
-  // one line, phone-sized: at 420px the brand glyphs stacked into a column behind the headline
-  .land-hero .ghost {
-    font-size: 10.625rem;
-    white-space: nowrap;
+  .closing__tiger {
+    width: 190px;
+    height: 190px;
   }
 }

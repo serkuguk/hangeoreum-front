@@ -21,7 +21,7 @@
       [koreanTitle]="'vocabulary.flashcards.koreanTitle' | translate"
       [title]="'vocabulary.flashcards.complete' | translate"
       [subtitle]="
-        'vocabulary.flashcards.updatedIntervals'
+        updatedKey(result.total)
           | translate: { count: result.total }
       "
       [stats]="resultStats(result)"
@@ -89,11 +89,10 @@
         [attr.aria-pressed]="isFlipped()"
       >
         <div class="flip-face flip-face--front">
-          <div class="ghost kr">{{ card.word.hangul.charAt(0) }}</div>
           @if (card.word.imageUrl) {
             <img class="ill" [src]="card.word.imageUrl" alt="" />
           }
-          <div class="big kr">{{ card.word.hangul }}</div>
+          <div class="big kr" lang="ko">{{ card.word.hangul }}</div>
           @if (showRomanization()) {
             <div class="rom">{{ card.word.romanization }}</div>
           }
@@ -127,7 +126,7 @@
     @if (!isFlipped()) {
       <div class="hint">{{ "vocabulary.flashcards.flipHint" | translate }}</div>
       <app-button
-        styleClass="hg-button"
+        styleClass="hg-button hg-button--block"
         class="showbtn"
         [label]="'vocabulary.flashcards.showAnswer' | translate"
         (click)="flip()"

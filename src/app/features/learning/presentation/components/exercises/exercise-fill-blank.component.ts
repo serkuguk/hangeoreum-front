@@ -9,8 +9,8 @@ import {TranslatePipe} from '@ngx-translate/core';
   selector: 'hg-exercise-fill-blank',
   imports: [ButtonComponent, TranslatePipe],
   template: `
-    <div class="q-kind">{{ 'learning.exercise.fillBlank' | translate }}</div>
-    <div class="panel gapcard">
+    <div class="stage">
+      <div class="q-kind">{{ 'learning.exercise.fillBlank' | translate }}</div>
       <div class="gapline kr">
         {{ parts().before }}<span class="gap"
           [class.is-ok]="answered() && pickedCorrect()"
@@ -19,32 +19,31 @@ import {TranslatePipe} from '@ngx-translate/core';
       @if (payload().translation) {
         <div class="gaptr">«{{ payload().translation }}»@if (payload().hint) { · {{ 'learning.exercise.hint' | translate }}: {{ payload().hint }}}</div>
       }
-      <div class="gapopts">
-        @for (option of options(); track option.text) {
-          <app-button class="hg-native-host" [styleClass]="'hg-native-button gapopt kr' + (answered() && option.text === payload().correct ? ' is-ok' : '') + (answered() && picked() === option.text && option.text !== payload().correct ? ' is-bad' : '')" type="button"
+      <ng-content/>
+    </div>
+    <div class="gapopts">
+      @for (option of options(); track option.text) {
+        <app-button class="hg-native-host" [styleClass]="'hg-native-button gapopt kr' + (answered() && option.text === payload().correct ? ' is-ok' : '') + (answered() && picked() === option.text && option.text !== payload().correct ? ' is-bad' : '')" type="button"
 
-                  [disabled]="answered()"
-                  (click)="pick(option.text)" [aria]="{'aria-pressed': (picked() === option.text)}">
-            {{ option.text }}
-            @if (option.hint) {
-              <small>{{ option.hint }}</small>
-            }
-          </app-button>
-        }
-      </div>
+                [disabled]="answered()"
+                (click)="pick(option.text)" [aria]="{'aria-pressed': (picked() === option.text)}">
+          {{ option.text }}
+          @if (option.hint) {
+            <small>{{ option.hint }}</small>
+          }
+        </app-button>
+      }
     </div>
   `,
   styleUrl: './exercise-shared.scss',
   styles: `
     :host ::ng-deep {
 
-    .gapcard { padding: var(--hg-space-6) var(--hg-space-7); }
-
     .gapline {
       font-family: 'Gowun Batang', var(--hg-font-kr); font-weight: 700;
-      font-size: 2.25rem;
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
       line-height: 1.5;
-      text-align: center;
+      word-break: keep-all;
       margin: 6px 0 4px;
     }
 
@@ -57,6 +56,7 @@ import {TranslatePipe} from '@ngx-translate/core';
       border-radius: var(--hg-radius-block);
       border: 2px dashed var(--hg-border);
       background: var(--hg-surface-muted);
+      color: var(--hg-text);
       font-size: 1.875rem;
       vertical-align: middle;
       transition: border-color var(--hg-motion-feedback), background var(--hg-motion-feedback);
@@ -74,15 +74,19 @@ import {TranslatePipe} from '@ngx-translate/core';
       100% { transform: scale(1); }
     }
 
-    .gaptr { text-align: center; color: var(--hg-text-muted); font-size: var(--hg-fs-base); margin-bottom: var(--hg-space-6); }
+    .gaptr { font-size: var(--hg-fs-md); }
 
-    .gapopts { display: flex; gap: var(--hg-space-3); justify-content: center; flex-wrap: wrap; }
+    .gapopts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--hg-space-3);
+    }
 
     button.hg-native-button.hg-native-button.hg-native-button.gapopt {
       font-family: 'Gowun Batang', var(--hg-font-kr); font-weight: 700;
-      font-size: 1.625rem;
-      min-width: 84px;
-      min-height: var(--hg-touch-min);
+      font-size: 2.25rem;
+      width: 100%;
+      min-height: 108px;
       padding: var(--hg-space-3) var(--hg-space-4);
       border-radius: var(--hg-radius-block);
       background: var(--hg-surface);
@@ -94,7 +98,7 @@ import {TranslatePipe} from '@ngx-translate/core';
       small {
         display: block;
         font-family: var(--hg-font-ui);
-        font-size: var(--hg-fs-2xs);
+        font-size: var(--hg-fs-sm);
         color: var(--hg-text-muted);
         margin-top: 3px;
       }

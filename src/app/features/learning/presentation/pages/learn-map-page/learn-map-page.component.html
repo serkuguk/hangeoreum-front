@@ -1,45 +1,19 @@
 <div class="mapbox">
-  <header class="maphead">
-    <div class="maphead-row">
-      <div class="maphead-heading">
-        @if (facade.map()?.units?.length) {
-          <hg-mascot class="maphead-mascot" imageSrc="assets/images/tiger-walk.webp" [size]="72" [pedestal]="false" speech="" />
-        }
-        <div class="maphead-title">
-          <div class="eyebrow">{{ 'learning.map.eyebrow' | translate }}</div>
-          <h2 class="pagettl">{{ mapTitle() }}</h2>
-        </div>
-      </div>
-
-      <div class="maphead-chips">
-        <span class="pill p-n"
-          >{{ 'learning.map.progress' | translate: { done: progress().done, total: progress().total } }}</span
-        >
-        @if (hasPaywall()) {
-          <a class="pill p-y" routerLink="/billing">{{ 'learning.map.paywallBadge' | translate }}</a>
-        }
-      </div>
-
-      <div class="seg" role="group" [attr.aria-label]="'learning.map.displayAria' | translate">
-        <app-button
-          class="hg-native-host"
-          [styleClass]="currentChapterClass()"
-          type="button"
-          [aria]="{'aria-pressed': !showAll()}"
-          (click)="focusCurrent()"
-          >{{ 'learning.map.currentChapter' | translate }}</app-button
-        >
-        <app-button
-          class="hg-native-host"
-          [styleClass]="allChaptersClass()"
-          type="button"
-          [aria]="{'aria-pressed': showAll()}"
-          (click)="showAll.set(true)"
-          >{{ 'learning.map.allChapters' | translate }}</app-button
-        >
-      </div>
+  <header class="mapscene">
+    <div class="eyebrow">{{ 'learning.map.eyebrow' | translate }}</div>
+    <h2 class="pagettl">{{ mapTitle() }}</h2>
+    <div class="maphead-chips">
+      <span class="pill p-n"
+        >{{ 'learning.map.progress' | translate: { done: progress().done, total: progress().total } }}</span
+      >
+      @if (hasPaywall()) {
+        <a class="pill p-y" routerLink="/billing">{{ 'learning.map.paywallBadge' | translate }}</a>
+      }
     </div>
+  </header>
 
+  <!-- Липкая строка: прогресс курса и переключатель всегда на виду -->
+  <div class="maphead">
     <div
       class="mapbar"
       role="progressbar"
@@ -50,12 +24,30 @@
     >
       <i [style.--hg-progress]="progress().percent"></i>
     </div>
-  </header>
+
+    <div class="seg" role="group" [attr.aria-label]="'learning.map.displayAria' | translate">
+      <app-button
+        class="hg-native-host"
+        [styleClass]="currentChapterClass()"
+        type="button"
+        [aria]="{'aria-pressed': !showAll()}"
+        (click)="focusCurrent()"
+        >{{ 'learning.map.currentChapter' | translate }}</app-button
+      >
+      <app-button
+        class="hg-native-host"
+        [styleClass]="allChaptersClass()"
+        type="button"
+        [aria]="{'aria-pressed': showAll()}"
+        (click)="showAll.set(true)"
+        >{{ 'learning.map.allChapters' | translate }}</app-button
+      >
+    </div>
+  </div>
 
   <!-- Алфавит — фундамент: гласные, согласные, патчим; из него выходит трасса пути -->
   <section class="abc-unit">
     <a class="abc-head" routerLink="/learn/alphabet">
-      <span class="fglyph">가</span>
       <span class="fbody">
         <b>{{ 'learning.map.foundationTitle' | translate }}</b>
         <small>{{ 'learning.map.foundationPrefix' | translate }} <span class="han">자모</span> · {{ 'learning.map.foundationLetters' | translate }}</small>
@@ -116,7 +108,7 @@
           (click)="expand(unit.id)"
         >
           @if (sceneUrl(unit.title); as scene) {
-            <img [src]="scene" alt="" width="44" height="44" loading="lazy" />
+            <img [src]="scene" alt="" width="64" height="64" loading="lazy" />
           } @else {
             <span class="n pi pi-book" aria-hidden="true"></span>
           }
@@ -141,6 +133,7 @@
         [chapters]="chapters()"
         [width]="pathWidth()"
         [startStub]="true"
+        [scenes]="true"
         (nodeSelected)="onNode($event)"
       />
     }

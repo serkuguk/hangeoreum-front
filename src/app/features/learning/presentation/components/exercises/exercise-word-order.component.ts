@@ -14,8 +14,11 @@ interface BankToken {
   selector: 'hg-exercise-word-order',
   imports: [ButtonComponent, TranslatePipe],
   template: `
-    <div class="q-kind">{{ 'learning.exercise.buildSentence' | translate }}</div>
-    <div class="panel taskpanel">{{ payload().translation }}</div>
+    <div class="stage">
+      <div class="q-kind">{{ 'learning.exercise.buildSentence' | translate }}</div>
+      <div class="taskpanel">{{ payload().translation }}</div>
+      <ng-content/>
+    </div>
 
     <div class="assembled" [class.empty]="chosen().length === 0" [attr.aria-label]="'learning.exercise.assembledSentence' | translate">
       @if (chosen().length === 0) {
@@ -44,7 +47,7 @@ interface BankToken {
     :host ::ng-deep {
 
     .assembled {
-      min-height: var(--hg-touch-min);
+      min-height: 76px;
       border: 2px dashed var(--hg-border);
       border-radius: var(--hg-radius-block);
       padding: var(--hg-space-2);

@@ -17,6 +17,10 @@ const CURRENT_COMPACT = 72;
 const COMPACT_MAX = 660;
 /** Narrowest canvas the compact layout still reads on (labels beside 64px nodes). */
 const MIN_CANVAS = 240;
+/** Место над текущим узлом телефона: там тигр стоит на узле, сбоку ему тесно. */
+const COMPACT_TIGER = 66;
+/** Сцена для главы, тему которой не узнали по названию. */
+const DEFAULT_SCENE = 'assets/illustrations/chapters/road.svg';
 const DEAD = new Set<CourseNodeState>([CourseNodeState.LOCKED, CourseNodeState.FINAL]);
 
 @Component({
@@ -30,6 +34,9 @@ export class CoursePathComponent {
   readonly nodes = input.required<CourseNode[]>();
   readonly chapters = input.required<CourseChapter[]>();
   readonly compact = input(false, {transform: booleanAttribute});
+
+  /** Карта курса: главы — иллюстрированные места, на текущем уроке стоит тигр. */
+  readonly scenes = input(false, {transform: booleanAttribute});
 
   /** Желаемая ширина холста: дашборд — 760, карта курса — 880. Реальная не больше контейнера, см. canvasWidth. */
   readonly width = input(760, {transform: (value: number) => Math.max(320, value || 760)});
@@ -104,10 +111,12 @@ export class CoursePathComponent {
       const size = sizes[current ? 1 : 0];
       const lane = compact ? (index % 2 ? 0.82 : 0.18) : LANE[index % LANE.length];
       const x = Math.round(lane * width);
-      let y = previous ? previous.y + step + (newChapter ? gap : 0) : Math.max(TOP, dividerSpace + 20);
+      const tiger = this.tigerSpace(node);
+      let y = previous ? previous.y + step + (newChapter ? gap : 0) : Math.max(TOP, dividerSpace + 20 + tiger);
       if (previous) {
         const labelBottom = previous.labelTop + (heights.get(`node:${previous.id}`) ?? previous.size);
-        y = Math.max(y, labelBottom + (newChapter ? dividerSpace : 0) + 26);
+        const previousBottom = this.scenes() ? Math.max(labelBottom, previous.y + previous.size + 10) : labelBottom;
+        y = Math.max(y, previousBottom + (newChapter ? dividerSpace : 0) + 26 + tiger);
       }
       const placed: PlacedNode = {
         ...node, x, y, size, side: x > width / 2 ? 'left' : 'right',
@@ -149,7 +158,7 @@ export class CoursePathComponent {
       if (seen.has(node.chapterId)) continue;
       seen.add(node.chapterId);
       const chapter = this.chapters().find(item => item.id === node.chapterId);
-      if (chapter) out.push({chapter, y: node.y - Math.max(62, (this.contentHeights().get(`chapter:${chapter.id}`) ?? 40) + 22)});
+      if (chapter) out.push({chapter, y: node.y - this.tigerSpace(node) - Math.max(62, (this.contentHeights().get(`chapter:${chapter.id}`) ?? 40) + 22)});
     }
     return out;
   });
@@ -175,6 +184,13 @@ export class CoursePathComponent {
     this.placed().forEach((node, i) => { if (node.state === CourseNodeState.DONE) index = i; });
     return index;
   });
+
+  sceneOf(chapter: CourseChapter): string { return chapter.icon ?? DEFAULT_SCENE; }
+  hasTiger(node: PlacedNode): boolean { return this.scenes() && isNowNode(node); }
+
+  private tigerSpace(node: CourseNode): number {
+    return this.scenes() && this.isCompact() && isNowNode(node) ? COMPACT_TIGER : 0;
+  }
 
   isLockedChapter(chapter: CourseChapter): boolean { return chapter.state === ChapterState.LOCKED; }
   hasShadow(node: PlacedNode): boolean { return node.state !== CourseNodeState.FINAL; }

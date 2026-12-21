@@ -1,5 +1,8 @@
-<div class="q-kind">{{ 'learning.exercise.typeKorean' | translate }}</div>
-<div class="panel taskpanel">«{{ payload().translation }}»</div>
+<div class="stage">
+  <div class="q-kind">{{ 'learning.exercise.typeKorean' | translate }}</div>
+  <div class="taskpanel">«{{ payload().translation }}»</div>
+  <ng-content/>
+</div>
 <form novalidate (submit)="$event.preventDefault(); check()">
   <app-basic-input class="krinput kr" type="text" [label]="'learning.exercise.answerKorean' | translate" [formField]="answerForm"
                    lang="ko" autocomplete="off" autocapitalize="off"

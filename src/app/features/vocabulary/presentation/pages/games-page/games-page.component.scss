@@ -4,7 +4,7 @@
 
 :host ::ng-deep {
 .gamebox {
-  max-width: 640px;
+  max-width: 900px;
 }
 
 .loadpanel {
@@ -39,40 +39,55 @@
 }
 
 button.hg-native-button.hg-native-button.hg-native-button.gcard {
-  background: var(--hg-card);
-  border: 1px solid var(--hg-line);
-  border-radius: var(--hg-radius-lg);
-  cursor: pointer;
-  text-align: center;
-  padding: 26px var(--hg-space-4);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--hg-text);
-  transition: transform var(--hg-motion-nav), border-color var(--hg-motion-nav);
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  min-height: 230px;
+  padding: 22px 24px;
+  border: none;
+  border-radius: var(--hg-radius-lg);
+  background: oklch(45% 0.190 257);
+  color: var(--hg-on-route);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--hg-motion-nav) cubic-bezier(0.22, 1, 0.36, 1);
 
   &:hover {
-    transform: translateY(-3px);
-    border-color: var(--hg-route);
+    transform: translateY(-4px);
   }
 
   .gic {
-    font-size: 2.125rem;
-    display: block;
-    margin-bottom: 10px;
+    margin-bottom: auto;
+    font-family: var(--hg-font-display);
+    font-size: 5.5rem;
+    font-weight: 700;
+    line-height: 1;
   }
 
   h3 {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    margin-bottom: 6px;
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 800;
   }
 
   p {
-    font-size: 0.78125rem;
-    color: var(--hg-text-muted);
+    margin: 4px 0 0;
+    font-size: var(--hg-fs-sm);
+    font-weight: 500;
   }
+}
+
+.gpick > :nth-child(2) button.hg-native-button.hg-native-button.hg-native-button.gcard {
+  background: var(--hg-sunset);
+  color: var(--hg-on-sunset);
+}
+
+.gpick > :nth-child(3) button.hg-native-button.hg-native-button.hg-native-button.gcard {
+  background: var(--hg-dusk);
+  color: var(--hg-on-dusk);
 }
 
 .loadhint {
@@ -125,6 +140,7 @@ button.hg-native-button.hg-native-button.hg-native-button.mcell {
     font-family: 'Gowun Batang', var(--hg-font-kr);
     font-weight: 700;
     font-size: 1.625rem;
+    word-break: keep-all;
   }
 
   &.syl {
@@ -221,8 +237,8 @@ button.hg-native-button.hg-native-button.hg-native-button.mcell {
   text-align: center;
 
   .task {
-    color: var(--hg-text-muted);
-    font-size: 0.9375rem;
+    font-size: clamp(1.625rem, 5vw, 2.5rem);
+    font-weight: 800;
     margin-bottom: var(--hg-space-4);
   }
 
@@ -301,9 +317,24 @@ button.hg-native-button.hg-native-button.hg-native-button.mcell {
   }
 }
 
+@media (max-width: 480px) {
+  .match button.hg-native-button.hg-native-button.hg-native-button.mcell {
+    padding-inline: var(--hg-space-2);
+  }
+}
+
 @media (max-width: 880px) {
   .gpick {
     grid-template-columns: 1fr;
+    gap: var(--hg-space-3);
+  }
+
+  button.hg-native-button.hg-native-button.hg-native-button.gcard {
+    min-height: 150px;
+
+    .gic {
+      font-size: 3.5rem;
+    }
   }
 }
 

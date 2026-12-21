@@ -5,11 +5,12 @@ import {RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {AuthFacade} from '@features/identity/application/facades/auth.facade';
 import {ME_REPOSITORY} from '@features/identity/application/me-repository.token';
+import {Mascot3dComponent} from '@shared/components/hg/mascot3d/mascot3d.component';
 import {ButtonComponent, FilePickerComponent} from 'springest';
 
 @Component({
   selector: 'hg-profile-page',
-  imports: [RouterLink, DatePipe, ButtonComponent, FilePickerComponent, TranslatePipe],
+  imports: [RouterLink, DatePipe, ButtonComponent, FilePickerComponent, TranslatePipe, Mascot3dComponent],
   providers: provideGamification(),
   templateUrl: './profile-page.component.html',
   styleUrl: './profile-page.component.scss',

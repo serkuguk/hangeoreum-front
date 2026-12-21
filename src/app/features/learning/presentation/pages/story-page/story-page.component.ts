@@ -33,6 +33,8 @@ export class StoryPageComponent implements OnInit {
     ];
   });
 
+  /** Один доступный режим выбирать не из чего. */
+  readonly hasModeChoice = computed(() => this.modeOptions().length > 1);
 
   readonly loopyAnimation = computed<MascotAnimation>(() => {
     if (this.facade.completed()) return 'celebrate';
@@ -55,6 +57,11 @@ export class StoryPageComponent implements OnInit {
 
   setMode(value: unknown): void {
     if (Object.values<unknown>(StoryMode).includes(value)) this.facade.mode.set(value as StoryMode);
+  }
+
+  /** Реплики второго собеседника сдвинуты вправо, как в переписке. */
+  isReply(line: StoryLine): boolean {
+    return line.speaker !== this.facade.story()?.lines[0]?.speaker;
   }
 
   toggleLine(line: StoryLine): void {

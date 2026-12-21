@@ -1,0 +1,50 @@
+<div class="wrap hubbox">
+  <header class="hg-scene hg-scene--tall hero">
+    <div class="eyebrow">{{ 'vocabulary.hub.title' | translate }}</div>
+
+    @if (allDone()) {
+      <h2 class="hg-scene__title">{{ 'vocabulary.hub.doneTitle' | translate }}</h2>
+      <p class="hg-scene__text">{{ 'vocabulary.hub.empty' | translate }}</p>
+      <a class="hg-scene__cta" routerLink="/learn">{{ 'common.toLessons' | translate }}</a>
+    } @else {
+      <h2 class="hg-scene__title">
+        @if (facade.summary()) {
+          {{ dueKey() | translate: {count: dueCount()} }}
+        } @else {
+          {{ 'vocabulary.hub.title' | translate }}
+        }
+      </h2>
+      <p class="hg-scene__text">{{ 'vocabulary.hub.dueText' | translate }}</p>
+      <a class="hg-scene__cta" routerLink="/review/flashcards">{{ 'vocabulary.hub.start' | translate }}</a>
+    }
+
+    <div class="hg-scene__tiger">
+      <hg-mascot3d [size]="280" [animation]="mascotAnimation()" />
+    </div>
+  </header>
+
+  <h3 class="other">{{ 'vocabulary.hub.otherModes' | translate }}</h3>
+
+  <div class="modes">
+    <a class="mode mode--games" routerLink="/review/games">
+      <span class="glyph" lang="ko" aria-hidden="true">놀이</span>
+      <b>{{ 'vocabulary.hub.gamesTitle' | translate }}</b>
+      <span>{{ 'vocabulary.hub.gamesDescription' | translate }}</span>
+    </a>
+
+    <a class="mode mode--quick" routerLink="/review/flashcards" [queryParams]="{quick: 1}">
+      <span class="note">{{ 'vocabulary.hub.duration' | translate }}</span>
+      <b>{{ 'vocabulary.hub.quickTitle' | translate }}</b>
+      <span>{{ 'vocabulary.hub.quickDescription' | translate }}</span>
+    </a>
+
+    <a class="mode mode--hard" routerLink="/review/flashcards" [queryParams]="{difficult: 1}">
+      @if (facade.summary()) {
+        <span class="note">{{ difficultKey() | translate: {count: difficultCount()} }}</span>
+      }
+
+      <b>{{ 'vocabulary.hub.hardTitle' | translate }}</b>
+      <span>{{ 'vocabulary.hub.hardDescription' | translate }}</span>
+    </a>
+  </div>
+</div>

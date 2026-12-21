@@ -26,7 +26,7 @@ export interface CourseNode {
   now?: boolean;
   /** 0..100 — рисуется только если задан */
   progress?: number;
-  /** иллюстрация главы (assets/illustrations/chapters/*.svg) — показывается у now-узла */
+  /** сцена главы 880×220 (assets/illustrations/chapters/*.svg); в значках кадрируется по центру */
   icon?: string;
   /** id главы, к которой относится узел */
   chapterId: string;

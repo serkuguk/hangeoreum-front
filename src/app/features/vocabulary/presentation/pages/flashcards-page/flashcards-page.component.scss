@@ -4,7 +4,7 @@
 
 :host ::ng-deep {
 .fcbox {
-  max-width: 520px;
+  max-width: 760px;
   text-align: center;
 }
 
@@ -50,7 +50,7 @@
 
   .bar {
     flex: 1;
-    height: 8px;
+    height: 12px;
     border-radius: var(--hg-radius-pill-new);
     background: var(--hg-surface-muted);
     overflow: hidden;
@@ -58,7 +58,8 @@
     i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, var(--hg-route), var(--hg-success));
+      border-radius: var(--hg-radius-pill-new);
+      background: var(--hg-sunset);
       transform-origin: left;
       transform: scaleX(calc(var(--hg-progress, 0) / 100));
       transition: transform .3s ease-out;
@@ -73,7 +74,7 @@
 
 .flip-card {
   position: relative;
-  height: 360px;
+  height: clamp(340px, 52dvh, 480px);
   transform-style: preserve-3d;
   transition: transform .6s cubic-bezier(.4, .2, .2, 1);
   cursor: pointer;
@@ -137,38 +138,39 @@
     );
   }
 
+  // лицо: слово на закатной сцене; оборот остаётся бумажным, переворот читается сразу
   &--front {
+    border-color: transparent;
+    background:
+      linear-gradient(color-mix(in oklab, var(--hg-dusk) 78%, transparent), color-mix(in oklab, var(--hg-dusk) 62%, transparent)),
+      var(--hg-dusk) url('/assets/img/fondo.webp') 50% 40% / cover no-repeat;
+    color: var(--hg-on-dusk);
+
+    &::before,
+    &::after {
+      content: none;
+    }
+
     .sound-row {
       position: relative;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: var(--hg-space-2);
-    }
-
-    // хангыль карточки — тем же шрифтом, что логотип в шапке
-    .ghost {
-      font-family: 'Gowun Batang', var(--hg-font-kr);
-      font-weight: 700;
-      font-size: 14.375rem;
-      right: -40px;
-      bottom: -70px;
-      color: var(--hg-route);
-      opacity: .06;
+      margin-top: var(--hg-space-4);
     }
 
     .big {
-      font-family: 'Gowun Batang', var(--hg-font-kr);
+      font-family: var(--hg-font-display);
       font-weight: 700;
-      font-size: var(--hg-fs-display-xl);
-      line-height: 1;
-      color: var(--hg-text);
+      font-size: clamp(3.25rem, 13vw, 7rem);
+      line-height: 1.1;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
 
     .rom {
-      color: var(--hg-text-muted);
-      letter-spacing: 2px;
-      font-size: 0.875rem;
+      font-size: 1.125rem;
     }
 
     .ill {
@@ -183,12 +185,14 @@
     transform: rotateY(180deg);
 
     .mean {
-      font-size: 2rem;
-      font-weight: 700;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
     }
 
     .exm {
-      font-size: 0.9375rem;
+      font-size: 1.125rem;
       color: var(--hg-text-muted);
       background: var(--hg-reward-soft);
       border-radius: var(--hg-radius-control);
@@ -212,6 +216,7 @@
 }
 
 .hint {
+  text-wrap: balance;
   color: var(--hg-text-muted);
   font-size: 0.8125rem;
   margin-bottom: var(--hg-space-5);

@@ -14,22 +14,24 @@
       />
     </div>
   } @else if (facade.story(); as st) {
-    <div class="loopy">
-      <hg-mascot3d [size]="104" [animation]="loopyAnimation()" />
-    </div>
+    <header class="hg-scene">
+      <div class="eyebrow">{{ "learning.story.title" | translate }}</div>
+      <h2 class="hg-scene__title">{{ st.title }}</h2>
+      <p class="hg-scene__text">{{ "learning.story.instructions" | translate }}</p>
+      <div class="hg-scene__tiger">
+        <hg-mascot3d [size]="220" [animation]="loopyAnimation()" />
+      </div>
+    </header>
 
-    <h2 class="pagettl">
-      {{ "learning.story.title" | translate }} · {{ st.title }}
-    </h2>
-    <p class="pagesub">{{ "learning.story.instructions" | translate }}</p>
-
-    <app-segmented-control
-      class="modes"
-      [label]="'learning.story.mode' | translate"
-      [items]="modeOptions()"
-      [value]="facade.mode()"
-      (valueChange)="setMode($event)"
-    />
+    @if (hasModeChoice()) {
+      <app-segmented-control
+        class="modes"
+        [label]="'learning.story.mode' | translate"
+        [items]="modeOptions()"
+        [value]="facade.mode()"
+        (valueChange)="setMode($event)"
+      />
+    }
 
     @if (isWatchMode() && st.clip?.videoUrl) {
       <video
@@ -56,10 +58,11 @@
       </div>
     }
 
-    <div class="panel lines">
+    <div class="lines">
       @for (line of st.lines; track line.position) {
         <div
           class="dline"
+          [class.reply]="isReply(line)"
           [class.open]="facade.openLine() === line.position"
           [class.active]="facade.activeLine() === line.position"
         >
@@ -73,7 +76,7 @@
             <div class="av" aria-hidden="true">
               {{ (line.speaker || "?").charAt(0) }}
             </div>
-            <div class="kr">{{ line.textKo }}</div>
+            <div class="kr" lang="ko">{{ line.textKo }}</div>
           </app-button>
           @if (facade.openLine() === line.position) {
             <div class="body">

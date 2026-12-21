@@ -12,24 +12,40 @@
   </svg>
 
   @for (divider of dividers(); track divider.chapter.id) {
-    <div class="hg-path__divider" [style.top.px]="divider.y" [attr.data-chapter]="divider.chapter.id"
-         [attr.data-layout]="'chapter:' + divider.chapter.id">
-      @if (divider.chapter.icon; as icon) {
-        <img [src]="icon" alt="" width="40" height="40" loading="lazy"
-             [class.is-locked]="isLockedChapter(divider.chapter)">
-      } @else {
-        <span class="hg-path__glyph pi pi-book" aria-hidden="true"></span>
-      }
-      <i></i>
-      <span class="hg-path__chapter">
-        <span [class]="chipClass(divider.chapter)">
-          {{ divider.chapter.title }}
-          @if (divider.chapter.counter; as counter) { <b>{{ counter }}</b> }
+    @if (scenes()) {
+      <div class="hg-path__place" [style.top.px]="divider.y" [class.is-locked]="isLockedChapter(divider.chapter)"
+           [attr.data-chapter]="divider.chapter.id" [attr.data-layout]="'chapter:' + divider.chapter.id">
+        <img [src]="sceneOf(divider.chapter)" alt="" width="880" height="220">
+        <div class="hg-path__caption">
+          <b>{{ divider.chapter.title }}</b>
+          @if (divider.chapter.counter; as counter) {
+            <span>{{ counter }}</span>
+          }
+          @if (divider.chapter.hint; as hint) {
+            <small>{{ hint }}</small>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="hg-path__divider" [style.top.px]="divider.y" [attr.data-chapter]="divider.chapter.id"
+           [attr.data-layout]="'chapter:' + divider.chapter.id">
+        @if (divider.chapter.icon; as icon) {
+          <img [src]="icon" alt="" width="40" height="40" loading="lazy"
+               [class.is-locked]="isLockedChapter(divider.chapter)">
+        } @else {
+          <span class="hg-path__glyph pi pi-book" aria-hidden="true"></span>
+        }
+        <i></i>
+        <span class="hg-path__chapter">
+          <span [class]="chipClass(divider.chapter)">
+            {{ divider.chapter.title }}
+            @if (divider.chapter.counter; as counter) { <b>{{ counter }}</b> }
+          </span>
+          @if (divider.chapter.hint; as hint) { <small>{{ hint }}</small> }
         </span>
-        @if (divider.chapter.hint; as hint) { <small>{{ hint }}</small> }
-      </span>
-      <i></i>
-    </div>
+        <i></i>
+      </div>
+    }
   }
 
   @for (node of placed(); track node.id) {
@@ -50,6 +66,10 @@
           <span aria-hidden="true">{{ node.glyph }}</span>
         }
       </app-button>
+      @if (hasTiger(node)) {
+        <img class="hg-path__tiger" [class.is-right]="isLeft(node)" src="assets/images/tiger-walk.webp" alt="" width="320" height="320">
+      }
+
       @if (isPro(node)) { <span class="hg-path__badge">{{ 'learning.coursePath.pro' | translate }}</span> }
     </div>
 
@@ -61,7 +81,7 @@
          [style.left.px]="labelLeft(node)"
          [style.right.px]="labelRight(node)"
          [style.max-width.px]="labelMaxWidth(node)">
-      @if (isNow(node) && node.icon) {
+      @if (isNow(node) && node.icon && !scenes()) {
         <img [src]="node.icon" alt="" width="56" height="56" loading="lazy">
       }
       <div class="hg-path__labeltext">

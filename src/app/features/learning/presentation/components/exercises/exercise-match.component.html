@@ -1,4 +1,7 @@
-<div class="q-kind">{{ 'learning.exercise.matchPairs' | translate }}</div>
+<div class="stage stage--slim">
+  <div class="taskpanel">{{ 'learning.exercise.matchPairs' | translate }}</div>
+  <ng-content/>
+</div>
 <div class="match">
   @for (view of cellViews(); track view.key) {
     <app-button

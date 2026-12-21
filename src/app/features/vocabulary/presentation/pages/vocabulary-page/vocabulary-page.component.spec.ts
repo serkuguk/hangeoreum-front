@@ -61,7 +61,7 @@ describe('Vocabulary word cards', () => {
     const image = card.querySelector('img')!;
     expect(image.getAttribute('src')).toBe(userWord.word.imageUrl);
     expect(image.getAttribute('alt')).toBe('');
-    expect(image.getAttribute('width')).toBe('80');
+    expect(image.getAttribute('width')).toBe('112');
     expect(card.querySelector('.wh')?.textContent).toContain('커피');
     expect(card.querySelector('.wh')?.getAttribute('lang')).toBe('ko');
     expect(card.querySelector('.rom')?.textContent).toContain('keopi');
@@ -75,7 +75,7 @@ describe('Vocabulary word cards', () => {
   it.each([null, '', '   '])('uses the default drawing for absent image %p', imageUrl => {
     facade.words.set([{...userWord, word: {...userWord.word, imageUrl}}]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('img').getAttribute('src'))
+    expect(fixture.nativeElement.querySelector('.word-image').getAttribute('src'))
       .toBe(fixture.componentInstance.defaultWordImage);
   });
 

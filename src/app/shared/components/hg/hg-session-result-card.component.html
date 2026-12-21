@@ -1,0 +1,38 @@
+<section [attr.aria-labelledby]="headingId">
+  <div class="hg-scene hg-scene--tall finale">
+    @if (eyebrow()) {
+      <div class="eyebrow kr">{{ eyebrow() }}</div>
+    }
+
+    @if (koreanTitle()) {
+      <div class="korean" lang="ko">{{ koreanTitle() }}</div>
+    }
+
+    <h2 [id]="headingId">{{ title() }}</h2>
+
+    @if (subtitle()) {
+      <p class="hg-scene__text">{{ subtitle() }}</p>
+    }
+
+    <div class="hg-scene__tiger">
+      <hg-mascot3d [size]="260" animation="celebrate" />
+    </div>
+  </div>
+
+  <dl class="stats">
+    @for (stat of stats(); track stat.label) {
+      <div class="stat" [attr.data-tone]="stat.tone || 'default'">
+        <dd>{{ stat.value }}</dd>
+        <dt>{{ stat.label }}</dt>
+      </div>
+    }
+  </dl>
+
+  <div class="details">
+    <ng-content select="[result-details]" />
+  </div>
+
+  <div class="actions">
+    <ng-content select="[result-actions]" />
+  </div>
+</section>
